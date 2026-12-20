@@ -9,7 +9,7 @@ Loja gratuita + app visual (simulador de navegador com PWA) + extensão MV3 para
 | Pasta | O que é |
 |---|---|
 | `extension/` | Extensão MV3 (Chrome/Edge/Brave). Gerencia estilos UserCSS/Stilus por domínio, injeta o CSS certo em cada aba, tem editor com variáveis visuais (`@var`/`@advanced`), loja embutida, importação por URL, backup e cursor packs. |
-| `app/` | App visual instalável (PWA): navegador simulado com abas, barra de URL, páginas mock (Discord, YouTube, GitHub, ChatGPT, Pinterest, Instagram, WhatsApp, TikTok, Telegram, Sala do Futuro, etc.), loja lateral, wallpapers animados/interativos e cursores. |
+| `app/` | App visual instalável (PWA): navegador simulado com abas, barra de busca de sites/temas com sugestões, páginas mock originais (Orbit, StreamTube, GitForge, Chat, Pinboard, Insta, Zap, TikTak, Tele, Portal do Aluno, Portal), loja lateral, favoritos, ajustes de aparência, wallpapers animados/interativos e cursores. |
 | `catalog/` | Catálogo unificado da loja (`store.json`) + fonte editável em `sources/vsthemes.txt`. |
 | `scripts/` | `build-catalog.mjs` (gera o catálogo), `validate.mjs` (valida tudo), `make-icons.mjs` (gera os PNGs), `serve.mjs` (servidor local). |
 | `tests/` | Testes do parser/compilador UserCSS (`node --test`). |
@@ -50,13 +50,15 @@ npm run serve       # opcional: http://localhost:4173/app/
 
 Com `npm run serve`, abra `http://localhost:4173/app/` — ou use a versão publicada no GitHub Pages. Ele pode ser instalado como app (PWA) pelo botão **Instalar app** ou pelo menu do navegador.
 
-- Abas de verdade: `+` cria aba, `×` fecha, clicar troca de aba, cada aba tem histórico próprio com Voltar/Avançar.
-- Barra de URL: digite um domínio ou escolha um site pronto — o simulador renderiza uma página mock daquele site.
-- Loja lateral: filtros por tipo (temas de site, wallpapers, rotativos, skins Discord, cursores), seção e busca. Clicar no card abre o modal de detalhe com ações (aplicar/simular, baixar `.user.css`, abrir origem/VThemes e prévia do código).
+- Abas de verdade: `+` cria aba, `×` fecha, clicar troca de aba, cada aba tem histórico próprio com Voltar/Avançar; `⌂` volta para a página inicial.
+- Página inicial (nova guia): barra de busca grande, atalhos para as 12 páginas simuladas originais (Orbit, StreamTube, GitForge, Chat, Pinboard, Insta, DeepSeek, Zap, TikTak, Tele, Portal do Aluno, Portal — nada de clones dos sites reais) e temas em destaque.
+- Barra de busca/URL (omnibox): digita e recebe sugestões ao vivo de sites simulados e de itens da loja (nome, tag, seção, domínio); aceita URL direta, nome de site ("github", "orbit") ou termo de tema ("anime", "cursor", "neon") e abre o detalhe do melhor resultado. Funciona com mouse ou teclado (↑ ↓ Enter Esc).
+- Loja lateral: filtros por tipo (temas de site, wallpapers, rotativos, skins Discord, cursores), seção e busca. Clicar no card abre o modal de detalhe com ações (aplicar/simular, salvar nos favoritos, baixar `.user.css`, abrir origem/VThemes e prévia do código).
+- **Favoritos**: site atual com estrela ☆ (barra ou painel), sites favoritos para abrir com 1 clique e temas salvos com ações rápidas (aplicar/remover).
 - Wallpapers usam os assets locais de `Backgrounds/` com modos estático, parallax com o mouse, zoom lento (rotativo) e respiração.
 - Temas de site do repo rodam de verdade dentro do iframe simulado (`@-moz-document` é compilado para o domínio atual; `@var`/`@advanced` são resolvidos).
-- Wallpapers usam os assets locais de `Backgrounds/` com modos estático, parallax com o mouse, zoom lento (rotativo) e respiração.
-- **Ajustes**: escolher página, tema de site (ou automático), wallpaper, overlay, blur, cursor e ver o resumo do que está ativo.
+- **Ajustes**: aparência do app (5 cores de destaque e opção de reduzir animações/zoom), página simulada, tema de site (ou automático), wallpaper, overlay, blur, cursor e resumo do que está ativo.
+- Tudo é salvo em `localStorage` e o app é PWA instalável (service worker network-first com fallback offline).
 
 ## Loja (gratuita)
 

@@ -48,44 +48,61 @@ const CURSORS = [
 ];
 
 const SITES = [
-  { host: 'discord.com', label: 'Discord', icon: 'D' },
-  { host: 'youtube.com', label: 'YouTube', icon: 'Y' },
-  { host: 'github.com', label: 'GitHub', icon: 'G' },
-  { host: 'chatgpt.com', label: 'ChatGPT', icon: 'C' },
-  { host: 'pinterest.com', label: 'Pinterest', icon: 'P' },
-  { host: 'instagram.com', label: 'Instagram', icon: 'I' },
-  { host: 'web.whatsapp.com', label: 'WhatsApp', icon: 'W' },
-  { host: 'exemplo.com', label: 'Exemplo', icon: 'E' },
+  { host: 'discord.com', label: 'Orbit', icon: 'O', c1: '#5865f2', c2: '#8b5cf6' },
+  { host: 'youtube.com', label: 'StreamTube', icon: 'S', c1: '#ef4444', c2: '#f97316' },
+  { host: 'github.com', label: 'GitForge', icon: 'G', c1: '#334155', c2: '#64748b' },
+  { host: 'chatgpt.com', label: 'Chat', icon: 'C', c1: '#10a37f', c2: '#22d3ee' },
+  { host: 'pinterest.com', label: 'Pinboard', icon: 'P', c1: '#e11d48', c2: '#f472b6' },
+  { host: 'instagram.com', label: 'Insta', icon: 'I', c1: '#f59e0b', c2: '#ec4899' },
+  { host: 'chat.deepseek.com', label: 'DeepSeek', icon: 'D', c1: '#2563eb', c2: '#60a5fa' },
+  { host: 'web.whatsapp.com', label: 'Zap', icon: 'Z', c1: '#16a34a', c2: '#4ade80' },
+  { host: 'tiktok.com', label: 'TikTak', icon: 'T', c1: '#0f172a', c2: '#22d3ee' },
+  { host: 'telegram.org', label: 'Tele', icon: 'T', c1: '#0284c7', c2: '#38bdf8' },
+  { host: 'saladofuturo.educacao.sp.gov.br', label: 'Portal do Aluno', icon: 'A', c1: '#7c3aed', c2: '#22d3ee' },
+  { host: 'exemplo.com', label: 'Portal', icon: 'E', c1: '#8b5cf6', c2: '#22d3ee' },
 ];
 
 const QUICK = ['discord.com', 'youtube.com', 'github.com', 'chatgpt.com', 'pinterest.com', 'instagram.com'];
 
-const TAG_WALLPAPER = {
-  anime: 'Videos/Fallen_Angel_Girl.webp',
-  space: 'Videos/Black Singularity.webp',
-  nature: 'Videos/Finding Warmth in Silence.webp',
-  games: 'Videos/High Heaven.webp',
-  computer: 'Videos/Neon Solitude.webp',
-  animals: 'Videos/Waiting in the Rain.webp',
-  minimal: 'Images/White Eclipse.webp',
-  memes: 'Videos/Emberfall.webp',
-  default: 'Videos/Sailing Through Starlit Dreams.webp',
+const TAG_WALLPAPERS = {
+  anime: ['Videos/Fallen_Angel_Girl.webp', 'Videos/Sailing Through Starlit Dreams.webp', 'Videos/High Heaven.webp', 'Videos/Shadow Serpent.webp'],
+  space: ['Videos/Black Singularity.webp', 'Images/Cosmic Vortex.webp', 'Videos/Neon Solitude.webp'],
+  nature: ['Videos/Finding Warmth in Silence.webp', 'Videos/Stormbound.webp', 'Videos/Waiting Under the Rain.webp', 'Images/Silent Sky.webp'],
+  games: ['Videos/High Heaven.webp', 'Videos/last_seraph.webp', 'Videos/Final Percent.webp', 'Videos/Jinx_and_Silco_Arcane.webp'],
+  computer: ['Videos/Neon Solitude.webp', 'Videos/Black Singularity.webp', 'Images/Cosmic Vortex.webp'],
+  animals: ['Videos/Waiting in the Rain.webp', 'Videos/Finding Warmth in Silence.webp', 'Videos/Emberfall.webp'],
+  minimal: ['Images/White Eclipse.webp', 'Images/Vast Horizon.webp', 'Images/Bloody Blade.webp'],
+  memes: ['Videos/Emberfall.webp', 'Videos/Lost Girl in Quiet Time.webp', 'Images/Serene Sip.webp'],
+  default: ['Videos/Sailing Through Starlit Dreams.webp', 'Videos/High Heaven.webp', 'Videos/Neon Solitude.webp'],
 };
+
+const NEWTAB = 'stylus://inicio';
 
 const state = {
   catalog: null,
-  url: 'https://discord.com/',
-  tabs: [{ id: 't1', url: 'https://discord.com/', title: 'discord.com', history: ['https://discord.com/'], hIndex: 0 }],
+  url: NEWTAB,
+  tabs: [{ id: 't1', url: NEWTAB, title: 'Nova guia', history: [NEWTAB], hIndex: 0 }],
   activeTabId: 't1',
   siteThemeId: 'auto',
   wallpaper: { asset: 'Videos/Fallen_Angel_Girl.webp', mode: 'kenburns', overlay: 28, blur: 0, simulated: null },
   cursor: 'default',
+  customCursors: {},
+  appearance: { accent: 'violet', reduceMotion: false },
+  favorites: { sites: [], themes: [] },
   focus: null,
   panel: 'loja',
   store: { kind: 'all', section: 'all', q: '' },
 };
 
-const STORAGE_KEY = 'stylus-themes-app-state-v2';
+const STORAGE_KEY = 'stylus-themes-app-state-v3';
+
+const ACCENTS = [
+  ['violet', 'Roxo', '#8b5cf6', '#22d3ee'],
+  ['cyan', 'Ciano', '#06b6d4', '#3b82f6'],
+  ['pink', 'Rosa', '#ec4899', '#f59e0b'],
+  ['green', 'Verde', '#10b981', '#84cc16'],
+  ['orange', 'Laranja', '#f97316', '#eab308'],
+];
 let tabSeq = 1;
 
 function saveState() {
@@ -100,13 +117,22 @@ function loadState() {
     const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
     if (raw) Object.assign(state, raw, { catalog: state.catalog });
   } catch {}
+  state.appearance = { accent: 'violet', reduceMotion: false, ...(state.appearance || {}) };
+  state.favorites = { sites: [], themes: [], ...(state.favorites || {}) };
+  if (!Array.isArray(state.favorites.sites)) state.favorites.sites = [];
+  if (!Array.isArray(state.favorites.themes)) state.favorites.themes = [];
   ensureTabs();
+}
+
+function applyAppearance() {
+  const ap = state.appearance || (state.appearance = { accent: 'violet', reduceMotion: false });
+  document.documentElement.dataset.accent = ap.accent || 'violet';
+  document.documentElement.classList.toggle('reduce-motion', !!ap.reduceMotion);
 }
 
 function ensureTabs() {
   if (!Array.isArray(state.tabs) || !state.tabs.length) {
-    const url = state.url || 'https://discord.com/';
-    state.tabs = [{ id: 't1', url, title: '', history: [url], hIndex: 0 }];
+    state.tabs = [{ id: 't1', url: NEWTAB, title: 'Nova guia', history: [NEWTAB], hIndex: 0 }];
   }
   for (const t of state.tabs) {
     if (!Array.isArray(t.history) || !t.history.length) t.history = [t.url];
@@ -157,8 +183,8 @@ function switchTab(id) {
 }
 
 function newTab() {
-  const url = 'https://exemplo.com/';
-  const tab = { id: 't' + (++tabSeq), url, title: 'exemplo.com', history: [url], hIndex: 0 };
+  const url = NEWTAB;
+  const tab = { id: 't' + (++tabSeq), url, title: 'Nova guia', history: [url], hIndex: 0 };
   state.tabs.push(tab);
   state.activeTabId = tab.id;
   state.url = url;
@@ -172,8 +198,8 @@ function closeTab(id) {
   if (idx < 0) return;
   if (state.tabs.length === 1) {
     const t = state.tabs[0];
-    t.url = 'https://exemplo.com/'; t.history = [t.url]; t.hIndex = 0;
-    state.url = t.url; state.focus = null;
+    t.url = NEWTAB; t.title = 'Nova guia'; t.history = [NEWTAB]; t.hIndex = 0;
+    state.url = NEWTAB; state.focus = null;
   } else {
     state.tabs.splice(idx, 1);
     if (state.activeTabId === id) {
@@ -257,7 +283,7 @@ function pageDiscord(host) {
     <header class="d-header"># geral <span class="muted">— ${host}</span></header>
     <div class="d-messages">
       <div class="d-msg"><span class="d-avatar"></span><div><b>Luna</b> <span class="muted">hoje 21:04</span><p>ficou bom demais com esse fundo</p></div></div>
-      <div class="d-msg"><span class="d-avatar alt"></span><div><b>Kai</b> <span class="muted">hoje 21:05</span><p>o tema do Discord mudou os paineis todos, olha isso</p></div></div>
+      <div class="d-msg"><span class="d-avatar alt"></span><div><b>Kai</b> <span class="muted">hoje 21:05</span><p>o tema do Orbit mudou os paineis todos, olha isso</p></div></div>
       <div class="d-msg"><span class="d-avatar"></span><div><b>Luna</b> <span class="muted">hoje 21:06</span><p>e o cursor também trocou. nice</p></div></div>
       <div class="d-msg"><span class="d-avatar alt"></span><div><b>Kai</b> <span class="muted">hoje 21:07</span><p>testa no simulador aí, muda o wallpaper no painel</p></div></div>
     </div>
@@ -355,7 +381,7 @@ function pageGithub(host) {
   return `
 <div class="gh">
   <header class="gh-head">
-    <div class="brand"><i></i> GitHub</div>
+    <div class="brand"><i></i> GitForge</div>
     <span class="grow"></span>
     <span class="nav">Pull requests</span><span class="nav">Issues</span><span class="nav">Codespaces</span><span class="pill gh-avatar">L</span>
   </header>
@@ -507,7 +533,7 @@ function pageTelegram(host) {
 function pageSala(host) {
   return `
 <div class="layout">
-  <aside class="side"><div class="brand"><i></i> Sala do Futuro</div><div class="nav on">Início</div><div class="nav">Aulas</div><div class="nav">Atividades</div><div class="nav">Redações</div><div class="nav">Perfil</div></aside>
+  <aside class="side"><div class="brand"><i></i> Portal do Aluno</div><div class="nav on">Início</div><div class="nav">Aulas</div><div class="nav">Atividades</div><div class="nav">Redações</div><div class="nav">Perfil</div></aside>
   <main class="main">
     <div class="h1">Olá, estudante!</div>
     <div class="muted" style="margin-bottom:18px">${host} — página simulada</div>
@@ -536,6 +562,135 @@ function pageDefault(host) {
     <div class="card" style="margin-top:16px"><div class="h2">Bloco de texto</div><p style="margin:0;color:#c9c9e2">Quando um tema global usa <code>* { color: ... }</code> e <code>background: transparent</code>, todo o conteúdo do site passa a mostrar o fundo personalizado.</p></div>
   </main>
 </div>`;
+}
+
+function resolveCursor(id) {
+  return CURSORS.find((c) => c.id === id) || state.customCursors?.[id] || null;
+}
+
+function accentCss(item) {
+  const [a, b] = item.accents || ['#8b5cf6', '#22d3ee'];
+  return `
+:root { --st-a: ${a}; --st-b: ${b}; }
+.side, .card, .bubble, .d-channels, .d-chat, .d-guilds { border-color: color-mix(in srgb, ${a} 42%, transparent) !important; }
+.btn-demo { background: linear-gradient(135deg, ${a}, ${b}) !important; box-shadow: 0 8px 22px color-mix(in srgb, ${a} 38%, transparent) !important; }
+.nav.on { background: color-mix(in srgb, ${a} 26%, transparent) !important; }
+.thumb::after { background: radial-gradient(70% 80% at 75% 20%, color-mix(in srgb, ${b} 55%, white), transparent 60%) !important; }
+.brand i { background: linear-gradient(135deg, ${a}, ${b}) !important; }
+::selection { background: ${a} !important; color: #fff !important; }
+`;
+}
+
+function pageStart() {
+  const now = new Date();
+  const clock = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const tiles = SITES.map((s) => `
+    <button class="tile" type="button" data-site="${s.host}" title="Abrir ${s.label} (${s.host})">
+      <i style="--c1:${s.c1};--c2:${s.c2}">${s.icon}</i>
+      <span>${s.label}</span>
+    </button>`).join('');
+
+  const items = state.catalog?.items || [];
+  const featured = [
+    ...items.filter((i) => i.kind === 'site-theme' && !i.urlOnly && i.code && i.section === 'principais'),
+    ...items.filter((i) => i.source === 'vsthemes' && i.section === 'principais'),
+  ].slice(0, 10);
+  const feat = featured.map((i) => `
+    <button class="feat" type="button" data-theme="${i.id}" title="Ver detalhes de ${i.name}">
+      <i style="--c1:${i.accents?.[0] || '#6366f1'};--c2:${i.accents?.[1] || '#a855f7'}"></i>
+      <b>${i.name}</b>
+      <span>${i.kindLabel}</span>
+    </button>`).join('');
+
+  return `
+${state.appearance?.reduceMotion ? '<style>.start::before{animation:none!important}</style>' : ''}
+<div class="start">
+  <div class="start-top">
+    <span class="start-pill">Nyx Studio</span>
+    <span class="start-clock">${clock}</span>
+  </div>
+  <div class="start-hero">
+    <div class="start-mark"><i></i></div>
+    <h1>O que você quer visitar?</h1>
+    <p class="muted">Pesquise um site ou tema, ou escolha um atalho abaixo.</p>
+    <form id="startForm" class="start-search" autocomplete="off">
+      <span class="s-ico">⌕</span>
+      <input id="startInput" type="text" placeholder="discord, github, anime, cursor, wallpaper…" spellcheck="false">
+      <button type="submit">Buscar</button>
+    </form>
+  </div>
+  <section class="start-section">
+    <div class="start-h"><span>Atalhos de sites</span><small class="muted">${SITES.length} páginas simuladas</small></div>
+    <div class="start-tiles">${tiles}</div>
+  </section>
+  <section class="start-section">
+    <div class="start-h"><span>Temas em destaque</span><button type="button" class="start-more" data-openstore="1">Abrir loja →</button></div>
+    <div class="start-feat">${feat}</div>
+  </section>
+</div>
+<style>
+.start{position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:34px 26px 44px;gap:22px;overflow:hidden}
+.start::before{content:"";position:absolute;inset:-25%;z-index:0;
+  background:radial-gradient(38% 38% at 18% 14%,rgba(139,92,246,.42),transparent 62%),radial-gradient(40% 40% at 84% 22%,rgba(34,211,238,.28),transparent 60%),radial-gradient(36% 36% at 62% 96%,rgba(236,72,153,.22),transparent 60%);
+  filter:blur(14px);animation:startDrift 18s ease-in-out infinite alternate}
+@keyframes startDrift{from{transform:translate3d(-2%,-1%,0) rotate(-2deg)}to{transform:translate3d(2%,2%,0) rotate(3deg)}}
+.start>*{position:relative;z-index:1}
+.start-top{width:min(920px,100%);display:flex;justify-content:space-between;align-items:center}
+.start-pill{padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:#d9d9f2}
+.start-clock{font-size:12px;color:#a9a9c8}
+.start-hero{width:min(720px,100%);display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;margin-top:12px}
+.start-mark{width:54px;height:54px;border-radius:18px;background:linear-gradient(135deg,#7c3aed,#2563eb 55%,#22d3ee);display:grid;place-items:center;box-shadow:0 14px 40px rgba(124,58,237,.5)}
+.start-mark i{width:20px;height:20px;border-radius:7px;background:#fff;clip-path:polygon(0 0,100% 55%,55% 60%,42% 100%)}
+.start-hero h1{margin:6px 0 0;font-size:30px;letter-spacing:-.6px;font-weight:800}
+.start-hero p{margin:0}
+.start-search{width:100%;display:flex;align-items:center;gap:10px;margin-top:10px;padding:7px 8px 7px 16px;border-radius:99px;background:rgba(14,14,26,.72);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(12px);box-shadow:0 18px 50px rgba(0,0,0,.4)}
+.start-search:focus-within{border-color:rgba(167,139,250,.75);box-shadow:0 0 0 4px rgba(139,92,246,.18),0 18px 50px rgba(0,0,0,.4)}
+.start-search .s-ico{font-size:18px;color:#b7b7d8}
+.start-search input{flex:1;min-width:0;background:transparent;border:none;outline:none;font-size:15px;color:#fff}
+.start-search input::placeholder{color:#8f8fb3}
+.start-search button{border:none;border-radius:99px;padding:10px 20px;font-weight:700;font-size:13px;color:#fff;cursor:pointer;background:linear-gradient(135deg,#7c3aed,#2563eb)}
+.start-search button:hover{filter:brightness(1.1)}
+.start-section{width:min(920px,100%);display:flex;flex-direction:column;gap:12px;margin-top:6px}
+.start-h{display:flex;justify-content:space-between;align-items:center;font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:#c4c4e0}
+.start-h small{text-transform:none;letter-spacing:0;font-size:11px}
+.start-more{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#d9d9f2;border-radius:99px;padding:4px 11px;font-size:11px;cursor:pointer;text-transform:none;letter-spacing:0}
+.start-more:hover{background:rgba(139,92,246,.25);border-color:rgba(167,139,250,.5)}
+.start-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:8px;padding:13px 8px;border-radius:16px;background:rgba(16,16,30,.66);border:1px solid rgba(255,255,255,.09);cursor:pointer;color:#e6e6f5;font-size:12px;backdrop-filter:blur(10px);transition:.15s}
+.tile:hover{transform:translateY(-2px);border-color:rgba(167,139,250,.55);background:rgba(28,28,48,.8)}
+.tile i{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:16px;color:#fff;background:linear-gradient(135deg,var(--c1,#6366f1),var(--c2,#a855f7));box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.tile span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.start-feat{display:grid;grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:10px}
+.feat{display:flex;flex-direction:column;gap:3px;text-align:left;padding:9px;border-radius:14px;background:rgba(16,16,30,.66);border:1px solid rgba(255,255,255,.09);cursor:pointer;color:#e6e6f5;backdrop-filter:blur(10px);transition:.15s}
+.feat:hover{transform:translateY(-2px);border-color:rgba(167,139,250,.55)}
+.feat i{display:block;height:58px;border-radius:10px;margin-bottom:5px;background:linear-gradient(135deg,var(--c1),var(--c2));position:relative;overflow:hidden}
+.feat i::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 80% at 80% 15%,rgba(255,255,255,.4),transparent 60%)}
+.feat b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.feat span{font-size:10.5px;color:#9a9ab8}
+@media (max-width:640px){.start-hero h1{font-size:23px}.start-search button{padding:9px 14px}}
+</style>`;
+}
+
+function bindStartPage() {
+  const doc = frame.contentDocument;
+  const input = doc.getElementById('startInput');
+  doc.getElementById('startForm')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const q = input?.value || '';
+    if (q.trim()) handleOmniboxSubmit(q);
+  });
+  doc.querySelectorAll('[data-site]').forEach((b) => b.addEventListener('click', () => openSite(b.dataset.site)));
+  doc.querySelectorAll('[data-theme]').forEach((b) => b.addEventListener('click', () => {
+    const item = state.catalog?.items.find((i) => i.id === b.dataset.theme);
+    if (item) openDetail(item);
+  }));
+  doc.querySelector('[data-openstore]')?.addEventListener('click', () => {
+    state.store = { kind: 'all', section: 'all', q: '' };
+    $('#storeSearch').value = '';
+    setPanel('loja');
+    renderStorePanel();
+  });
+  if (input) setTimeout(() => input.focus({ preventScroll: true }), 60);
 }
 
 const PAGES = {
@@ -599,38 +754,57 @@ function discordSkinCss(item) {
 }
 
 function composePage() {
+  const focus = state.focus;
+  if (state.url === NEWTAB) {
+    injectDocument(pageStart(), '', state.cursor, state.wallpaper.overlay, state.wallpaper.blur, '');
+    bindStartPage();
+    state.focus = null;
+    activeTab().title = 'Nova guia';
+    activeTab().url = NEWTAB;
+    const inp = $('#urlInput');
+    if (inp) inp.value = '';
+    $('#pageNotice').textContent = '';
+    updateNavButtons();
+    updateSummary(null, { host: 'Nova guia' }, 'start');
+    return;
+  }
   const parsed = parseInputUrl(state.url) || parseInputUrl('https://exemplo.com/');
   const { site, render } = findSite(parsed.host);
   const html = render(parsed.host);
   const theme = currentThemeForUrl(parsed.href);
 
-  let themeCss = theme?.css || '';
-  const focus = state.focus;
-  let extraNote = '';
+  const themeCss = theme?.css || '';
   if (focus && focus.kind === 'discord-skin') {
     const base = findSite('discord.com');
     const discordMock = base.render('discord.com');
     injectDocument(discordMock, theme?.item?.id === focus.id ? theme.css : '', state.cursor, state.wallpaper.overlay, state.wallpaper.blur, discordSkinCss(focus));
-    activeTab().title = 'Discord · ' + focus.name;
+    activeTab().title = 'Orbit · ' + focus.name;
     activeTab().url = 'https://discord.com/';
     state.url = 'https://discord.com/';
-    if (document.activeElement !== $('#urlInput')) $('#urlInput').value = 'https://discord.com/';
+    const skInp = $('#urlInput'); if (skInp) skInp.value = 'https://discord.com/';
     $('#pageNotice').textContent = `Skin simulada: ${focus.name} · cores abstratas do pack VThemes`;
     updateNavButtons();
     return;
   }
 
-  injectDocument(html, themeCss, state.cursor, state.wallpaper.overlay, state.wallpaper.blur, '');
+  let extraCss = '';
+  if (focus && ['wallpaper', 'live-wallpaper'].includes(focus.kind)) extraCss = accentCss(focus);
+  injectDocument(html, themeCss, state.cursor, state.wallpaper.overlay, state.wallpaper.blur, extraCss);
 
   const parts = [];
   if (theme) parts.push(`Tema: ${theme.item.name}`);
   if (focus) parts.push(`Foco: ${focus.name}`);
   if (state.wallpaper.simulated) parts.push(`Wallpaper simulado: ${state.wallpaper.simulated.name}`);
   $('#pageNotice').textContent = parts.join(' · ');
-  activeTab().title = parsed.host;
-  if (document.activeElement !== $('#urlInput')) $('#urlInput').value = state.url;
+  activeTab().title = siteNameFor(parsed.host);
+  const mainInp = $('#urlInput'); if (mainInp) mainInp.value = state.url;
   updateNavButtons();
   updateSummary(theme, parsed, site);
+}
+
+function siteNameFor(host) {
+  const s = SITES.find((x) => host === x.host || host.endsWith('.' + x.host));
+  return s ? s.host : host;
 }
 
 function updateNavButtons() {
@@ -641,7 +815,7 @@ function updateNavButtons() {
 
 function injectDocument(bodyHtml, themeCss, cursorId, overlay, blur, extraCss) {
   const doc = frame.contentDocument || frame.contentWindow.document;
-  const cursor = CURSORS.find((c) => c.id === cursorId);
+  const cursor = resolveCursor(cursorId);
   const cursorCss = cursor?.uri
     ? `*, *::before, *::after { cursor: url("${cursor.uri}") ${cursor.hx} ${cursor.hy}, auto !important; }`
     : '';
@@ -853,6 +1027,7 @@ function renderStorePanel() {
 function populateSettings() {
   const siteSel = $('#siteSelect');
   if (!siteSel.options.length) {
+    siteSel.append(new Option('Nova guia (página inicial)', NEWTAB));
     for (const s of SITES) {
       const o = document.createElement('option');
       o.value = 'https://' + s.host + '/';
@@ -862,18 +1037,50 @@ function populateSettings() {
     siteSel.addEventListener('change', () => { navigate(siteSel.value); state.focus = state.focus?.kind === 'discord-skin' ? null : state.focus; saveState(); renderAll(); });
   }
 
+  const swBox = $('#accentSwatches');
+  if (swBox) {
+    swBox.innerHTML = '';
+    for (const [id, label, c1, c2] of ACCENTS) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'swatch' + (state.appearance.accent === id ? ' active' : '');
+      b.title = label;
+      b.style.setProperty('--c1', c1);
+      b.style.setProperty('--c2', c2);
+      b.addEventListener('click', () => {
+        state.appearance.accent = id;
+        saveState();
+        applyAppearance();
+        populateSettings();
+      });
+      swBox.append(b);
+    }
+  }
+  const motion = $('#motionToggle');
+  if (motion) motion.checked = !!state.appearance.reduceMotion;
+
+  document.querySelectorAll('.quick-site').forEach((b) => {
+    b.classList.toggle('active', b.dataset.host === hostOf(state.url));
+  });
+
   const themeSel = $('#siteThemeSelect');
   const prevTheme = state.siteThemeId;
   themeSel.innerHTML = '';
-  const opts = [['auto', 'Automático (primeiro tema que combina)'], ['none', 'Nenhum']];
-  for (const i of state.catalog?.items.filter((x) => x.kind === 'site-theme') || []) opts.push([i.id, i.name + (i.urlOnly ? ' (via URL)' : '')]);
-  for (const [v, label] of opts) {
-    const o = document.createElement('option');
-    o.value = v; o.textContent = label;
-    themeSel.append(o);
+  if (state.url === NEWTAB) {
+    themeSel.append(new Option('Escolha um site para aplicar um tema', 'auto'));
+    themeSel.disabled = true;
+  } else {
+    themeSel.disabled = false;
+    const opts = [['auto', 'Automático (primeiro tema que combina)'], ['none', 'Nenhum']];
+    for (const i of state.catalog?.items.filter((x) => x.kind === 'site-theme') || []) opts.push([i.id, i.name + (i.urlOnly ? ' (via URL)' : '')]);
+    for (const [v, label] of opts) {
+      const o = document.createElement('option');
+      o.value = v; o.textContent = label;
+      themeSel.append(o);
+    }
+    themeSel.value = [...themeSel.options].some((o) => o.value === prevTheme) ? prevTheme : 'auto';
+    if (themeSel.value !== prevTheme) state.siteThemeId = themeSel.value;
   }
-  themeSel.value = [...themeSel.options].some((o) => o.value === prevTheme) ? prevTheme : 'auto';
-  if (themeSel.value !== prevTheme) state.siteThemeId = themeSel.value;
   themeSel.onchange = () => { state.siteThemeId = themeSel.value; if (themeSel.value !== 'auto' && themeSel.value !== 'none') state.focus = state.catalog.items.find((i) => i.id === themeSel.value) || null; saveState(); renderAll(); };
 
   const wpSel = $('#wallpaperSelect');
@@ -935,11 +1142,13 @@ function updateSummary(theme, parsed, site) {
 }
 
 function renderAll() {
+  applyAppearance();
   applyWallpaperLayer();
   composePage();
   renderTabs();
   populateSettings();
   renderStorePanel();
+  renderFavPanel();
 }
 
 /* ---------- modal de detalhe do tema ---------- */
@@ -984,6 +1193,16 @@ function openDetail(item) {
   applyBtn.addEventListener('click', () => applyCatalogItem(item));
   actions.append(applyBtn);
 
+  const saveBtn = document.createElement('button');
+  saveBtn.className = 'btn';
+  saveBtn.textContent = isFavTheme(item.id) ? '★ Salvo' : '☆ Salvar';
+  saveBtn.title = 'Salvar na aba Favoritos';
+  saveBtn.addEventListener('click', () => {
+    const saved = toggleFavTheme(item.id);
+    saveBtn.textContent = saved ? '★ Salvo' : '☆ Salvar';
+  });
+  actions.append(saveBtn);
+
   if (item.kind === 'site-theme' && !item.urlOnly && item.code) {
     const dl = document.createElement('button');
     dl.className = 'btn';
@@ -1018,6 +1237,269 @@ function closeDetail() {
 }
 
 /* =====================================================================
+   Busca de sites/temas (omnibox), favoritos e painéis
+   ===================================================================== */
+
+function setPanel(name) {
+  state.panel = name;
+  document.querySelectorAll('.panel-tabs button').forEach((x) => x.classList.toggle('active', x.dataset.panel === name));
+  for (const p of ['loja', 'ajustes', 'favoritos']) {
+    const el = $('#panel-' + p);
+    if (el) el.classList.toggle('hidden', p !== name);
+  }
+  saveState();
+}
+
+function openSite(host) {
+  navigate('https://' + host.replace(/^www\./, '') + '/');
+  state.focus = state.focus?.kind === 'discord-skin' ? null : state.focus;
+  saveState();
+  renderAll();
+  hideSuggest();
+}
+
+function looksLikeUrl(q) {
+  return /^[a-z][a-z0-9+.-]*:\/\//i.test(q) || /^[\w-]+(\.[\w-]+)+(:\d+)?(\/.*)?$/i.test(q) || /^\d{1,3}(\.\d{1,3}){3}(:\d+)?(\/.*)?$/.test(q);
+}
+
+function searchCatalog(q) {
+  const tokens = String(q || '').toLowerCase().trim().split(/\s+/).filter(Boolean);
+  if (!tokens.length || !state.catalog) return [];
+  return state.catalog.items.filter((i) => {
+    const hay = `${i.name} ${i.kindLabel} ${i.section} ${(i.tags || []).join(' ')} ${(i.domains || []).join(' ')} ${i.source || ''}`.toLowerCase();
+    return tokens.every((t) => hay.includes(t));
+  });
+}
+
+function handleOmniboxSubmit(raw) {
+  const q = (raw || '').trim();
+  if (!q) return;
+  hideSuggest();
+
+  if (looksLikeUrl(q)) {
+    const parsed = parseInputUrl(q);
+    if (parsed) {
+      navigate(parsed.href);
+      state.focus = state.focus?.kind === 'discord-skin' ? null : state.focus;
+      saveState();
+      renderAll();
+      return;
+    }
+  }
+
+  const ql = q.toLowerCase();
+  const site = SITES.find((s) => s.label.toLowerCase() === ql || s.host === ql)
+    || SITES.find((s) => s.label.toLowerCase().includes(ql) || s.host.includes(ql));
+  if (site) { openSite(site.host); return; }
+
+  const results = searchCatalog(q);
+  if (results.length) {
+    const best = results.find((i) => i.kind === 'site-theme') || results[0];
+    $('#urlInput').value = state.url === NEWTAB ? '' : state.url;
+    $('#urlInput').blur();
+    openDetail(best);
+    return;
+  }
+
+  toast(`Nada encontrado para "${q}".`);
+}
+
+let suggestItems = [];
+let suggestIndex = -1;
+
+function buildSuggestions(q) {
+  const query = q.trim().toLowerCase();
+  const out = [];
+  if (query && looksLikeUrl(q.trim())) {
+    out.push({ kind: 'url', label: q.trim(), sub: 'Abrir endereço', icon: '↗', c1: '#22c55e', c2: '#0ea5e9', url: q.trim() });
+  }
+  const sites = SITES.filter((s) => !query || `${s.label} ${s.host}`.toLowerCase().includes(query)).slice(0, query ? 5 : 4);
+  for (const s of sites) out.push({ kind: 'site', label: s.label, sub: s.host, icon: s.icon, c1: s.c1, c2: s.c2, host: s.host });
+  if (query) {
+    for (const i of searchCatalog(q).slice(0, 8)) {
+      out.push({
+        kind: 'theme', label: i.name,
+        sub: `${i.kindLabel} · ${i.source === 'vsthemes' ? 'VThemes' : 'repositório'}`,
+        icon: (i.name.trim()[0] || '?').toUpperCase(),
+        c1: i.accents?.[0] || '#6366f1', c2: i.accents?.[1] || '#a855f7',
+        item: i,
+      });
+    }
+  }
+  return out;
+}
+
+function renderSuggest() {
+  const box = $('#urlSuggest');
+  const q = $('#urlInput').value;
+  const list = buildSuggestions(q);
+  suggestItems = list;
+  suggestIndex = -1;
+  box.innerHTML = '';
+  if (!list.length) { box.classList.add('hidden'); return; }
+  const labels = { url: 'Endereço', site: q.trim() ? 'Sites simulados' : 'Sites populares', theme: 'Temas e itens da loja' };
+  let last = '';
+  list.forEach((s, idx) => {
+    if (s.kind !== last) {
+      const g = document.createElement('div');
+      g.className = 'suggest-group';
+      g.textContent = labels[s.kind];
+      box.append(g);
+      last = s.kind;
+    }
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'suggest-item';
+    b.dataset.idx = String(idx);
+    const ico = document.createElement('span'); ico.className = 's-ico'; ico.textContent = s.icon;
+    ico.style.setProperty('--c1', s.c1); ico.style.setProperty('--c2', s.c2);
+    const main = document.createElement('span'); main.className = 's-main'; main.textContent = s.label;
+    const sub = document.createElement('span'); sub.className = 's-sub'; sub.textContent = s.sub;
+    b.append(ico, main, sub);
+    b.addEventListener('mousedown', (e) => { e.preventDefault(); pickSuggestion(s); });
+    box.append(b);
+  });
+  box.classList.remove('hidden');
+}
+
+function hideSuggest() {
+  const box = $('#urlSuggest');
+  if (box) box.classList.add('hidden');
+  suggestIndex = -1;
+}
+
+function pickSuggestion(s) {
+  if (!s) return;
+  hideSuggest();
+  if (s.kind === 'url') {
+    const parsed = parseInputUrl(s.url);
+    if (parsed) { navigate(parsed.href); state.focus = state.focus?.kind === 'discord-skin' ? null : state.focus; saveState(); renderAll(); }
+    return;
+  }
+  if (s.kind === 'site') { openSite(s.host); return; }
+  const input = $('#urlInput');
+  input.value = state.url === NEWTAB ? '' : state.url;
+  input.blur();
+  openDetail(s.item);
+}
+
+function moveSuggest(delta) {
+  const box = $('#urlSuggest');
+  const nodes = [...box.querySelectorAll('.suggest-item')];
+  if (!nodes.length) return;
+  suggestIndex = (suggestIndex + delta + nodes.length) % nodes.length;
+  nodes.forEach((n, i) => n.classList.toggle('active', i === suggestIndex));
+  nodes[suggestIndex].scrollIntoView({ block: 'nearest' });
+}
+
+function isFavSite(url) { return state.favorites.sites.some((s) => s.url === url); }
+function isFavTheme(id) { return state.favorites.themes.includes(id); }
+
+function toggleFavSite(url) {
+  if (!url || url === NEWTAB) { toast('Abra um site para favoritar.'); return; }
+  const list = state.favorites.sites;
+  const i = list.findIndex((s) => s.url === url);
+  if (i >= 0) { list.splice(i, 1); toast('Site removido dos favoritos.'); }
+  else {
+    const host = hostOf(url);
+    const s = SITES.find((x) => x.host === host);
+    list.push({ url, host, label: s ? s.label : host });
+    toast('Site adicionado aos favoritos.');
+  }
+  saveState();
+  renderAll();
+}
+
+function toggleFavTheme(id) {
+  const list = state.favorites.themes;
+  const i = list.indexOf(id);
+  let saved;
+  if (i >= 0) { list.splice(i, 1); saved = false; toast('Tema removido dos salvos.'); }
+  else { list.push(id); saved = true; toast('Tema salvo em Favoritos.'); }
+  saveState();
+  renderAll();
+  return saved;
+}
+
+function hostOf(url) {
+  const p = parseInputUrl(url);
+  return p ? p.host : '';
+}
+
+function renderFavPanel() {
+  const url = state.url;
+  const host = hostOf(url);
+  const onStart = url === NEWTAB;
+  $('#favCurrentHost').textContent = onStart ? 'Nova guia' : siteNameFor(host);
+  $('#favCurrentUrl').textContent = onStart ? NEWTAB : url;
+  const siteBtn = $('#favSiteBtn');
+  const siteFaved = !onStart && isFavSite(url);
+  siteBtn.textContent = siteFaved ? '★ Remover' : '☆ Favoritar';
+  siteBtn.disabled = onStart;
+  siteBtn.classList.toggle('primary', !siteFaved && !onStart);
+  siteBtn.onclick = () => toggleFavSite(url);
+
+  const star = $('#btnStar');
+  if (star) {
+    star.textContent = siteFaved ? '★' : '☆';
+    star.classList.toggle('on', siteFaved);
+    star.title = onStart ? 'Abra um site para favoritar' : (siteFaved ? 'Remover site dos favoritos' : 'Favoritar site atual');
+    star.disabled = onStart;
+  }
+
+  const sitesBox = $('#favSites');
+  sitesBox.innerHTML = '';
+  if (!state.favorites.sites.length) {
+    const e = document.createElement('div'); e.className = 'fav-empty';
+    e.textContent = 'Nenhum site salvo ainda. Use a estrela ☆ na barra de endereço ou o botão acima.';
+    sitesBox.append(e);
+  }
+  for (const s of state.favorites.sites) {
+    const row = document.createElement('div'); row.className = 'fav-row';
+    const ico = document.createElement('span'); ico.className = 'fav-ico';
+    const info = SITES.find((x) => x.host === s.host);
+    ico.textContent = info ? info.icon : (s.label || s.host || '?')[0].toUpperCase();
+    if (info) { ico.style.setProperty('--c1', info.c1); ico.style.setProperty('--c2', info.c2); }
+    const main = document.createElement('button'); main.className = 'fav-main'; main.type = 'button';
+    const b = document.createElement('b'); b.textContent = s.label || s.host;
+    const sp = document.createElement('span'); sp.textContent = s.host;
+    main.append(b, sp);
+    main.addEventListener('click', () => openSite(s.host));
+    const del = document.createElement('button'); del.className = 'icon-btn'; del.textContent = '×'; del.title = 'Remover';
+    del.addEventListener('click', () => toggleFavSite(s.url));
+    row.append(ico, main, del);
+    sitesBox.append(row);
+  }
+
+  const themesBox = $('#favThemes');
+  themesBox.innerHTML = '';
+  const savedItems = state.favorites.themes.map((id) => state.catalog?.items.find((i) => i.id === id)).filter(Boolean);
+  if (!savedItems.length) {
+    const e = document.createElement('div'); e.className = 'fav-empty';
+    e.textContent = 'Nenhum tema salvo. Clique em um card da loja e use "☆ Salvar" no detalhe.';
+    themesBox.append(e);
+  }
+  for (const item of savedItems) {
+    const row = document.createElement('div'); row.className = 'fav-row';
+    const ico = document.createElement('span'); ico.className = 'fav-ico';
+    ico.textContent = (item.name.trim()[0] || '?').toUpperCase();
+    ico.style.setProperty('--c1', item.accents?.[0] || '#6366f1');
+    ico.style.setProperty('--c2', item.accents?.[1] || '#a855f7');
+    const main = document.createElement('button'); main.className = 'fav-main'; main.type = 'button';
+    const b = document.createElement('b'); b.textContent = item.name;
+    const sp = document.createElement('span'); sp.textContent = `${item.kindLabel} · ${item.source === 'vsthemes' ? 'VThemes' : 'repositório'}`;
+    main.append(b, sp);
+    main.addEventListener('click', () => openDetail(item));
+    const apply = document.createElement('button'); apply.className = 'icon-btn'; apply.textContent = '▶'; apply.title = 'Aplicar / simular';
+    apply.addEventListener('click', () => applyCatalogItem(item));
+    const del = document.createElement('button'); del.className = 'icon-btn'; del.textContent = '×'; del.title = 'Remover';
+    del.addEventListener('click', () => toggleFavTheme(item.id));
+    row.append(ico, main, apply, del);
+    themesBox.append(row);
+  }
+}
+
+/* =====================================================================
    Eventos
    ===================================================================== */
 
@@ -1028,39 +1510,54 @@ function bindChrome() {
     b.className = 'quick-site';
     b.textContent = host.split('.')[0];
     b.dataset.host = host;
-    b.addEventListener('click', () => { navigate('https://' + host + '/'); state.focus = state.focus?.kind === 'discord-skin' ? null : state.focus; saveState(); renderAll(); });
+    b.addEventListener('click', () => openSite(host));
     quick.append(b);
   }
 
-  $('#urlForm').addEventListener('submit', (e) => {
+  const urlInput = $('#urlInput');
+  const urlForm = $('#urlForm');
+
+  urlForm.addEventListener('submit', (e) => {
     e.preventDefault();
-    const parsed = parseInputUrl($('#urlInput').value);
-    if (!parsed) { toast('URL inválida.'); return; }
-    navigate(parsed.href);
-    state.focus = state.focus?.kind === 'discord-skin' ? null : state.focus;
-    saveState();
-    renderAll();
+    const active = suggestIndex >= 0 ? suggestItems[suggestIndex] : null;
+    if (active) { pickSuggestion(active); return; }
+    handleOmniboxSubmit(urlInput.value);
     $('#pageFrame').focus();
   });
 
+  urlInput.addEventListener('input', renderSuggest);
+  urlInput.addEventListener('focus', () => { urlInput.select(); renderSuggest(); });
+  urlInput.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); if ($('#urlSuggest').classList.contains('hidden')) renderSuggest(); moveSuggest(1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); moveSuggest(-1); }
+    else if (e.key === 'Escape') { hideSuggest(); urlInput.blur(); }
+  });
+  urlInput.addEventListener('blur', () => { setTimeout(hideSuggest, 120); });
+  document.addEventListener('click', (e) => { if (!e.target.closest('.urlbar-wrap')) hideSuggest(); });
+
+  $('#btnHome').addEventListener('click', () => { navigate(NEWTAB); state.focus = null; saveState(); renderAll(); });
+  $('#btnStar').addEventListener('click', () => toggleFavSite(state.url));
   $('#btnReload').addEventListener('click', () => { composePage(); toast('Página simulada recarregada.'); });
   $('#btnBack').addEventListener('click', () => goHistory(-1));
   $('#btnForward').addEventListener('click', () => goHistory(1));
   $('#tabPlus').addEventListener('click', newTab);
 
+  $('#motionToggle').addEventListener('change', (e) => {
+    state.appearance.reduceMotion = e.target.checked;
+    saveState();
+    applyAppearance();
+    applyWallpaperLayer();
+    composePage();
+  });
+
   $('#modalClose').addEventListener('click', closeDetail);
   $('#detailModal').addEventListener('click', (e) => { if (e.target.id === 'detailModal') closeDetail(); });
-  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDetail(); });
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#detailModal').classList.contains('hidden')) closeDetail(); });
 
   $('#storeSearch').addEventListener('input', (e) => { state.store.q = e.target.value.trim(); renderStorePanel(); });
 
   document.querySelectorAll('.panel-tabs button').forEach((b) => {
-    b.addEventListener('click', () => {
-      state.panel = b.dataset.panel;
-      document.querySelectorAll('.panel-tabs button').forEach((x) => x.classList.toggle('active', x === b));
-      $('#panel-loja').classList.toggle('hidden', state.panel !== 'loja');
-      $('#panel-ajustes').classList.toggle('hidden', state.panel !== 'ajustes');
-    });
+    b.addEventListener('click', () => setPanel(b.dataset.panel));
   });
 
   $('#clearCatalog').addEventListener('click', clearFocus);
@@ -1088,6 +1585,7 @@ async function init() {
     toast('Catálogo não carregou — publique a pasta app/ junto com store.json.');
   }
   renderAll();
+  setPanel(state.panel || 'loja');
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});

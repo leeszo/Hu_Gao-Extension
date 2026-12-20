@@ -25,10 +25,15 @@
         <button class="nav-btn" id="btnBack" title="Voltar">←</button>
         <button class="nav-btn" id="btnForward" title="Avançar">→</button>
         <button class="nav-btn" id="btnReload" title="Recarregar a página simulada">⟳</button>
-        <form id="urlForm" class="urlbar" autocomplete="off">
-          <span class="lock">🔒</span>
-          <input id="urlInput" type="text" spellcheck="false" placeholder="digite um site, ex.: discord.com">
-        </form>
+        <button class="nav-btn" id="btnHome" title="Página inicial">⌂</button>
+        <button class="nav-btn" id="btnStar" title="Favoritar site atual">☆</button>
+        <div class="urlbar-wrap">
+          <form id="urlForm" class="urlbar" autocomplete="off">
+            <span class="lock">⌕</span>
+            <input id="urlInput" type="text" spellcheck="false" placeholder="Pesquise um site ou tema… ex.: discord, anime, cursor, github">
+          </form>
+          <div id="urlSuggest" class="suggest hidden"></div>
+        </div>
         <div class="quick-sites" id="quickSites"></div>
       </div>
     </header>
@@ -45,6 +50,7 @@
       <aside class="panel">
         <div class="panel-tabs">
           <button data-panel="loja" class="active">Loja</button>
+          <button data-panel="favoritos">Favoritos</button>
           <button data-panel="ajustes">Ajustes</button>
         </div>
 
@@ -57,7 +63,38 @@
           <div id="storeList" class="store-list"></div>
         </div>
 
+        <div id="panel-favoritos" class="panel-view hidden">
+          <div class="group">
+            <h3>Site atual</h3>
+            <div class="fav-current">
+              <div class="fav-current-info">
+                <b id="favCurrentHost">Nova guia</b>
+                <span id="favCurrentUrl" class="muted">stylus://inicio</span>
+              </div>
+              <button id="favSiteBtn" class="btn small primary">☆ Favoritar</button>
+            </div>
+          </div>
+          <div class="group">
+            <h3>Sites favoritos</h3>
+            <div id="favSites" class="fav-list"></div>
+          </div>
+          <div class="group">
+            <h3>Temas salvos</h3>
+            <div id="favThemes" class="fav-list"></div>
+          </div>
+        </div>
+
         <div id="panel-ajustes" class="panel-view hidden">
+          <div class="group">
+            <h3>Aparência do app</h3>
+            <div class="row row-top">Cor de destaque
+              <div class="swatches" id="accentSwatches"></div>
+            </div>
+            <label class="row">Movimento
+              <span class="check-line"><input type="checkbox" id="motionToggle"> reduzir animações e zoom</span>
+            </label>
+          </div>
+
           <div class="group">
             <h3>Página simulada</h3>
             <label class="row">Site
