@@ -1,0 +1,91 @@
+import { matchesUrl } from './lib/usercss.js';
+
+const KEY = 'styles';
+const $ = (s) => document.querySelector(s);
+let tab = null;
+let styles = [];
+
+async function loadStyles() {
+  const data = await chrome.storage.local.get(KEY);
+  styles = Array.isArray(data[KEY]) ? data[KEY] : [];
+}
+
+function styleMatches(style) {
+  if (!tab?.url) return false;
+  if (style.category === 'cursor') return true;
+  return matchesUrl(style.code || '', tab.url);
+}
+
+async function toggle(id, enabled) {
+  styles = styles.map((s) => (s.id === id ? { ...s, enabled, updatedAt: Date.now() } : s));
+  await chrome.storage.local.set({ [KEY]: styles });
+  render();
+  chrome.runtime.sendMessage({ type: 'refresh_tab', tabId: tab?.id }).catch(() => {});
+}
+
+function render() {
+  const relevant = styles.filter(styleMatches);
+  const active = relevant.filter((s) => s.enabled);
+  $('#matchCount').textContent = `${active.length} ativo${active.length === 1 ? '' : 's'}`;
+
+  const list = $('#list');
+  list.innerHTML = '';
+  if (!relevant.length) {
+    list.innerHTML = '<div class="empty">Nenhum estilo para este site ainda.<br>Crie um abaixo ou instale um na loja.</div>';
+    return;
+  }
+  for (const s of relevant) {
+    const row = document.createElement('label');
+    row.className = 'item' + (s.enabled ? '' : ' muted');
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    const name = document.createElement('div');
+    name.className = 'name';
+    name.textContent = s.name || 'Sem nome';
+    const sub = document.createElement('div');
+    sub.className = 'sub';
+    sub.textContent = s.category === 'cursor' ? 'Cursor pack · todos os sites' : (s.sourceUrl || 'Estilo local');
+    meta.append(name, sub);
+    const sw = document.createElement('span');
+    sw.className = 'switch';
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.checked = !!s.enabled;
+    input.addEventListener('change', () => toggle(s.id, input.checked));
+    const slider = document.createElement('span');
+    slider.className = 'slider';
+    sw.append(input, slider);
+    row.append(meta, sw);
+    list.append(row);
+  }
+}
+
+async function init() {
+  [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  let host = '', url = '';
+  try {
+    const u = new URL(tab?.url || '');
+    host = u.hostname.replace(/^www\./, '');
+    url = u.href;
+  } catch {}
+  $('#siteName').textContent = host || 'Página interna';
+  $('#siteUrl').textContent = url || 'Estilos não se aplicam a páginas do navegador';
+  await loadStyles();
+  render();
+
+  $('#newForSite').addEventListener('click', () => {
+    chrome.tabs.create({ url: chrome.runtime.getURL(`options.html#editor?host=${encodeURIComponent(host)}`) });
+    window.close();
+  });
+  $('#openOptions').addEventListener('click', () => { chrome.runtime.openOptionsPage(); window.close(); });
+  $('#storeBtn').addEventListener('click', () => {
+    chrome.tabs.create({ url: chrome.runtime.getURL(`options.html#store`) });
+    window.close();
+  });
+  $('#openStore').addEventListener('click', () => {
+    chrome.tabs.create({ url: chrome.runtime.getURL(`options.html#store`) });
+    window.close();
+  });
+}
+
+init();

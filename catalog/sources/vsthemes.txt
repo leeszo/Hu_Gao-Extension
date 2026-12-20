@@ -1,0 +1,74 @@
+# Catálogo de origem do VThemes (catalog/sources/vsthemes.txt)
+# formato: categoria ; secao ; url
+# categoria: wallpaper | live-wallpaper | discord-skin | cursor
+# secao: principais | loja | rotativos | cursors-principais | cursors-loja
+
+# ---------- PRINCIPAIS: WALLPAPERS + DISCORD ----------
+wallpaper;principais;https://vsthemes.org/en/wallpapers/anime/867-hatsune-miku.html
+wallpaper;principais;https://vsthemes.org/en/wallpapers/anime/67993-acheron-black-hole.html
+wallpaper;principais;https://vsthemes.org/en/wallpapers/space/30727-floating-in-space.html
+wallpaper;principais;https://vsthemes.org/en/wallpapers/anime/75877-beyond-the-clouds.html
+wallpaper;principais;https://vsthemes.org/en/wallpapers/anime/5329-tokyo-ghoul-kaneki-ken-sitting.html
+wallpaper;principais;https://vsthemes.org/en/wallpapers/games/24472-genshin-impact-klee.html
+discord-skin;principais;https://vsthemes.org/en/skins/discord/47305-redanime.html
+
+# ---------- LOJA: WALLPAPERS ----------
+wallpaper;loja;https://vsthemes.org/en/wallpapers/anime/76150-roman-carax-cyberpunk-2.html
+wallpaper;loja;https://vsthemes.org/en/wallpapers/anime/75937-yuta-okkotsu-with-sword.html
+wallpaper;loja;https://vsthemes.org/en/wallpapers/anime/76344-take-your-arms.html
+wallpaper;loja;https://vsthemes.org/en/wallpapers/anime/75291-yuno-gasai-future-diary.html
+wallpaper;loja;https://vsthemes.org/en/wallpapers/memes/76040-im-little-duck-im-in-puddle.html
+wallpaper;loja;https://vsthemes.org/en/wallpapers/nature/76002-koi-carp.html
+wallpaper;loja;https://vsthemes.org/en/wallpapers/anime/76429-back-to-school.html
+wallpaper;loja;https://vsthemes.org/en/wallpapers/nature/75586-black-water-misty-sea.html
+wallpaper;loja;https://vsthemes.org/en/wallpapers/nature/1732-snow-forest.html
+wallpaper;loja;https://vsthemes.org/en/wallpapers/anime/14537-itachi-uchiha-naruto.html
+wallpaper;loja;https://vsthemes.org/en/wallpapers/nature/24527-temnyj-zimnij-les.html
+wallpaper;loja;https://vsthemes.org/en/wallpapers/minimal/73242-black-white-cherry-branch.html
+wallpaper;loja;https://vsthemes.org/en/wallpapers/games/1631-white-sword-on-a-black-background-n.html
+wallpaper;loja;https://vsthemes.org/en/wallpapers/anime/69971-skypad-shiny-sora.html
+wallpaper;loja;https://vsthemes.org/en/wallpapers/anime/74891-furina-fontaine-genshin.html
+
+# ---------- LOJA: DISCORD SKINS ----------
+discord-skin;loja;https://vsthemes.org/en/skins/discord/26921-itachi.html
+discord-skin;loja;https://vsthemes.org/en/skins/discord/28667-itachi4k.html
+discord-skin;loja;https://vsthemes.org/en/skins/discord/14363-rias-gremory.html
+discord-skin;loja;https://vsthemes.org/en/skins/discord/12396-no-game-no-life-shiro.html
+discord-skin;loja;https://vsthemes.org/en/skins/discord/49084-sakuraschwepstheme.html
+discord-skin;loja;https://vsthemes.org/en/skins/discord/35057-gojo-satoru-2.html
+discord-skin;loja;https://vsthemes.org/en/skins/discord/32238-kobayashi-san-chi-no-maid-dragon-ka.html
+discord-skin;loja;https://vsthemes.org/en/skins/discord/32590-anime-blue-tyan.html
+
+# ---------- ROTATIVOS COM INTERACAO ----------
+live-wallpaper;rotativos;https://vsthemes.org/en/wallpapers/nature/75654-alone-with-the-stars.html
+live-wallpaper;rotativos;https://vsthemes.org/en/wallpapers/computer/75961-ascii-crystal.html
+live-wallpaper;rotativos;https://vsthemes.org/en/wallpapers/anime/71232-inquisitive-look.html
+live-wallpaper;rotativos;https://vsthemes.org/en/wallpapers/animals/71231-kitty-and-the-bee.html
+
+# ---------- CURSORES PRINCIPAIS ----------
+cursor;cursors-principais;https://vsthemes.org/en/cursors/anime/76155-emotional-nikke-doro.html
+cursor;cursors-principais;https://vsthemes.org/en/cursors/black/45237-windows-11-cursors-concept-v2.html
+cursor;cursors-principais;https://vsthemes.org/en/cursors/games/45588-the-elder-scrolls-5-skyrim.html
+cursor;cursors-principais;https://vsthemes.org/en/cursors/anime/68731-anya-forger.html
+cursor;cursors-principais;https://vsthemes.org/en/cursors/cartoons/72902-makima-chainsaw-man-upd.html
+cursor;cursors-principais;https://vsthemes.org/en/cursors/static/32710-minimalistic.html
+cursor;cursors-principais;https://vsthemes.org/en/cursors/cartoons/76133-cute-duckie.html
+
+# ---------- CURSORES LOJA ----------
+cursor;cursors-loja;https://vsthemes.org/en/cursors/anime/71327-mavuika.html
+cursor;cursors-loja;https://vsthemes.org/en/cursors/white/68238-modest-light.html
+cursor;cursors-loja;https://vsthemes.org/en/cursors/cartoons/69608-f2u-pink-paw.html
+cursor;cursors-loja;https://vsthemes.org/en/cursors/anime/74405-columbina-genshin.html
+cursor;cursors-loja;https://vsthemes.org/en/cursors/anime/72221-elysia-honkai.html
+cursor;cursors-loja;https://vsthemes.org/en/cursors/white/67100-glib-v3-rounded.html
+cursor;cursors-loja;https://vsthemes.org/en/cursors/animated/76157-red-loto.html
+cursor;cursors-loja;https://vsthemes.org/en/cursors/static/76120-outlier-lightsout.html
+cursor;cursors-loja;https://vsthemes.org/en/cursors/colored/52374-sigma-rgb.html
+cursor;cursors-loja;https://vsthemes.org/en/cursors/black/68239-modest-dark.html
+cursor;cursors-loja;https://vsthemes.org/en/cursors/colored/70417-pando.html
+cursor;cursors-loja;https://vsthemes.org/en/cursors/games/72900-hornet-hollow-knight.html
+cursor;cursors-loja;https://vsthemes.org/en/cursors/black/72955-glass-plane.html
+cursor;cursors-loja;https://vsthemes.org/en/cursors/cartoons/48863-kawaii-cute-hello-kitty.html
+cursor;cursors-loja;https://vsthemes.org/en/cursors/black/70650-monolith.html
+cursor;cursors-loja;https://vsthemes.org/en/cursors/colored/3119-synthwave.html
+cursor;cursors-loja;https://vsthemes.org/en/cursors/colored/50887-minimalistic-v3-operagx.html

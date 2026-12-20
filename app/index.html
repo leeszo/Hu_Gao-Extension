@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stylus Themes — Navegador visual</title>
+  <meta name="theme-color" content="#0b0b12">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon192.png">
+  <link rel="apple-touch-icon" href="icons/icon192.png">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div id="shell">
+    <!-- Chrome do navegador simulado -->
+    <header class="chrome">
+      <div class="tabstrip">
+        <div class="window-dots"><i></i><i></i><i></i></div>
+        <div class="mock-tab"><span class="favicon" id="tabFavicon"></span><span id="tabTitle">Nova guia</span></div>
+        <div class="tab-plus" title="Nova guia (simulada)">+</div>
+        <div class="drag-space"></div>
+        <button id="installBtn" class="chrome-btn hidden" title="Instalar como app">Instalar app</button>
+      </div>
+      <div class="toolbar">
+        <button class="nav-btn" id="btnBack" title="Voltar (decorativo)">←</button>
+        <button class="nav-btn" id="btnReload" title="Recarregar a página simulada">⟳</button>
+        <form id="urlForm" class="urlbar" autocomplete="off">
+          <span class="lock">🔒</span>
+          <input id="urlInput" type="text" spellcheck="false" placeholder="digite um site, ex.: discord.com">
+        </form>
+        <div class="quick-sites" id="quickSites"></div>
+      </div>
+    </header>
+
+    <!-- Área principal -->
+    <div class="workspace">
+      <section class="stage">
+        <div id="wallpaper" class="wallpaper"></div>
+        <div id="wallpaperFx" class="wallpaper-fx"></div>
+        <iframe id="pageFrame" title="Página simulada" spellcheck="false"></iframe>
+        <div id="pageNotice" class="page-notice"></div>
+      </section>
+
+      <aside class="panel">
+        <div class="panel-tabs">
+          <button data-panel="loja" class="active">Loja</button>
+          <button data-panel="ajustes">Ajustes</button>
+        </div>
+
+        <div id="panel-loja" class="panel-view">
+          <div class="panel-search">
+            <input id="storeSearch" type="search" placeholder="Buscar tema, tag, seção…">
+          </div>
+          <div class="chips" id="kindChips"></div>
+          <div class="chips" id="sectionChips"></div>
+          <div id="storeList" class="store-list"></div>
+        </div>
+
+        <div id="panel-ajustes" class="panel-view hidden">
+          <div class="group">
+            <h3>Página simulada</h3>
+            <label class="row">Site
+              <select id="siteSelect"></select>
+            </label>
+            <label class="row">Tema de site aplicado
+              <select id="siteThemeSelect"></select>
+            </label>
+            <p class="hint" id="siteThemeHint"></p>
+          </div>
+
+          <div class="group">
+            <h3>Wallpaper (assets do repositório)</h3>
+            <label class="row">Imagem
+              <select id="wallpaperSelect"></select>
+            </label>
+            <label class="row">Modo
+              <select id="wallpaperMode">
+                <option value="cover">Cobrir (estático)</option>
+                <option value="parallax">Parallax com o mouse</option>
+                <option value="kenburns">Zoom lento (rotativo)</option>
+                <option value="pulse">Respiração + parallax</option>
+              </select>
+            </label>
+            <label class="row">Escurecer <input id="overlayRange" type="range" min="0" max="90" value="25"><span id="overlayVal">25%</span></label>
+            <label class="row">Desfoque <input id="blurRange" type="range" min="0" max="24" value="0"><span id="blurVal">0px</span></label>
+          </div>
+
+          <div class="group">
+            <h3>Cursor</h3>
+            <label class="row">Estilo
+              <select id="cursorSelect"></select>
+            </label>
+            <p class="hint">Cursores são SVGs inline aplicados dentro da página simulada. Packs externos do VThemes ficam na loja com link.</p>
+          </div>
+
+          <div class="group">
+            <h3>Simulação VThemes</h3>
+            <div class="active-theme" id="activeCatalogCard">Nenhum item da loja em foco.</div>
+            <button id="clearCatalog" class="btn ghost small">Limpar foco da loja</button>
+          </div>
+
+          <div class="group">
+            <h3>Resumo</h3>
+            <div id="summary" class="summary"></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

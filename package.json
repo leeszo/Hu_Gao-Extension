@@ -1,0 +1,13 @@
+{
+  "name": "stylus-themes-platform",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Loja gratuita + app visual + extensão de temas CSS (estilos UserCSS/Stilus).",
+  "scripts": {
+    "catalog": "node scripts/build-catalog.mjs",
+    "validate": "node scripts/validate.mjs",
+    "test": "node --test tests/",
+    "serve": "node scripts/serve.mjs"
+  }
+}

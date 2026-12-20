@@ -1,0 +1,1628 @@
+{
+  "name": "Stylus Themes Store",
+  "version": 1,
+  "generatedAt": "2026-12-20T15:07:59.305Z",
+  "counts": {
+    "total": 73,
+    "vsthemes": 58,
+    "siteThemes": 15
+  },
+  "sections": {
+    "principais": "Principais",
+    "loja": "Loja",
+    "rotativos": "Rotativos com interação",
+    "cursors-principais": "Cursores principais",
+    "cursors-loja": "Cursores da loja"
+  },
+  "items": [
+    {
+      "id": "site-theme:chatgpt",
+      "kind": "site-theme",
+      "kindLabel": "Tema de site",
+      "name": "Chatgpt",
+      "slug": "chatgpt",
+      "tag": "chatgpt",
+      "tags": [
+        "css",
+        "usercss",
+        "destaque"
+      ],
+      "section": "principais",
+      "accents": [
+        "#22d3ee",
+        "#8b5cf6"
+      ],
+      "source": "repo",
+      "description": "banner gotico com link do banner customizavel + fonte personalizada",
+      "author": "xibata do ander",
+      "version": "2.1",
+      "domains": [
+        "chatgpt.com"
+      ],
+      "urlOnly": false,
+      "code": "/* ==UserStyle==\r\n@name         Chatgpt\r\n@namespace    xibata do ander\r\n@version      2.1\r\n@description  banner gotico com link do banner customizavel + fonte personalizada\r\n==/UserStyle== */\r\n\r\n@-moz-document domain(\"chatgpt.com\") {\r\n\r\n/* ===== FONTE PERSONALIZADA ===== */\r\n:root {\r\n    --custom-font: \"Comic Sans MS\"; /* troque aqui pela fonte que quiser */\r\n}\r\n\r\n* {\r\n    font-family: var(--custom-font), Arial, sans-serif !important;\r\n}\r\n\r\n\r\n/* ===== FUNDO ===== */\r\n\r\n/* Remove fundo padrão */\r\nhtml, body {\r\n    margin: 0 !important;\r\n    padding: 0 !important;\r\n    background: #fff !important;\r\n}\r\n\r\n/* Fundo */\r\nhtml::before {\r\n    content: \"\";\r\n    position: fixed;\r\n    inset: 0;\r\n    z-index: -2;\r\n    background: url(\"https://raw.githubusercontent.com/l3shzn/background-files/refs/heads/main/Videos/Love%20You.webp\") center center / cover no-repeat !important;\r\n}\r\n\r\n/* Camada escura */\r\nhtml::after {\r\n    content: \"\";\r\n    position: fixed;\r\n    inset: 0;\r\n    background: rgba(0,0,0,0.20);\r\n    z-index: -1;\r\n}\r\n\r\n/* Remove fundos brancos */\r\nbody, #root, #app, main, div, section, header, nav {\r\n    background: transparent !important;\r\n}\r\n\r\n/* Texto branco */\r\n* {\r\n    color: #fff !important;\r\n    border-color: #fff !important;\r\n}\r\n\r\n/* Inputs */\r\ninput, textarea, select {\r\n    background: rgba(0,0,0,0.8) !important;\r\n    color: #fff !important;\r\n    border: 1px solid #fff !important;\r\n}\r\n\r\n/* Botões */\r\nbutton {\r\n    background: rgba(0,0,0,0.8) !important;\r\n    color: #fff !important;\r\n    border: 1px solid #fff !important;\r\n}\r\n\r\nbutton:hover {\r\n    background: rgba(255,255,255,0.1) !important;\r\n}\r\n\r\n}\r\n",
+      "sourceUrl": "Themes-websites/Chatgpt.txt",
+      "installable": true,
+      "license": "Uso livre no repositório"
+    },
+    {
+      "id": "site-theme:deepseek",
+      "kind": "site-theme",
+      "kindLabel": "Tema de site",
+      "name": "Deepseek",
+      "slug": "deepseek",
+      "tag": "chat",
+      "tags": [
+        "css",
+        "usercss",
+        "destaque"
+      ],
+      "section": "principais",
+      "accents": [
+        "#22d3ee",
+        "#8b5cf6"
+      ],
+      "source": "repo",
+      "description": "banner gotico com link do banner customizavel + fonte personalizada",
+      "author": "xibata do ander",
+      "version": "2.1",
+      "domains": [
+        "chat.deepseek.com"
+      ],
+      "urlOnly": false,
+      "code": "/* ==UserStyle==\r\n@name         Deepseek\r\n@namespace    xibata do ander\r\n@version      2.1\r\n@description  banner gotico com link do banner customizavel + fonte personalizada\r\n==/UserStyle== */\r\n\r\n@-moz-document domain(\"chat.deepseek.com\") {\r\n\r\n/* ===== FONTE PERSONALIZADA ===== */\r\n:root {\r\n    --custom-font: \"Comic Sans MS\"; /* troque aqui pela fonte que quiser */\r\n}\r\n\r\n* {\r\n    font-family: var(--custom-font), Arial, sans-serif !important;\r\n}\r\n\r\n\r\n/* ===== FUNDO ===== */\r\n\r\n/* Remove fundo padrão */\r\nhtml, body {\r\n    margin: 0 !important;\r\n    padding: 0 !important;\r\n    background: #000 !important;\r\n}\r\n\r\n/* Fundo */\r\nhtml::before {\r\n    content: \"\";\r\n    position: fixed;\r\n    inset: 0;\r\n    z-index: -2;\r\n    background: url(\"https://raw.githubusercontent.com/l3shzn/background-files/refs/heads/main/Videos/Finding%20Warmth%20in%20Silence.webp\") center center / cover no-repeat !important;\r\n}\r\n\r\n/* Camada escura */\r\nhtml::after {\r\n    content: \"\";\r\n    position: fixed;\r\n    inset: 0;\r\n    background: rgba(0,0,0,0.20);\r\n    z-index: -1;\r\n}\r\n\r\n/* Remove fundos brancos */\r\nbody, #root, #app, main, div, section, header, nav {\r\n    background: transparent !important;\r\n}\r\n\r\n/* Texto branco */\r\n* {\r\n    color: #8b645a !important;\r\n    border-color: #333 !important;\r\n}\r\n\r\n/* Inputs */\r\ninput, textarea, select {\r\n    background: rgba(0,0,0,0.8) !important;\r\n    color: #fff !important;\r\n    border: 1px solid #444 !important;\r\n}\r\n\r\n/* Botões */\r\nbutton {\r\n    background: rgba(0,0,0,0.8) !important;\r\n    color: #fff !important;\r\n    border: 1px solid #555 !important;\r\n}\r\n\r\nbutton:hover {\r\n    background: rgba(255,255,255,0.1) !important;\r\n}\r\n\r\n}\r\n",
+      "sourceUrl": "Themes-websites/Deepseek.txt",
+      "installable": true,
+      "license": "Uso livre no repositório"
+    },
+    {
+      "id": "site-theme:discord-customizable",
+      "kind": "site-theme",
+      "kindLabel": "Tema de site",
+      "name": "Customizable Discord! ✧･ﾟ☆",
+      "slug": "customizable-discord!-✧･ﾟ☆",
+      "tag": "discord",
+      "tags": [
+        "css",
+        "usercss",
+        "destaque"
+      ],
+      "section": "principais",
+      "accents": [
+        "#22d3ee",
+        "#8b5cf6"
+      ],
+      "source": "repo",
+      "description": "\"Simple and customizable style for Discord!\"",
+      "author": "birb-naise",
+      "version": "20250712.0",
+      "domains": [
+        "discord.com"
+      ],
+      "urlOnly": false,
+      "code": "tuto details:\r\n\r\nCustom Background: https://media.giphy.com/media/FwTsevciFKwkI13ASy/giphy.gif\r\nBackground Overlay: #20202000\r\n\r\n/* ==UserStyle==\r\n@name         Customizable Discord! ✧･ﾟ☆\r\n@namespace    USO Archive\r\n@version      20250712.0\r\n@description  \"Simple and customizable style for Discord!\"\r\n@author       birb-naise\r\n@license      CC0-1.0\r\n@preprocessor uso\r\n\r\n@advanced\tdropdown\tbg\t\t\t\"Background\" {\r\n\tbg-default\t\"Sky*\"\t\t\t<<<EOT https://i.imgur.com/P5VYGj4.jpeg EOT;\r\n\tbg-custom-dropdown \"Custom 🖼️\" <<<EOT /*[[bg-custom]]*\\/ EOT;\r\n\tbg-nene\t\t\"Nene\"\t\t\t<<<EOT https://i.imgur.com/hsMh7bC.png \tEOT;\r\n\tbg-emu\t\t\"Emu\"\t\t\t<<<EOT https://i.imgur.com/tpkDRFf.png \tEOT;\r\n\tbg-ai\t\t\"Ai\"\t\t\t<<<EOT https://i.imgur.com/KK08VK2.png \tEOT;\r\n\tbg-chiaki\t\"Chiaki\"\t\t<<<EOT https://i.imgur.com/9rdTjS1.png \tEOT;\r\n\tbg-noelle\t\"Noelle\"\t\t<<<EOT https://i.imgur.com/pWKivE4.jpeg EOT;\r\n}\r\n@advanced\ttext\t\tbg-custom\t\"Custom Background\"\t\t\"https://i.imgur.com/example.jpg\"\r\n@advanced\tcolor\t\tbg-overlay\t\"Background Overlay\"\t#000000b3\r\n@advanced \tdropdown\tbg-blur \t\"Background Blur (laggy!)\" {\r\n\tblur-off\t\"OFF*\"\t\t\t<<<EOT EOT;\r\n\tblur-2\t\t\"2x\"\t\t\t<<<EOT backdrop-filter: blur(2px); EOT;\r\n\tblur-5\t\t\"5x\"\t\t\t<<<EOT backdrop-filter: blur(5px); EOT;\r\n\tblur-10\t\t\"10x\"\t\t\t<<<EOT backdrop-filter: blur(10px); EOT;\r\n\tblur-15\t\t\"15x\"\t\t\t<<<EOT backdrop-filter: blur(15px); EOT;\r\n\tblur-20\t\t\"20x\"\t\t\t<<<EOT backdrop-filter: blur(20px); EOT;\r\n\tblur-40\t\t\"40x\"\t\t\t<<<EOT backdrop-filter: blur(40px); EOT;\r\n}\r\n@advanced\tcolor\t\tthemecolor\t\"Theme Color\" \t\t\t#487572\r\n@advanced\tdropdown\ticon\t\t\"Discord Icon\" {\r\n\ti-default \t\"Default*\"\t\t<<<EOT https://i.imgur.com/Xyd0svE.png EOT;\r\n\ti-sakura\t\"Sakura\" \t\t<<<EOT https://i.imgur.com/FcgzZ4Z.png EOT;\r\n\ti-wham \t\t\"Wham\" \t\t\t<<<EOT https://i.imgur.com/C0r1hTL.png EOT;\r\n\ti-fuming \t\"Fuming\" \t\t<<<EOT https://i.imgur.com/OmiWDzy.png EOT;\r\n\ti-holo \t\t\"Holo\" \t\t\t<<<EOT https://i.imgur.com/PcnaSTQ.png EOT;\r\n\ti-sunset \t\"Sunset Ave\" \t<<<EOT https://i.imgur.com/2PVWG77.png EOT;\r\n\ti-galactic \t\"Galactic Chrome\" <<<EOT https://i.imgur.com/OATcKyt.png EOT;\r\n\ti-pastel \t\"Pastel\" \t\t<<<EOT https://i.imgur.com/uNyNp0v.png EOT;\r\n\ti-uwu \t\t\"UwU\" \t\t\t<<<EOT https://i.imgur.com/TAZX1mo.png EOT;\r\n\ti-prismatic \"Prismatic Waves\" <<<EOT https://i.imgur.com/V65Erca.png EOT;\r\n\ti-d64 \t\t\"D64\" \t\t\t<<<EOT https://i.imgur.com/6zjlbQu.png EOT;\r\n\ti-wonderhoy \"wonderhoy\" \t<<<EOT https://i.imgur.com/SuNQymM.png EOT;\r\n\ti-custom \t\"Custom 🖼️\" \t<<<EOT /*[[icon-custom]]*\\/ EOT;\r\n}\r\n@advanced \ttext \t\ticon-custom\t\"Custom Icon\"\t\t\t\"https://i.imgur.com/example.jpg\"\r\n@advanced\tdropdown\ttop-bar\t\t\"Hide Top Bar\" {\r\n\thide-top-bar \"No*\"\t\t\t<<<EOT EOT;\r\n \tshow-top-bar \"Yes\" \t\t\t<<<EOT\r\n\t\t:root {\r\n\t\t\t--custom-app-top-bar-height: 0;\r\n\t\t}\r\n\t\tdiv[class^=\"base_\"] > div[class^=\"bar_\"] {\r\n\t\t\tdisplay: none;\r\n\t\t}\r\n\t\tnav[aria-label=\"Servers sidebar\"] {\r\n\t\t\ttop: 5px;\r\n\t\t}\r\n\t\tEOT;\r\n}\r\n@advanced \tdropdown\tfont \t\t\"Font\" {\r\n\tggsans \t\t\"Default*\"\t\t<<<EOT gg sans EOT;\r\n\tarialblack\t\"Arial Black\"\t<<<EOT Arial Black EOT;\r\n\tConsolas \t\"Consolas\"\t\t<<<EOT Consolas EOT;\r\n\tcandara \t\"Candara\" \t\t<<<EOT Candara EOT;\r\n\tcambria \t\"Cambria\"\t\t<<<EOT Cambria EOT;\r\n\trockwell \t\"Rockwell\" \t\t<<<EOT Rockwell EOT;\r\n\tcentury\t\t\"Century Gothic\" <<<EOT Century Gothic EOT;\r\n\tcouriernew \t\"Courier New\" \t<<<EOT Courier New EOT;\r\n\tarial \t\t\"Arial\" \t\t<<<EOT Arial EOT;\r\n\tcomicsansms \"Comic Sans MS\" <<<EOT Comic Sans MS EOT;\r\n}\r\n\r\n\r\n\r\n==/UserStyle== */\r\n@-moz-document domain(\"discord.com\") {\r\n\t:root {\r\n\t\t--surface-color: rgba(0, 0, 0, .5);\r\n\t\t--popup-color: rgba(0, 0, 0, .7);\r\n\t\t--theme-color: /*[[themecolor]]*/;\r\n\t\t--theme-color-text: color-mix(in hsl, var(--theme-color), white 50%);\r\n    \t--style-font: \"/*[[font]]*/\";\r\n\t}\r\n\r\n\t\r\n\t/*////////////// BACKGROUND //////////////*/\r\n\t:root {\r\n\t\tbackground: url(\"/*[[bg]]*/\") fixed;\r\n\t\tbackground-size: cover;\r\n\t}\r\n\tbody {\r\n\t\t/*[[bg-blur]]*/\r\n\t\tbackground: /*[[bg-overlay]]*/\r\n\t}\r\n\t\r\n\t\r\n\t.visual-refresh.theme-dark,\r\n\t.visual-refresh .theme-dark,\r\n\t.visual-refresh.theme-darker,\r\n\t.visual-refresh .theme-darker,\r\n\t.visual-refresh.theme-darkest,\r\n\t.visual-refresh .theme-darkest {\r\n\t\t\r\n\t\t/*////////////// BACKGROUND COLORS //////////////*/\r\n\t\t--background-primary: transparent;\t\t\t\t/* Active Now sidebar (2)*/\r\n\t\t--background-secondary: transparent;            /* Active Now sidebar (1) */\r\n\t\t--background-tertiary: transparent;\t\t        /* website bg (2) */\r\n\t\t--bg-base-secondary: transparent;\t\t\t\t/* members list */\r\n\t\t--bg-base-tertiary: transparent;\t\t\t\t/* servers sidebar */\r\n\t\t--background-base-low: transparent;\t  \t  \t\t/* user area, fullscreen settings menu right */\r\n\t\t--background-base-lower: transparent;\t\t\t/* chat, channel top bar, emoji/sticker sidebars */\r\n\t\t--background-base-lowest: transparent;\t\t\t/* website bg (1), channels sidebar, autocomplete servers */\r\n\t\t--chat-background-default: transparent;\t\t\t/* chat input */\r\n \t\t--bg-overlay-app-frame: /*[[bg-overlay]]*/;       /* website bg (3) */ \r\n\r\n\t\t\r\n\t\t/* channels & settings */\r\n\t\t--background-modifier-hover: var(--surface-color);\t\t\t/* channel select */\r\n    \t--background-modifier-selected: var(--surface-color);\r\n\t\t--button-secondary-background-hover: var(--surface-color);\r\n\t\t\r\n\t\t/* pop-ups */\r\n\t\t--modal-background: var(--popup-color);\r\n\t\t\r\n\t\t--bg-surface-overlay: var(--popup-color);\t\t  /* default profile card */\r\n\t\t--background-surface-high: var(--popup-color);\t  /* emoji picker, pinned, threads, chat embed, summaries bar, \r\n\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t global search, cards hover, app autocomplete dividers*/\r\n\t\t--background-surface-higher: var(--popup-color);  /* context menu, thread/pinned list items */\r\n\t\t--background-surface-highest: var(--popup-color); /* reaction picker, search tags */\r\n\t\t--background-floating: var(--popup-color);\t\t  /* tooltips */\r\n\t\t--autocomplete-bg: var(--popup-color);\r\n\t\t\r\n\t\t\r\n\t\t/*////////////// THEME COLOR //////////////*/\r\n\t\t/* buttons */\r\n\t\t--button-filled-brand-background: var(--theme-color);\t/* colored buttons */\r\n\t\t--button-filled-brand-background-hover: color-mix(in hsl, var(--theme-color), black 30%);\r\n        \r\n        --button-secondary-background: var(--theme-color);\r\n\t\t\r\n        --spoiler-hidden-background: var(--theme-color);\t\t/* spoilers */\r\n\t\t--spoiler-hidden-background-hover: color-mix(in hsl, var(--theme-color), black 30%);\r\n\t\t--checkbox-background-checked: var(--theme-color);\t\t/* checkbox */\r\n\t\t--checkbox-border-checked: var(--theme-color);\r\n\t\t--redesign-input-control-selected: var(--theme-color);\t/* radio button */\r\n\t\t\r\n\t\t/* misc */\r\n\t\t--bg-mod-subtle: var(--theme-color);\t\t\t\t\t/* context menu hover, default folder color */\r\n\t\t--bg-brand: var(--theme-color);\t\t\t\t\t\t\t/* bot \"☑️APP\" tag */\r\n\t\t--status-danger: var(--theme-color);          \t\t\t/* ping counter, new mentions */\r\n\t\t--brand-500: var(--theme-color);\t\t\t\t\t\t/* \"x new messages since...\" */\r\n\t\t\r\n\t\t/* text */\r\n\t\t--text-link: var(--theme-color-text) !important;\r\n\t\t--brand-360: var(--theme-color-text) !important;\t\t/* links */\r\n\t\t--text-brand: var(--theme-color-text) !important;\t\t/* tabs */\r\n\t}\r\n\t\r\n\t\r\n\t\r\n\t/*////////////// TEXT //////////////*/\r\n\tbody {\r\n    \t--font-primary: var(--style-font), \"gg sans\",\"Noto Sans\",\"Helvetica Neue\",Helvetica,Arial,sans-serif;\r\n    \t--font-display: var(--style-font), \"gg sans\",\"Noto Sans\",\"Helvetica Neue\",Helvetica,Arial,sans-serif;\r\n\t}\r\n\t\r\n\t\r\n\t/*////////////// DISCORD DM LOGO //////////////*/\r\n    div[data-list-item-id=\"guildsnav___home\"] svg {\r\n\t\topacity: 0;\r\n\t}\r\n\tdiv[data-list-item-id=\"guildsnav___home\"] div {\r\n\t\tbackground-size: cover !important;\r\n\t\tbackground-image: url(\"/*[[icon]]*/\");\r\n\t} \r\n\t\r\n\t\r\n\t/*////////////// SHOW/HIDE TOP BAR //////////////*/\r\n\t/*[[top-bar]]*/\r\n\t\r\n\t\r\n\t/*////////////// MISC //////////////*/\r\n\t/* add theme color to text selection highlight*/\r\n\t::selection {\r\n    \tbackground: var(--theme-color);\r\n    \ttext-shadow: 2px 2px 3px rgba(0, 0, 0, .3);\r\n\t}\r\n    /* pop-up backgrounds */\r\n    div[class^=\"topicsDropdown\"],                   /* summaries */\r\n    div[class^=\"chatTarget\"] {                      /* voice channel chat */\r\n        background: var(--popup-color) !important;\r\n    }\r\n    /* push summary divider above label */\r\n\tdiv[class^=\"summary\"] {         \r\n\t\tpadding-top: 1rem;\r\n\t}\r\n}",
+      "sourceUrl": "Themes-websites/Discord [ Customizable ].txt",
+      "installable": true,
+      "license": "Uso livre no repositório"
+    },
+    {
+      "id": "site-theme:github",
+      "kind": "site-theme",
+      "kindLabel": "Tema de site",
+      "name": "Github",
+      "slug": "github",
+      "tag": "github",
+      "tags": [
+        "css",
+        "usercss",
+        "destaque"
+      ],
+      "section": "principais",
+      "accents": [
+        "#22d3ee",
+        "#8b5cf6"
+      ],
+      "source": "repo",
+      "description": "banner gotico com link do banner customizavel + fonte personalizada",
+      "author": "xibata do ander",
+      "version": "2.1",
+      "domains": [
+        "github.com"
+      ],
+      "urlOnly": false,
+      "code": "/* ==UserStyle==\r\n@name         Github\r\n@namespace    xibata do ander\r\n@version      2.1\r\n@description  banner gotico com link do banner customizavel + fonte personalizada\r\n==/UserStyle== */\r\n\r\n@-moz-document domain(\"github.com\") {\r\n\r\n/* ===== FONTE PERSONALIZADA ===== */\r\n:root {\r\n    --custom-font: \"Comic Sans MS\"; /* troque aqui pela fonte que quiser */\r\n}\r\n\r\n* {\r\n    font-family: var(--custom-font), Arial, sans-serif !important;\r\n}\r\n\r\n\r\n/* ===== FUNDO ===== */\r\n\r\n/* Remove fundo padrão */\r\nhtml, body {\r\n    margin: 0 !important;\r\n    padding: 0 !important;\r\n    background: #000 !important;\r\n}\r\n\r\n/* Fundo */\r\nhtml::before {\r\n    content: \"\";\r\n    position: fixed;\r\n    inset: 0;\r\n    z-index: -2;\r\n    background: url(\"https://raw.githubusercontent.com/l3shzn/background-files/refs/heads/main/Videos/Waiting%20Under%20the%20Rain.webp\") center center / cover no-repeat !important;\r\n}\r\n\r\n/* Camada escura */\r\nhtml::after {\r\n    content: \"\";\r\n    position: fixed;\r\n    inset: 0;\r\n    background: rgba(0,0,0,0.20);\r\n    z-index: -1;\r\n}\r\n\r\n/* Remove fundos brancos */\r\nbody, #root, #app, main, div, section, header, nav {\r\n    background: transparent !important;\r\n}\r\n\r\n/* Texto branco */\r\n* {\r\n    color: #ffffff !important;\r\n    border-color: #333 !important;\r\n}\r\n\r\n/* Inputs */\r\ninput, textarea, select {\r\n    background: rgba(0,0,0,0.8) !important;\r\n    color: #fff !important;\r\n    border: 1px solid #444 !important;\r\n}\r\n\r\n/* Botões */\r\nbutton {\r\n    background: rgba(0,0,0,0.8) !important;\r\n    color: #fff !important;\r\n    border: 1px solid #555 !important;\r\n}\r\n\r\nbutton:hover {\r\n    background: rgba(255,255,255,0.1) !important;\r\n}\r\n\r\n}\r\n",
+      "sourceUrl": "Themes-websites/Github.txt",
+      "installable": true,
+      "license": "Uso livre no repositório"
+    },
+    {
+      "id": "site-theme:instagram-dark-theme",
+      "kind": "site-theme",
+      "kindLabel": "Tema de site",
+      "name": "Instagram",
+      "slug": "instagram",
+      "tag": "externo",
+      "tags": [
+        "css",
+        "usercss",
+        "destaque"
+      ],
+      "section": "principais",
+      "accents": [
+        "#22d3ee",
+        "#8b5cf6"
+      ],
+      "source": "repo",
+      "description": "Importável por URL (user.css #191723)",
+      "author": "",
+      "version": "",
+      "domains": [
+        "(via URL)"
+      ],
+      "urlOnly": true,
+      "sourceUrl": "https://cdn.jsdelivr.net/gh/uso-archive/data@flomaster/data/usercss/191723.user.css",
+      "installable": true,
+      "license": "Uso livre no repositório"
+    },
+    {
+      "id": "site-theme:instagram",
+      "kind": "site-theme",
+      "kindLabel": "Tema de site",
+      "name": "Instagram",
+      "slug": "instagram",
+      "tag": "instagram",
+      "tags": [
+        "css",
+        "usercss",
+        "destaque"
+      ],
+      "section": "principais",
+      "accents": [
+        "#22d3ee",
+        "#8b5cf6"
+      ],
+      "source": "repo",
+      "description": "banner gotico com link do banner customizavel + fonte personalizada",
+      "author": "xibata do ander",
+      "version": "2.1",
+      "domains": [
+        "instagram.com"
+      ],
+      "urlOnly": false,
+      "code": "/* ==UserStyle==\r\n@name         Instagram\r\n@namespace    xibata do ander\r\n@version      2.1\r\n@description  banner gotico com link do banner customizavel + fonte personalizada\r\n==/UserStyle== */\r\n\r\n@-moz-document domain(\"instagram.com\") {\r\n\r\n/* ===== FONTE PERSONALIZADA ===== */\r\n:root {\r\n    --custom-font: \"Comic Sans MS\"; /* troque aqui pela fonte que quiser */\r\n}\r\n\r\n* {\r\n    font-family: var(--custom-font), Arial, sans-serif !important;\r\n}\r\n\r\n\r\n/* ===== FUNDO ===== */\r\n\r\n/* Remove fundo padrão */\r\nhtml, body {\r\n    margin: 0 !important;\r\n    padding: 0 !important;\r\n    background: #000 !important;\r\n}\r\n\r\n/* Fundo */\r\nhtml::before {\r\n    content: \"\";\r\n    position: fixed;\r\n    inset: 0;\r\n    z-index: -2;\r\n    background: url(\"https://media.giphy.com/media/ggR3kuPK99XVbT7R7Z/giphy.gif\") center center / cover no-repeat !important;\r\n}\r\n\r\n/* Camada escura */\r\nhtml::after {\r\n    content: \"\";\r\n    position: fixed;\r\n    inset: 0;\r\n    background: rgba(0, 0, 0, .2);\r\n    z-index: -1;\r\n}\r\n\r\n/* Remove fundos brancos */\r\nbody, #root, #app, main, div, section, header, nav {\r\n    background: #0000 !important;\r\n}\r\n\r\n/* Texto branco */\r\n* {\r\n    color: #ffffff !important;\r\n    border-color: rgb(0, 0, 0) !important;\r\n}\r\n\r\n/* Inputs */\r\ninput, textarea, select {\r\n    background: #000 !important;\r\n    color: #fff !important;\r\n    border: 1px solid rgba(0, 0, 0, 0) !important;\r\n}\r\n\r\n/* Botões */\r\nbutton {\r\n    background: rgba(0,0,0,0.8) !important;\r\n    color: #fff !important;\r\n    border: 1px solid rgba(0, 0, 0, 0) !important;\r\n}\r\n\r\nbutton:hover {\r\n    background: #000 !important;\r\n}\r\n\r\n}\r\n",
+      "sourceUrl": "Themes-websites/Instagram.txt",
+      "installable": true,
+      "license": "Uso livre no repositório"
+    },
+    {
+      "id": "site-theme:pinterest",
+      "kind": "site-theme",
+      "kindLabel": "Tema de site",
+      "name": "Pinterest",
+      "slug": "pinterest",
+      "tag": "pinterest",
+      "tags": [
+        "css",
+        "usercss",
+        "destaque"
+      ],
+      "section": "principais",
+      "accents": [
+        "#22d3ee",
+        "#8b5cf6"
+      ],
+      "source": "repo",
+      "description": "banner gotico com link do banner customizavel + fonte personalizada",
+      "author": "xibata do ander",
+      "version": "2.1",
+      "domains": [
+        "pinterest.com"
+      ],
+      "urlOnly": false,
+      "code": "/* ==UserStyle==\r\n@name         Pinterest\r\n@namespace    xibata do ander\r\n@version      2.1\r\n@description  banner gotico com link do banner customizavel + fonte personalizada\r\n==/UserStyle== */\r\n\r\n@-moz-document domain(\"pinterest.com\") {\r\n\r\n/* ===== FONTE PERSONALIZADA ===== */\r\n:root {\r\n    --custom-font: \"Comic Sans MS\"; /* troque aqui pela fonte que quiser */\r\n}\r\n\r\n* {\r\n    font-family: var(--custom-font), Arial, sans-serif !important;\r\n}\r\n\r\n\r\n/* ===== FUNDO ===== */\r\n\r\n/* Remove fundo padrão */\r\nhtml, body {\r\n    margin: 0 !important;\r\n    padding: 0 !important;\r\n    background: #a934fa !important;\r\n}\r\n\r\n/* Fundo */\r\nhtml::before {\r\n    content: \"\";\r\n    position: fixed;\r\n    inset: 0;\r\n    z-index: -2;\r\n    background: url(\"https://raw.githubusercontent.com/l3shzn/background-files/refs/heads/main/Videos/Neon%20Solitude.webp\") center center / cover no-repeat !important;\r\n}\r\n\r\n/* Camada escura */\r\nhtml::after {\r\n    content: \"\";\r\n    position: fixed;\r\n    inset: 0;\r\n    background: rgba(0,0,0,0.20);\r\n    z-index: -1;\r\n}\r\n\r\n/* Remove fundos brancos */\r\nbody, #root, #app, main, div, section, header, nav {\r\n    background: transparent !important;\r\n}\r\n\r\n/* Texto branco */\r\n* {\r\n    color: #a934fa !important;\r\n    border-color: #a934fa !important;\r\n}\r\n\r\n/* Inputs */\r\ninput, textarea, select {\r\n    background: rgba(0,0,0,0.8) !important;\r\n    color: #fff !important;\r\n    border: 1px solid #a934fa !important;\r\n}\r\n\r\n/* Botões */\r\nbutton {\r\n    background: rgba(0,0,0,0.8) !important;\r\n    color: #a934fa !important;\r\n    border: 1px solid #a934fa !important;\r\n}\r\n\r\nbutton:hover {\r\n    background: rgba(255,255,255,0.1) !important;\r\n}\r\n\r\n}\r\n",
+      "sourceUrl": "Themes-websites/Pinterest.txt",
+      "installable": true,
+      "license": "Uso livre no repositório"
+    },
+    {
+      "id": "site-theme:pixel-dark-souls-roblox",
+      "kind": "site-theme",
+      "kindLabel": "Tema de site",
+      "name": "Pixel Dark Souls - Roblox",
+      "slug": "pixel-dark-souls---roblox",
+      "tag": "externo",
+      "tags": [
+        "css",
+        "usercss",
+        "comunidade"
+      ],
+      "section": "loja",
+      "accents": [
+        "#22d3ee",
+        "#8b5cf6"
+      ],
+      "source": "repo",
+      "description": "Importável por URL (user.css #267722)",
+      "author": "",
+      "version": "",
+      "domains": [
+        "(via URL)"
+      ],
+      "urlOnly": true,
+      "sourceUrl": "https://cdn.jsdelivr.net/gh/uso-archive/data@flomaster/data/usercss/267722.user.css",
+      "installable": true,
+      "license": "Uso livre no repositório"
+    },
+    {
+      "id": "site-theme:roblox-spinning-icon",
+      "kind": "site-theme",
+      "kindLabel": "Tema de site",
+      "name": "Roblox",
+      "slug": "roblox",
+      "tag": "externo",
+      "tags": [
+        "css",
+        "usercss",
+        "comunidade"
+      ],
+      "section": "loja",
+      "accents": [
+        "#22d3ee",
+        "#8b5cf6"
+      ],
+      "source": "repo",
+      "description": "Importável por URL (user.css #177168)",
+      "author": "",
+      "version": "",
+      "domains": [
+        "(via URL)"
+      ],
+      "urlOnly": true,
+      "sourceUrl": "https://cdn.jsdelivr.net/gh/uso-archive/data@flomaster/data/usercss/177168.user.css",
+      "installable": true,
+      "license": "Uso livre no repositório"
+    },
+    {
+      "id": "site-theme:sala-do-futuro",
+      "kind": "site-theme",
+      "kindLabel": "Tema de site",
+      "name": "Sala do Futuro",
+      "slug": "sala-do-futuro",
+      "tag": "saladofuturo",
+      "tags": [
+        "css",
+        "usercss",
+        "comunidade"
+      ],
+      "section": "loja",
+      "accents": [
+        "#22d3ee",
+        "#8b5cf6"
+      ],
+      "source": "repo",
+      "description": "banner gotico com link do banner customizavel + fonte personalizada",
+      "author": "xibata do ander",
+      "version": "2.1",
+      "domains": [
+        "saladofuturo.educacao.sp.gov.br"
+      ],
+      "urlOnly": false,
+      "code": "/* ==UserStyle==\r\n@name         Sala do Futuro\r\n@namespace    xibata do ander\r\n@version      2.1\r\n@description  banner gotico com link do banner customizavel + fonte personalizada\r\n==/UserStyle== */\r\n\r\n@-moz-document domain(\"saladofuturo.educacao.sp.gov.br\") {\r\n\r\n/* ===== FONTE PERSONALIZADA ===== */\r\n:root {\r\n    --custom-font: \"Consolas\"; /* troque aqui pela fonte que quiser */\r\n}\r\n\r\n* {\r\n    font-family: var(--custom-font), Arial, sans-serif !important;\r\n}\r\n\r\n\r\n/* ===== FUNDO ===== */\r\n\r\n/* Remove fundo padrão */\r\nhtml, body {\r\n    margin: 0 !important;\r\n    padding: 0 !important;\r\n    background: #000 !important;\r\n}\r\n\r\n/* Fundo */\r\nhtml::before {\r\n    content: \"\";\r\n    position: fixed;\r\n    inset: 0;\r\n    z-index: -2;\r\n    background: url(\"https://raw.githubusercontent.com/l3shzn/background-files/refs/heads/main/Videos/High%20Heaven.webp\") center center / cover no-repeat !important;\r\n}\r\n\r\n/* Camada escura */\r\nhtml::after {\r\n    content: \"\";\r\n    position: fixed;\r\n    inset: 0;\r\n    background: rgba(0,0,0,0.20);\r\n    z-index: -1;\r\n}\r\n\r\n/* Remove fundos brancos */\r\nbody, #root, #app, main, div, section, header, nav {\r\n    background: transparent !important;\r\n}\r\n\r\n/* Texto branco */\r\n* {\r\n    color: #000 !important;\r\n    border-color: #333 !important;\r\n}\r\n\r\n/* Inputs */\r\ninput, textarea, select {\r\n    background: rgba(0,0,0,0.8) !important;\r\n    color: #fff !important;\r\n    border: 1px solid #444 !important;\r\n}\r\n\r\n/* Botões */\r\nbutton {\r\n    background: rgba(0,0,0,0.8) !important;\r\n    color: #fff !important;\r\n    border: 1px solid #555 !important;\r\n}\r\n\r\nbutton:hover {\r\n    background: rgba(255,255,255,0.1) !important;\r\n}\r\n\r\n}",
+      "sourceUrl": "Themes-websites/Sala do Futuro.txt",
+      "installable": true,
+      "license": "Uso livre no repositório"
+    },
+    {
+      "id": "site-theme:telegram-fonte-personalizada",
+      "kind": "site-theme",
+      "kindLabel": "Tema de site",
+      "name": "Telegram",
+      "slug": "telegram",
+      "tag": "telegram",
+      "tags": [
+        "css",
+        "usercss",
+        "comunidade"
+      ],
+      "section": "loja",
+      "accents": [
+        "#22d3ee",
+        "#8b5cf6"
+      ],
+      "source": "repo",
+      "description": "fonte personalizada",
+      "author": "xibata do ander",
+      "version": "2.1",
+      "domains": [
+        "telegram.org"
+      ],
+      "urlOnly": false,
+      "code": "/* ==UserStyle==\r\n@name         Telegram\r\n@namespace    xibata do ander\r\n@version      2.1\r\n@description  fonte personalizada\r\n==/UserStyle== */\r\n\r\n@-moz-document domain(\"telegram.org\") {\r\n\r\n/* ===== FONTE PERSONALIZADA ===== */\r\n:root {\r\n    --custom-font: \"Comic Sans MS\"; /* troque aqui pela fonte que quiser */\r\n}\r\n\r\n* {\r\n    font-family: var(--custom-font), Arial, sans-serif !important;\r\n}\r\n\r\n\r\n/* ===== FUNDO ===== */\r\n\r\n/* Remove fundo padrão */\r\nhtml, body {\r\n    margin: 0 !important;\r\n    padding: 0 !important;\r\n    background: #000 !important;\r\n}\r\n\r\n/* Fundo */\r\nhtml::before {\r\n    content: \"\";\r\n    position: fixed;\r\n    inset: 0;\r\n    z-index: -2;\r\n    background: url(\"https://raw.githubusercontent.com/l3shzn/background-files/main/Videos/Black%20Singularity.webp\") center center / cover no-repeat !important;\r\n}\r\n\r\n/* Camada escura */\r\nhtml::after {\r\n    content: \"\";\r\n    position: fixed;\r\n    inset: 0;\r\n    background: rgba(0,0,0,0.20);\r\n    z-index: -1;\r\n}\r\n\r\n/* Remove fundos brancos */\r\nbody, #root, #app, main, div, section, header, nav {\r\n    background: transparent !important;\r\n}\r\n\r\n/* Texto branco */\r\n* {\r\n    color: #ffffff !important;\r\n    border-color: #333 !important;\r\n}\r\n\r\n/* Inputs */\r\ninput, textarea, select {\r\n    background: rgba(0,0,0,0.8) !important;\r\n    color: #fff !important;\r\n    border: 1px solid #444 !important;\r\n}\r\n\r\n/* Botões */\r\nbutton {\r\n    background: rgba(0,0,0,0.8) !important;\r\n    color: #fff !important;\r\n    border: 1px solid #555 !important;\r\n}\r\n\r\nbutton:hover {\r\n    background: rgba(255,255,255,0.1) !important;\r\n}\r\n\r\n}\r\n",
+      "sourceUrl": "Themes-websites/Telegram [ Fonte Personalizada ].txt",
+      "installable": true,
+      "license": "Uso livre no repositório"
+    },
+    {
+      "id": "site-theme:tik-tok-fonte-personalizada",
+      "kind": "site-theme",
+      "kindLabel": "Tema de site",
+      "name": "Tik Tok",
+      "slug": "tik-tok",
+      "tag": "tiktok",
+      "tags": [
+        "css",
+        "usercss",
+        "comunidade"
+      ],
+      "section": "loja",
+      "accents": [
+        "#22d3ee",
+        "#8b5cf6"
+      ],
+      "source": "repo",
+      "description": "fonte personalizada",
+      "author": "xibata do ander",
+      "version": "2.1",
+      "domains": [
+        "tiktok.com"
+      ],
+      "urlOnly": false,
+      "code": "/* ==UserStyle==\r\n@name         Tik Tok\r\n@namespace    xibata do ander\r\n@version      2.1\r\n@description  fonte personalizada\r\n==/UserStyle== */\r\n\r\n@-moz-document domain(\"tiktok.com\") {\r\n\r\n/* ===== FONTE PERSONALIZADA ===== */\r\n:root {\r\n    --custom-font: \"Comic Sans MS\"; /* troque aqui pela fonte que quiser */\r\n}\r\n\r\n* {\r\n    font-family: var(--custom-font), Arial, sans-serif !important;\r\n}\r\n\r\n\r\n}",
+      "sourceUrl": "Themes-websites/Tik Tok [ fonte personalizada ].txt",
+      "installable": true,
+      "license": "Uso livre no repositório"
+    },
+    {
+      "id": "site-theme:whatsapp",
+      "kind": "site-theme",
+      "kindLabel": "Tema de site",
+      "name": "WhatsApp",
+      "slug": "whatsapp",
+      "tag": "web",
+      "tags": [
+        "css",
+        "usercss",
+        "destaque"
+      ],
+      "section": "principais",
+      "accents": [
+        "#22d3ee",
+        "#8b5cf6"
+      ],
+      "source": "repo",
+      "description": "banner gotico com link do banner customizavel + fonte personalizada",
+      "author": "xibata do ander",
+      "version": "20250227.17.00",
+      "domains": [
+        "web.whatsapp.com"
+      ],
+      "urlOnly": false,
+      "code": "/* ==UserStyle==\r\n@name         WhatsApp\r\n@namespace    USO Archive\r\n@author       xibata do ander\r\n@description  banner gotico com link do banner customizavel + fonte personalizada\r\n@version      20250227.17.00\r\n@license      NONE\r\n==/UserStyle== */\r\n\r\n@-moz-document url-prefix(\"https://web.whatsapp.com/\") {\r\n\r\n    @import url('https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap');\r\n\r\n    :root {\r\n        --conversation-panel-background: var(--vspr-bg-base) !important;\r\n\r\n        --vspr-bg-base: #101010;\r\n        --vspr-bg-base-t: #101010e3;\r\n        --vspr-bg-subtle: #1c1c1c;\r\n        --vspr-bg-subtle-light: #212121;\r\n        --vspr-bg-subtle-hover: #282828;\r\n        --vspr-fg-base: #ffffff;\r\n        --vspr-fg-subtle: #a0a0a0;\r\n        --vspr-accent: #51e5a2;\r\n        --vspr-accent-hover: #ba9270;\r\n        --vspr-fg-err: #ff8080;\r\n        --vspr-fg-suc: #99ffe4;\r\n        --vspr-fg-suc-subtle: #81afa3;\r\n        --vspr-fg-suc-subtle-hover: #82bbac;\r\n        --vspr-bg-subtle-transparent: #28282852;\r\n    }\r\n\r\n    * {\r\n        font-family: \"Comic Sans MS\", sans-serif !important;\r\n\r\n        --WDS-surface-emphasized: var(--vspr-bg-base) !important;\r\n        --WDS-systems-chat-surface-composer: #161616;\r\n        --WDS-systems-chat-background-wallpaper: var(--vspr-bg-base) !important;\r\n        --conversation-panel-background: var(--vspr-bg-base) !important;\r\n        --intro-background: var(--vspr-bg-base) !important;\r\n        --background-default: var(--vspr-bg-base) !important;\r\n        --incoming-background: var(--vspr-bg-subtle) !important;\r\n        --dropdown-background: var(--vspr-bg-subtle) !important;\r\n        --background-default-hover: var(--vspr-bg-subtle-light) !important;\r\n        --background-default-active: var(--vspr-bg-subtle-hover) !important;\r\n        --search-input-background: var(--vspr-bg-subtle) !important;\r\n        --unread-marker-background: var(--vspr-accent) !important;\r\n        --unread-timestamp: var(--vspr-accent) !important;\r\n        --system-message-background: var(--vspr-bg-subtle-light) !important;\r\n        --panel-header-background: var(--vspr-bg-base) !important;\r\n        --navbar-background: var(--vspr-bg-base) !important;\r\n        --compose-input-background: var(--vspr-bg-subtle) !important;\r\n        --popup-panel-background: var(--vspr-bg-subtle) !important;\r\n        --button-primary-background: var(--vspr-accent) !important;\r\n        --button-primary-background-hover: var(--vspr-accent-hover) !important;\r\n        --media-viewer-background: var(--vspr-bg-base-t) !important;\r\n    }\r\n\r\n    body.dark {\r\n        background-image: url(\"https://media.giphy.com/media/2JOyxtsUAT8mXVIzIH/giphy.gif\") !important;\r\n        background-repeat: no-repeat !important;\r\n        background-position: center center !important;\r\n        background-size: cover !important;\r\n    }\r\n\r\n    [data-asset-chat-background-dark] {\r\n        background-image: none !important;\r\n    }\r\n\r\n    .two {\r\n        filter: opacity(0.65) !important;\r\n    }\r\n\r\n    ._3GlyB {\r\n        display: none !important;\r\n    }\r\n\r\n    .app-wrapper-web ._aigs:not(._as6h) {\r\n        width: 100%;\r\n        max-width: none;\r\n        margin: 0;\r\n    }\r\n\r\n    .xy80clv { border-left-width: 0px; }\r\n    .x1a0jr7w { border-right: none; }\r\n    ._ak1k, ._as59 { border-left: none; }\r\n    .xso031l { border-bottom: none; }\r\n    ._ajyl { border-left: none; }\r\n    ._ak8l { border-top: none; }\r\n\r\n    .dark {\r\n        --app-background: #101010 !important;\r\n    }\r\n}\r\n\r\n",
+      "sourceUrl": "Themes-websites/Whatsapp.txt",
+      "installable": true,
+      "license": "Uso livre no repositório"
+    },
+    {
+      "id": "site-theme:youtube-cyberyadix",
+      "kind": "site-theme",
+      "kindLabel": "Tema de site",
+      "name": "Youtube",
+      "slug": "youtube",
+      "tag": "externo",
+      "tags": [
+        "css",
+        "usercss",
+        "destaque"
+      ],
+      "section": "principais",
+      "accents": [
+        "#22d3ee",
+        "#8b5cf6"
+      ],
+      "source": "repo",
+      "description": "Importável por URL (user.css #276660)",
+      "author": "",
+      "version": "",
+      "domains": [
+        "(via URL)"
+      ],
+      "urlOnly": true,
+      "sourceUrl": "https://cdn.jsdelivr.net/gh/uso-archive/data@flomaster/data/usercss/276660.user.css",
+      "installable": true,
+      "license": "Uso livre no repositório"
+    },
+    {
+      "id": "site-theme:youtube-retrowave",
+      "kind": "site-theme",
+      "kindLabel": "Tema de site",
+      "name": "Youtube",
+      "slug": "youtube",
+      "tag": "externo",
+      "tags": [
+        "css",
+        "usercss",
+        "destaque"
+      ],
+      "section": "principais",
+      "accents": [
+        "#22d3ee",
+        "#8b5cf6"
+      ],
+      "source": "repo",
+      "description": "Importável por URL (fonte externa)",
+      "author": "",
+      "version": "",
+      "domains": [
+        "(via URL)"
+      ],
+      "urlOnly": true,
+      "sourceUrl": "https://userstyles.world/api/style/292.user.css",
+      "installable": true,
+      "license": "Uso livre no repositório"
+    },
+    {
+      "id": "wallpaper:867-hatsune-miku",
+      "kind": "wallpaper",
+      "kindLabel": "Wallpaper",
+      "name": "Hatsune Miku",
+      "slug": "hatsune-miku",
+      "tag": "anime",
+      "tags": [
+        "anime"
+      ],
+      "section": "principais",
+      "accents": [
+        "#ff4d8d",
+        "#7c3aed"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/wallpapers/anime/867-hatsune-miku.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "wallpaper:67993-acheron-black-hole",
+      "kind": "wallpaper",
+      "kindLabel": "Wallpaper",
+      "name": "Acheron — Black Hole",
+      "slug": "acheron-black-hole",
+      "tag": "anime",
+      "tags": [
+        "anime"
+      ],
+      "section": "principais",
+      "accents": [
+        "#ff4d8d",
+        "#7c3aed"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/wallpapers/anime/67993-acheron-black-hole.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "wallpaper:30727-floating-in-space",
+      "kind": "wallpaper",
+      "kindLabel": "Wallpaper",
+      "name": "Floating in Space",
+      "slug": "floating-in-space",
+      "tag": "space",
+      "tags": [
+        "space"
+      ],
+      "section": "principais",
+      "accents": [
+        "#6366f1",
+        "#06b6d4"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/wallpapers/space/30727-floating-in-space.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "wallpaper:75877-beyond-the-clouds",
+      "kind": "wallpaper",
+      "kindLabel": "Wallpaper",
+      "name": "Beyond the Clouds",
+      "slug": "beyond-the-clouds",
+      "tag": "anime",
+      "tags": [
+        "anime"
+      ],
+      "section": "principais",
+      "accents": [
+        "#ff4d8d",
+        "#7c3aed"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/wallpapers/anime/75877-beyond-the-clouds.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "wallpaper:5329-tokyo-ghoul-kaneki-ken-sitting",
+      "kind": "wallpaper",
+      "kindLabel": "Wallpaper",
+      "name": "Tokyo Ghoul — Kaneki Sitting",
+      "slug": "tokyo-ghoul-kaneki-ken-sitting",
+      "tag": "anime",
+      "tags": [
+        "anime"
+      ],
+      "section": "principais",
+      "accents": [
+        "#ff4d8d",
+        "#7c3aed"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/wallpapers/anime/5329-tokyo-ghoul-kaneki-ken-sitting.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "wallpaper:24472-genshin-impact-klee",
+      "kind": "wallpaper",
+      "kindLabel": "Wallpaper",
+      "name": "Genshin Impact — Klee",
+      "slug": "genshin-impact-klee",
+      "tag": "games",
+      "tags": [
+        "games"
+      ],
+      "section": "principais",
+      "accents": [
+        "#f59e0b",
+        "#ef4444"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/wallpapers/games/24472-genshin-impact-klee.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "discord-skin:47305-redanime",
+      "kind": "discord-skin",
+      "kindLabel": "Skin Discord",
+      "name": "RedAnime",
+      "slug": "redanime",
+      "tag": "discord",
+      "tags": [
+        "discord"
+      ],
+      "section": "principais",
+      "accents": [
+        "#5865f2",
+        "#a855f7"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/skins/discord/47305-redanime.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "wallpaper:76150-roman-carax-cyberpunk-2",
+      "kind": "wallpaper",
+      "kindLabel": "Wallpaper",
+      "name": "Roman Carax — Cyberpunk 2",
+      "slug": "roman-carax-cyberpunk-2",
+      "tag": "anime",
+      "tags": [
+        "anime"
+      ],
+      "section": "loja",
+      "accents": [
+        "#ff4d8d",
+        "#7c3aed"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/wallpapers/anime/76150-roman-carax-cyberpunk-2.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "wallpaper:75937-yuta-okkotsu-with-sword",
+      "kind": "wallpaper",
+      "kindLabel": "Wallpaper",
+      "name": "Yuta Okkotsu with Sword",
+      "slug": "yuta-okkotsu-with-sword",
+      "tag": "anime",
+      "tags": [
+        "anime"
+      ],
+      "section": "loja",
+      "accents": [
+        "#ff4d8d",
+        "#7c3aed"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/wallpapers/anime/75937-yuta-okkotsu-with-sword.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "wallpaper:76344-take-your-arms",
+      "kind": "wallpaper",
+      "kindLabel": "Wallpaper",
+      "name": "Take Your Arms",
+      "slug": "take-your-arms",
+      "tag": "anime",
+      "tags": [
+        "anime"
+      ],
+      "section": "loja",
+      "accents": [
+        "#ff4d8d",
+        "#7c3aed"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/wallpapers/anime/76344-take-your-arms.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "wallpaper:75291-yuno-gasai-future-diary",
+      "kind": "wallpaper",
+      "kindLabel": "Wallpaper",
+      "name": "Yuno Gasai — Future Diary",
+      "slug": "yuno-gasai-future-diary",
+      "tag": "anime",
+      "tags": [
+        "anime"
+      ],
+      "section": "loja",
+      "accents": [
+        "#ff4d8d",
+        "#7c3aed"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/wallpapers/anime/75291-yuno-gasai-future-diary.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "wallpaper:76040-im-little-duck-im-in-puddle",
+      "kind": "wallpaper",
+      "kindLabel": "Wallpaper",
+      "name": "I'm Little Duck, I'm in Puddle",
+      "slug": "im-little-duck-im-in-puddle",
+      "tag": "memes",
+      "tags": [
+        "memes"
+      ],
+      "section": "loja",
+      "accents": [
+        "#facc15",
+        "#f97316"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/wallpapers/memes/76040-im-little-duck-im-in-puddle.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "wallpaper:76002-koi-carp",
+      "kind": "wallpaper",
+      "kindLabel": "Wallpaper",
+      "name": "Koi Carp",
+      "slug": "koi-carp",
+      "tag": "nature",
+      "tags": [
+        "nature"
+      ],
+      "section": "loja",
+      "accents": [
+        "#22c55e",
+        "#0ea5e9"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/wallpapers/nature/76002-koi-carp.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "wallpaper:76429-back-to-school",
+      "kind": "wallpaper",
+      "kindLabel": "Wallpaper",
+      "name": "Back to School",
+      "slug": "back-to-school",
+      "tag": "anime",
+      "tags": [
+        "anime"
+      ],
+      "section": "loja",
+      "accents": [
+        "#ff4d8d",
+        "#7c3aed"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/wallpapers/anime/76429-back-to-school.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "wallpaper:75586-black-water-misty-sea",
+      "kind": "wallpaper",
+      "kindLabel": "Wallpaper",
+      "name": "Black Water — Misty Sea",
+      "slug": "black-water-misty-sea",
+      "tag": "nature",
+      "tags": [
+        "nature"
+      ],
+      "section": "loja",
+      "accents": [
+        "#22c55e",
+        "#0ea5e9"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/wallpapers/nature/75586-black-water-misty-sea.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "wallpaper:1732-snow-forest",
+      "kind": "wallpaper",
+      "kindLabel": "Wallpaper",
+      "name": "Snow Forest",
+      "slug": "snow-forest",
+      "tag": "nature",
+      "tags": [
+        "nature"
+      ],
+      "section": "loja",
+      "accents": [
+        "#22c55e",
+        "#0ea5e9"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/wallpapers/nature/1732-snow-forest.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "wallpaper:14537-itachi-uchiha-naruto",
+      "kind": "wallpaper",
+      "kindLabel": "Wallpaper",
+      "name": "Itachi Uchiha — Naruto",
+      "slug": "itachi-uchiha-naruto",
+      "tag": "anime",
+      "tags": [
+        "anime"
+      ],
+      "section": "loja",
+      "accents": [
+        "#ff4d8d",
+        "#7c3aed"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/wallpapers/anime/14537-itachi-uchiha-naruto.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "wallpaper:24527-temnyj-zimnij-les",
+      "kind": "wallpaper",
+      "kindLabel": "Wallpaper",
+      "name": "Temnyj Zimnij Les",
+      "slug": "temnyj-zimnij-les",
+      "tag": "nature",
+      "tags": [
+        "nature"
+      ],
+      "section": "loja",
+      "accents": [
+        "#22c55e",
+        "#0ea5e9"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/wallpapers/nature/24527-temnyj-zimnij-les.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "wallpaper:73242-black-white-cherry-branch",
+      "kind": "wallpaper",
+      "kindLabel": "Wallpaper",
+      "name": "Black & White Cherry Branch",
+      "slug": "black-white-cherry-branch",
+      "tag": "minimal",
+      "tags": [
+        "minimal"
+      ],
+      "section": "loja",
+      "accents": [
+        "#e5e7eb",
+        "#64748b"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/wallpapers/minimal/73242-black-white-cherry-branch.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "wallpaper:1631-white-sword-on-a-black-background-n",
+      "kind": "wallpaper",
+      "kindLabel": "Wallpaper",
+      "name": "White Sword on Black",
+      "slug": "white-sword-on-a-black-background-n",
+      "tag": "games",
+      "tags": [
+        "games"
+      ],
+      "section": "loja",
+      "accents": [
+        "#f59e0b",
+        "#ef4444"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/wallpapers/games/1631-white-sword-on-a-black-background-n.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "wallpaper:69971-skypad-shiny-sora",
+      "kind": "wallpaper",
+      "kindLabel": "Wallpaper",
+      "name": "Skypad — Shiny Sora",
+      "slug": "skypad-shiny-sora",
+      "tag": "anime",
+      "tags": [
+        "anime"
+      ],
+      "section": "loja",
+      "accents": [
+        "#ff4d8d",
+        "#7c3aed"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/wallpapers/anime/69971-skypad-shiny-sora.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "wallpaper:74891-furina-fontaine-genshin",
+      "kind": "wallpaper",
+      "kindLabel": "Wallpaper",
+      "name": "Furina — Fontaine (Genshin)",
+      "slug": "furina-fontaine-genshin",
+      "tag": "anime",
+      "tags": [
+        "anime"
+      ],
+      "section": "loja",
+      "accents": [
+        "#ff4d8d",
+        "#7c3aed"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/wallpapers/anime/74891-furina-fontaine-genshin.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "discord-skin:26921-itachi",
+      "kind": "discord-skin",
+      "kindLabel": "Skin Discord",
+      "name": "Itachi",
+      "slug": "itachi",
+      "tag": "discord",
+      "tags": [
+        "discord"
+      ],
+      "section": "loja",
+      "accents": [
+        "#5865f2",
+        "#a855f7"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/skins/discord/26921-itachi.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "discord-skin:28667-itachi4k",
+      "kind": "discord-skin",
+      "kindLabel": "Skin Discord",
+      "name": "Itachi 4K",
+      "slug": "itachi4k",
+      "tag": "discord",
+      "tags": [
+        "discord"
+      ],
+      "section": "loja",
+      "accents": [
+        "#5865f2",
+        "#a855f7"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/skins/discord/28667-itachi4k.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "discord-skin:14363-rias-gremory",
+      "kind": "discord-skin",
+      "kindLabel": "Skin Discord",
+      "name": "Rias Gremory",
+      "slug": "rias-gremory",
+      "tag": "discord",
+      "tags": [
+        "discord"
+      ],
+      "section": "loja",
+      "accents": [
+        "#5865f2",
+        "#a855f7"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/skins/discord/14363-rias-gremory.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "discord-skin:12396-no-game-no-life-shiro",
+      "kind": "discord-skin",
+      "kindLabel": "Skin Discord",
+      "name": "No Game No Life — Shiro",
+      "slug": "no-game-no-life-shiro",
+      "tag": "discord",
+      "tags": [
+        "discord"
+      ],
+      "section": "loja",
+      "accents": [
+        "#5865f2",
+        "#a855f7"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/skins/discord/12396-no-game-no-life-shiro.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "discord-skin:49084-sakuraschwepstheme",
+      "kind": "discord-skin",
+      "kindLabel": "Skin Discord",
+      "name": "Sakura Schwepp",
+      "slug": "sakuraschwepstheme",
+      "tag": "discord",
+      "tags": [
+        "discord"
+      ],
+      "section": "loja",
+      "accents": [
+        "#5865f2",
+        "#a855f7"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/skins/discord/49084-sakuraschwepstheme.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "discord-skin:35057-gojo-satoru-2",
+      "kind": "discord-skin",
+      "kindLabel": "Skin Discord",
+      "name": "Gojo Satoru 2",
+      "slug": "gojo-satoru-2",
+      "tag": "discord",
+      "tags": [
+        "discord"
+      ],
+      "section": "loja",
+      "accents": [
+        "#5865f2",
+        "#a855f7"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/skins/discord/35057-gojo-satoru-2.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "discord-skin:32238-kobayashi-san-chi-no-maid-dragon-ka",
+      "kind": "discord-skin",
+      "kindLabel": "Skin Discord",
+      "name": "Kobayashi — Maid Dragon",
+      "slug": "kobayashi-san-chi-no-maid-dragon-ka",
+      "tag": "discord",
+      "tags": [
+        "discord"
+      ],
+      "section": "loja",
+      "accents": [
+        "#5865f2",
+        "#a855f7"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/skins/discord/32238-kobayashi-san-chi-no-maid-dragon-ka.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "discord-skin:32590-anime-blue-tyan",
+      "kind": "discord-skin",
+      "kindLabel": "Skin Discord",
+      "name": "Anime Blue Tyan",
+      "slug": "anime-blue-tyan",
+      "tag": "discord",
+      "tags": [
+        "discord"
+      ],
+      "section": "loja",
+      "accents": [
+        "#5865f2",
+        "#a855f7"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/skins/discord/32590-anime-blue-tyan.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "live-wallpaper:75654-alone-with-the-stars",
+      "kind": "live-wallpaper",
+      "kindLabel": "Wallpaper rotativo",
+      "name": "Alone with the Stars",
+      "slug": "alone-with-the-stars",
+      "tag": "nature",
+      "tags": [
+        "nature",
+        "animated"
+      ],
+      "section": "rotativos",
+      "accents": [
+        "#22c55e",
+        "#0ea5e9"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/wallpapers/nature/75654-alone-with-the-stars.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "live-wallpaper:75961-ascii-crystal",
+      "kind": "live-wallpaper",
+      "kindLabel": "Wallpaper rotativo",
+      "name": "ASCII Crystal",
+      "slug": "ascii-crystal",
+      "tag": "computer",
+      "tags": [
+        "computer",
+        "animated"
+      ],
+      "section": "rotativos",
+      "accents": [
+        "#10b981",
+        "#3b82f6"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/wallpapers/computer/75961-ascii-crystal.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "live-wallpaper:71232-inquisitive-look",
+      "kind": "live-wallpaper",
+      "kindLabel": "Wallpaper rotativo",
+      "name": "Inquisitive Look",
+      "slug": "inquisitive-look",
+      "tag": "anime",
+      "tags": [
+        "anime",
+        "animated"
+      ],
+      "section": "rotativos",
+      "accents": [
+        "#ff4d8d",
+        "#7c3aed"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/wallpapers/anime/71232-inquisitive-look.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "live-wallpaper:71231-kitty-and-the-bee",
+      "kind": "live-wallpaper",
+      "kindLabel": "Wallpaper rotativo",
+      "name": "Kitty and the Bee",
+      "slug": "kitty-and-the-bee",
+      "tag": "animals",
+      "tags": [
+        "animals",
+        "animated"
+      ],
+      "section": "rotativos",
+      "accents": [
+        "#fdba74",
+        "#fb923c"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/wallpapers/animals/71231-kitty-and-the-bee.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "cursor:76155-emotional-nikke-doro",
+      "kind": "cursor",
+      "kindLabel": "Cursor",
+      "name": "Emotional Nikke — Doro",
+      "slug": "emotional-nikke-doro",
+      "tag": "anime",
+      "tags": [
+        "anime"
+      ],
+      "section": "cursors-principais",
+      "accents": [
+        "#ff4d8d",
+        "#7c3aed"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/cursors/anime/76155-emotional-nikke-doro.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "cursor:45237-windows-11-cursors-concept-v2",
+      "kind": "cursor",
+      "kindLabel": "Cursor",
+      "name": "Windows 11 Cursors Concept v2",
+      "slug": "windows-11-cursors-concept-v2",
+      "tag": "black",
+      "tags": [
+        "black"
+      ],
+      "section": "cursors-principais",
+      "accents": [
+        "#111827",
+        "#4b5563"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/cursors/black/45237-windows-11-cursors-concept-v2.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "cursor:45588-the-elder-scrolls-5-skyrim",
+      "kind": "cursor",
+      "kindLabel": "Cursor",
+      "name": "The Elder Scrolls V — Skyrim",
+      "slug": "the-elder-scrolls-5-skyrim",
+      "tag": "games",
+      "tags": [
+        "games"
+      ],
+      "section": "cursors-principais",
+      "accents": [
+        "#f59e0b",
+        "#ef4444"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/cursors/games/45588-the-elder-scrolls-5-skyrim.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "cursor:68731-anya-forger",
+      "kind": "cursor",
+      "kindLabel": "Cursor",
+      "name": "Anya Forger",
+      "slug": "anya-forger",
+      "tag": "anime",
+      "tags": [
+        "anime"
+      ],
+      "section": "cursors-principais",
+      "accents": [
+        "#ff4d8d",
+        "#7c3aed"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/cursors/anime/68731-anya-forger.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "cursor:72902-makima-chainsaw-man-upd",
+      "kind": "cursor",
+      "kindLabel": "Cursor",
+      "name": "Makima — Chainsaw Man",
+      "slug": "makima-chainsaw-man-upd",
+      "tag": "cartoons",
+      "tags": [
+        "cartoons"
+      ],
+      "section": "cursors-principais",
+      "accents": [
+        "#fb7185",
+        "#f472b6"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/cursors/cartoons/72902-makima-chainsaw-man-upd.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "cursor:32710-minimalistic",
+      "kind": "cursor",
+      "kindLabel": "Cursor",
+      "name": "Minimalistic",
+      "slug": "minimalistic",
+      "tag": "static",
+      "tags": [
+        "static"
+      ],
+      "section": "cursors-principais",
+      "accents": [
+        "#94a3b8",
+        "#475569"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/cursors/static/32710-minimalistic.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "cursor:76133-cute-duckie",
+      "kind": "cursor",
+      "kindLabel": "Cursor",
+      "name": "Cute Duckie",
+      "slug": "cute-duckie",
+      "tag": "cartoons",
+      "tags": [
+        "cartoons"
+      ],
+      "section": "cursors-principais",
+      "accents": [
+        "#fb7185",
+        "#f472b6"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/cursors/cartoons/76133-cute-duckie.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "cursor:71327-mavuika",
+      "kind": "cursor",
+      "kindLabel": "Cursor",
+      "name": "Mavuika",
+      "slug": "mavuika",
+      "tag": "anime",
+      "tags": [
+        "anime"
+      ],
+      "section": "cursors-loja",
+      "accents": [
+        "#ff4d8d",
+        "#7c3aed"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/cursors/anime/71327-mavuika.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "cursor:68238-modest-light",
+      "kind": "cursor",
+      "kindLabel": "Cursor",
+      "name": "Modest Light",
+      "slug": "modest-light",
+      "tag": "white",
+      "tags": [
+        "white"
+      ],
+      "section": "cursors-loja",
+      "accents": [
+        "#f8fafc",
+        "#cbd5e1"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/cursors/white/68238-modest-light.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "cursor:69608-f2u-pink-paw",
+      "kind": "cursor",
+      "kindLabel": "Cursor",
+      "name": "F2U Pink Paw",
+      "slug": "f2u-pink-paw",
+      "tag": "cartoons",
+      "tags": [
+        "cartoons"
+      ],
+      "section": "cursors-loja",
+      "accents": [
+        "#fb7185",
+        "#f472b6"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/cursors/cartoons/69608-f2u-pink-paw.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "cursor:74405-columbina-genshin",
+      "kind": "cursor",
+      "kindLabel": "Cursor",
+      "name": "Columbina — Genshin",
+      "slug": "columbina-genshin",
+      "tag": "anime",
+      "tags": [
+        "anime"
+      ],
+      "section": "cursors-loja",
+      "accents": [
+        "#ff4d8d",
+        "#7c3aed"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/cursors/anime/74405-columbina-genshin.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "cursor:72221-elysia-honkai",
+      "kind": "cursor",
+      "kindLabel": "Cursor",
+      "name": "Elysia — Honkai",
+      "slug": "elysia-honkai",
+      "tag": "anime",
+      "tags": [
+        "anime"
+      ],
+      "section": "cursors-loja",
+      "accents": [
+        "#ff4d8d",
+        "#7c3aed"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/cursors/anime/72221-elysia-honkai.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "cursor:67100-glib-v3-rounded",
+      "kind": "cursor",
+      "kindLabel": "Cursor",
+      "name": "Glib v3 Rounded",
+      "slug": "glib-v3-rounded",
+      "tag": "white",
+      "tags": [
+        "white"
+      ],
+      "section": "cursors-loja",
+      "accents": [
+        "#f8fafc",
+        "#cbd5e1"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/cursors/white/67100-glib-v3-rounded.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "cursor:76157-red-loto",
+      "kind": "cursor",
+      "kindLabel": "Cursor",
+      "name": "Red Loto (animado)",
+      "slug": "red-loto",
+      "tag": "animated",
+      "tags": [
+        "animated"
+      ],
+      "section": "cursors-loja",
+      "accents": [
+        "#ef4444",
+        "#f97316"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/cursors/animated/76157-red-loto.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "cursor:76120-outlier-lightsout",
+      "kind": "cursor",
+      "kindLabel": "Cursor",
+      "name": "Outlier Lightsout",
+      "slug": "outlier-lightsout",
+      "tag": "static",
+      "tags": [
+        "static"
+      ],
+      "section": "cursors-loja",
+      "accents": [
+        "#94a3b8",
+        "#475569"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/cursors/static/76120-outlier-lightsout.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "cursor:52374-sigma-rgb",
+      "kind": "cursor",
+      "kindLabel": "Cursor",
+      "name": "Sigma RGB",
+      "slug": "sigma-rgb",
+      "tag": "colored",
+      "tags": [
+        "colored"
+      ],
+      "section": "cursors-loja",
+      "accents": [
+        "#a855f7",
+        "#ec4899"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/cursors/colored/52374-sigma-rgb.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "cursor:68239-modest-dark",
+      "kind": "cursor",
+      "kindLabel": "Cursor",
+      "name": "Modest Dark",
+      "slug": "modest-dark",
+      "tag": "black",
+      "tags": [
+        "black"
+      ],
+      "section": "cursors-loja",
+      "accents": [
+        "#111827",
+        "#4b5563"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/cursors/black/68239-modest-dark.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "cursor:70417-pando",
+      "kind": "cursor",
+      "kindLabel": "Cursor",
+      "name": "Pando",
+      "slug": "pando",
+      "tag": "colored",
+      "tags": [
+        "colored"
+      ],
+      "section": "cursors-loja",
+      "accents": [
+        "#a855f7",
+        "#ec4899"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/cursors/colored/70417-pando.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "cursor:72900-hornet-hollow-knight",
+      "kind": "cursor",
+      "kindLabel": "Cursor",
+      "name": "Hornet — Hollow Knight",
+      "slug": "hornet-hollow-knight",
+      "tag": "games",
+      "tags": [
+        "games"
+      ],
+      "section": "cursors-loja",
+      "accents": [
+        "#f59e0b",
+        "#ef4444"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/cursors/games/72900-hornet-hollow-knight.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "cursor:72955-glass-plane",
+      "kind": "cursor",
+      "kindLabel": "Cursor",
+      "name": "Glass Plane",
+      "slug": "glass-plane",
+      "tag": "black",
+      "tags": [
+        "black"
+      ],
+      "section": "cursors-loja",
+      "accents": [
+        "#111827",
+        "#4b5563"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/cursors/black/72955-glass-plane.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "cursor:48863-kawaii-cute-hello-kitty",
+      "kind": "cursor",
+      "kindLabel": "Cursor",
+      "name": "Kawaii Hello Kitty",
+      "slug": "kawaii-cute-hello-kitty",
+      "tag": "cartoons",
+      "tags": [
+        "cartoons"
+      ],
+      "section": "cursors-loja",
+      "accents": [
+        "#fb7185",
+        "#f472b6"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/cursors/cartoons/48863-kawaii-cute-hello-kitty.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "cursor:70650-monolith",
+      "kind": "cursor",
+      "kindLabel": "Cursor",
+      "name": "Monolith",
+      "slug": "monolith",
+      "tag": "black",
+      "tags": [
+        "black"
+      ],
+      "section": "cursors-loja",
+      "accents": [
+        "#111827",
+        "#4b5563"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/cursors/black/70650-monolith.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "cursor:3119-synthwave",
+      "kind": "cursor",
+      "kindLabel": "Cursor",
+      "name": "Synthwave",
+      "slug": "synthwave",
+      "tag": "colored",
+      "tags": [
+        "colored"
+      ],
+      "section": "cursors-loja",
+      "accents": [
+        "#a855f7",
+        "#ec4899"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/cursors/colored/3119-synthwave.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    },
+    {
+      "id": "cursor:50887-minimalistic-v3-operagx",
+      "kind": "cursor",
+      "kindLabel": "Cursor",
+      "name": "Minimalistic v3 — Opera GX",
+      "slug": "minimalistic-v3-operagx",
+      "tag": "colored",
+      "tags": [
+        "colored"
+      ],
+      "section": "cursors-loja",
+      "accents": [
+        "#a855f7",
+        "#ec4899"
+      ],
+      "source": "vsthemes",
+      "sourceUrl": "https://vsthemes.org/en/cursors/colored/50887-minimalistic-v3-operagx.html",
+      "installable": false,
+      "license": "Ver página original no VThemes"
+    }
+  ]
+}

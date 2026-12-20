@@ -1,0 +1,108 @@
+#!/usr/bin/env node
+// Valida estrutura, catálogo, manifest e sintaxe dos módulos da extensão.
+import { readFile, stat } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const errors = [];
+let checks = 0;
+const ok = (cond, msg) => { checks++; if (!cond) errors.push(msg); };
+
+async function readJson(rel) {
+  return JSON.parse(await readFile(path.join(root, rel), 'utf8'));
+}
+
+// 1. arquivos obrigatórios
+const required = [
+  'extension/manifest.json', 'extension/background.js', 'extension/popup.html', 'extension/popup.js',
+  'extension/options.html', 'extension/options.js', 'extension/options.css', 'extension/popup.css',
+  'extension/lib/usercss.js', 'extension/data/catalog.json',
+  'extension/icons/icon16.png', 'extension/icons/icon48.png', 'extension/icons/icon128.png',
+  'app/index.html', 'app/app.js', 'app/app.css', 'app/manifest.webmanifest', 'app/sw.js',
+  'app/icons/icon192.png', 'app/icons/icon512.png',
+  'catalog/store.json', 'catalog/sources/vsthemes.txt', 'scripts/build-catalog.mjs', 'scripts/serve.mjs',
+  'package.json', 'README.md',
+];
+for (const rel of required) ok(existsSync(path.join(root, rel)), `arquivo ausente: ${rel}`);
+
+// 2. manifest da extensão
+const manifest = await readJson('extension/manifest.json');
+ok(manifest.manifest_version === 3, 'manifest_version deve ser 3');
+for (const key of ['background', 'action', 'options_page', 'icons']) ok(!!manifest[key], `manifest sem campo ${key}`);
+const bgPath = manifest.background?.service_worker;
+ok(bgPath && existsSync(path.join(root, 'extension', bgPath)), 'service worker do manifest não existe');
+const extIcon = manifest.icons?.['128'];
+ok(extIcon && existsSync(path.join(root, 'extension', extIcon)), 'ícone 128 do manifest não existe');
+
+// 3. catálogo
+const catalog = await readJson('catalog/store.json');
+ok(Array.isArray(catalog.items) && catalog.items.length > 0, 'catálogo vazio');
+const ids = new Set();
+for (const item of catalog.items) {
+  ok(typeof item.id === 'string' && item.id.length > 0, 'item sem id');
+  ok(!ids.has(item.id), `id duplicado no catálogo: ${item.id}`);
+  ids.add(item.id);
+  ok(typeof item.name === 'string' && item.name.length > 0, `item sem nome: ${item.id}`);
+  ok(Array.isArray(item.accents) && item.accents.length === 2, `item sem accents: ${item.id}`);
+  if (item.source === 'vsthemes') {
+    ok(/^https:\/\/vsthemes\.org\/en\/(wallpapers|skins|cursors)\//.test(item.sourceUrl), `URL VThemes inválida: ${item.sourceUrl}`);
+    ok(item.installable === false, `item VThemes deve ser link externo: ${item.id}`);
+  }
+  if (item.kind === 'site-theme' && !item.urlOnly) ok(typeof item.code === 'string' && item.code.length > 0, `site-theme sem código: ${item.id}`);
+}
+ok(catalog.counts.total === catalog.items.length, 'counts.total divergente');
+ok(catalog.counts.siteThemes + catalog.counts.vsthemes === catalog.items.length, 'counts parciais divergentes');
+
+const sourceLines = (await readFile(path.join(root, 'catalog/sources/vsthemes.txt'), 'utf8'))
+  .split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
+const sourceUrls = new Set(sourceLines.map((l) => l.split(';').map((s) => s.trim())[2]));
+ok(sourceLines.every((l) => l.split(';').length === 3), 'linha de fonte VThemes fora do formato categoria;secao;url');
+for (const url of sourceUrls) ok(catalog.items.some((i) => i.sourceUrl === url), `URL da fonte fora do catálogo: ${url}`);
+const vsCount = catalog.items.filter((i) => i.source === 'vsthemes').length;
+ok(vsCount === sourceUrls.size, `esperados ${sourceUrls.size} itens VThemes, encontrados ${vsCount}`);
+
+// 4. cópia embutida da extensão idêntica
+const extCatalog = await readJson('extension/data/catalog.json');
+ok(extCatalog.items.length === catalog.items.length, 'extension/data/catalog.json desatualizado (rode npm run catalog)');
+
+// 5. ícones PNG válidos
+for (const rel of ['extension/icons/icon16.png', 'extension/icons/icon48.png', 'extension/icons/icon128.png', 'app/icons/icon192.png', 'app/icons/icon512.png']) {
+  if (!existsSync(path.join(root, rel))) continue;
+  const buf = await readFile(path.join(root, rel));
+  ok(buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])), `PNG inválido: ${rel}`);
+}
+
+// 6. sintaxe dos scripts JS (módulos ES)
+const jsFiles = [
+  'extension/background.js', 'extension/popup.js', 'extension/options.js', 'extension/lib/usercss.js',
+  'app/app.js', 'app/sw.js', 'scripts/build-catalog.mjs', 'scripts/serve.mjs', 'scripts/make-icons.mjs',
+];
+for (const rel of jsFiles) {
+  try { execFileSync(process.execPath, ['--check', path.join(root, rel)], { stdio: 'pipe' }); }
+  catch (e) { errors.push(`erro de sintaxe em ${rel}: ${String(e.stderr || e).slice(0, 300)}`); }
+  checks++;
+}
+
+// 7. referências locais nos HTMLs
+for (const rel of ['extension/popup.html', 'extension/options.html', 'app/index.html']) {
+  const html = await readFile(path.join(root, rel), 'utf8');
+  const re = /(?:src|href)="([^"#?:]+\.(?:js|css|json|png|webmanifest|webp))"/g;
+  let m;
+  while ((m = re.exec(html))) {
+    const target = path.join(path.dirname(path.join(root, rel)), m[1]);
+    ok(existsSync(target), `${rel} referencia arquivo inexistente: ${m[1]}`);
+  }
+}
+
+// 8. README e serve
+ok(existsSync(path.join(root, 'README.md')), 'README ausente');
+
+if (errors.length) {
+  console.error(`validate: ${errors.length} problema(s) em ${checks} verificações`);
+  for (const e of errors) console.error(' - ' + e);
+  process.exit(1);
+}
+console.log(`validate: OK — ${checks} verificações, ${catalog.items.length} itens no catálogo (${catalog.counts.siteThemes} site-themes, ${vsCount} VThemes).`);

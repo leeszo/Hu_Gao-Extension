@@ -1,344 +1,99 @@
-<p align="center">
-<img src="https://raw.githubusercontent.com/l3shzn/Stylus-Themes-Websites/refs/heads/main/Images/Preview/Pinterest.png" width="800">
-</p>
+# Stylus Themes — Plataforma de Temas Visuais
 
-<h1 align="center">Stylus Themes & Resources</h1>
+Loja gratuita + app visual (simulador de navegador com PWA) + extensão MV3 para estilos CSS por site, baseada na ideia do Stylus/Stylish, mas com loja embutida, variáveis visuais, cursor packs, backup e simulador.
 
-<p align="center">
-Archive • CSS Themes • Stylus Resources
-</p>
+> Tudo é gratuito: sem login, sem assinatura, sem paywall.
 
-<p align="center">
-<img src="https://img.shields.io/badge/Stylus-CSS%20Themes-blue">
-<img src="https://img.shields.io/badge/Repository-Resources-black">
-<img src="https://img.shields.io/badge/Maintained-Yes-green">
-<img src="https://img.shields.io/github/last-commit/l3shzn/Stylus-Themes-Websites">
-</p>
+## O que tem neste repositório
 
-Este repositório existe para armazenar recursos, exemplos e pequenos
-tutoriais relacionados ao uso da extensão Stylus.
+| Pasta | O que é |
+|---|---|
+| `extension/` | Extensão MV3 (Chrome/Edge/Brave). Gerencia estilos UserCSS/Stilus por domínio, injeta o CSS certo em cada aba, tem editor com variáveis visuais (`@var`/`@advanced`), loja embutida, importação por URL, backup e cursor packs. |
+| `app/` | App visual instalável (PWA): navegador simulado com abas, barra de URL, páginas mock (Discord, YouTube, GitHub, ChatGPT, Pinterest, Instagram, WhatsApp, TikTok, Telegram, Sala do Futuro, etc.), loja lateral, wallpapers animados/interativos e cursores. |
+| `catalog/` | Catálogo unificado da loja (`store.json`) + fonte editável em `sources/vsthemes.txt`. |
+| `scripts/` | `build-catalog.mjs` (gera o catálogo), `validate.mjs` (valida tudo), `make-icons.mjs` (gera os PNGs), `serve.mjs` (servidor local). |
+| `tests/` | Testes do parser/compilador UserCSS (`node --test`). |
+| `Themes-websites/` | Temas originais do repositório (fonte dos site-themes instaláveis). |
+| `Backgrounds/`, `Images/` | Assets e previews originais usados pelo app visual e README antigo. |
 
-A ideia é manter um local simples onde seja possível guardar:
+## Rodando
 
-• exemplos de CSS  
-• imagens, GIFs e vídeos utilizados em estilos  
-• pequenos tutoriais  
-• experimentos visuais  
-• recursos utilizados para customização de sites  
+Requisitos: Node 20+.
 
-Também funciona como um pequeno arquivo pessoal para facilitar
-a criação ou modificação de estilos para diferentes sites.
+```bash
+npm run catalog     # gera catalog/store.json + extension/data/catalog.json
+npm test            # testes do parser/compilador
+npm run validate    # valida estrutura, catálogo, manifest e sintaxe
+npm run serve       # http://localhost:4173/app/  (app visual) e /catalog/store.json
+```
 
+### Instalar a extensão (modo desenvolvedor)
 
+1. Rode `npm run catalog` (já vem gerado no repo).
+2. Abra `chrome://extensions` → ative **Modo do desenvolvedor** → **Carregar sem compactação** → selecione a pasta `extension/`.
+3. Abra qualquer site `https://`. No popup você ativa/desliga os estilos que casam com a URL atual, ou cria um estilo novo já com o domínio preenchido.
+4. Em **Loja** instale temas de site com 1 clique; em **Editor** escreva/edite UserCSS com variáveis; em **Backup** exporte/importe JSON e `.user.css`.
 
-<p align="center">
-SOBRE A EXTENSÃO STYLUS:
-</p>
+### App visual
 
+Com `npm run serve`, abra `http://localhost:4173/app/`. Ele pode ser instalado como app (PWA) pelo botão **Instalar app** ou pelo menu do navegador.
 
+- Barra de URL: digite um domínio ou escolha um site pronto — o simulador renderiza uma página mock daquele site.
+- Loja lateral: filtros por tipo (temas de site, wallpapers, rotativos, skins Discord, cursores), seção e busca.
+- Temas de site do repo rodam de verdade dentro do iframe simulado (`@-moz-document` é compilado para o domínio atual; `@var`/`@advanced` são resolvidos).
+- Wallpapers usam os assets locais de `Backgrounds/` com modos estático, parallax com o mouse, zoom lento (rotativo) e respiração.
+- **Ajustes**: escolher página, tema de site (ou automático), wallpaper, overlay, blur, cursor e ver o resumo do que está ativo.
 
-Stylus é uma extensão de navegador que permite aplicar CSS
-personalizado em praticamente qualquer site.
+## Loja (gratuita)
 
-Isso significa que é possível modificar aparência, cores,
-layout ou esconder elementos de páginas específicas.
+`catalog/store.json` é gerado a partir de duas fontes:
 
-Alguns usos comuns:
+1. **Temas de site do repo** (`Themes-websites/*.txt`): instaláveis na extensão com 1 clique ou download `.user.css`; os marcados como URL (`.user.css` externo) são baixados no momento da instalação. O `Discord [ Customizable ].txt` tem variáveis `@advanced` (inclusive dropdown em bloco) detectadas pelo editor.
+2. **VThemes** (`catalog/sources/vsthemes.txt`): 58 itens entre wallpapers, rotativos com interação, skins Discord e cursores — seções `principais`, `loja`, `rotativos`, `cursors-principais`, `cursors-loja`.
 
-• criar temas escuros  
-• alterar cores da interface  
-• remover elementos indesejados  
-• modificar layout de páginas  
-• criar temas completos para sites
+Os itens VThemes são **catálogo com link direto para a página original**: os assets (wallpapers, cursores, skins) pertencem ao VThemes e não são copiados para o repositório. No app visual eles geram uma **prévia abstrata** (gradiente/asset local do repo/cursor SVG equivalente) e o botão **VThemes** abre a página original. Para adicionar/remover itens, edite `catalog/sources/vsthemes.txt` e rode `npm run catalog`.
 
+## O que a extensão tem a mais que o Stylus/Stylish
 
+- Loja embutida e gratuita (site-themes do repo + catálogo VThemes) com instalação em 1 clique.
+- Variáveis `@var` / `@advanced` renderizadas como controles visuais (cor, checkbox, texto, número, select/dropdown) e salvas por estilo.
+- Editor com detecção automática de variáveis e escopo (`domain`, `url-prefix`, `url`, `regexp`, fallback global).
+- Cursor packs aplicáveis a todos os sites.
+- Backup/restauração em JSON e importação de `.user.css`/`.css` por arquivo ou URL.
+- Badge por aba com quantidade de estilos ativos e popup com correspondência exata da URL atual.
+- Sem telemetria, sem conta, sem servidor.
 
+## Formato de estilo suportado
 
-INSTALAÇÃO:
+```css
+/* ==UserStyle==
+@name         Meu tema
+@namespace    stylus-themes
+@version      1.0.0
+@var color    accent "Cor de destaque" #8b5cf6
+==/UserStyle== */
 
+@-moz-document domain("exemplo.com") {
+  body { background: #0b0b12 !important; color: /*[[accent]]*/ !important; }
+}
+```
 
-Instale a extensão Stylus no navegador.
+- Condições: `domain()`, `url-prefix()`, `url()`, `regexp()` e domínio puro; múltiplos blocos e múltiplas condições por bloco.
+- Metadados: `@name`, `@namespace`, `@version`, `@description`, `@author`, `@license`.
+- `@var` / `@advanced`: `color`, `text`, `number`, `checkbox`, `select`, `dropdown` (bloco `<<<EOT ... EOT;`).
+- Estilos sem `@-moz-document` são aplicados globalmente (útil para cursor packs e overrides).
 
-Chrome / Chromium  
-https://chromewebstore.google.com/detail/stylus/clngdbkpkpeebahjckkjfobafhncgmne
+## Validação
 
-Firefox  
-https://addons.mozilla.org/firefox/addon/styl-us/
+```bash
+npm run catalog && npm test && npm run validate
+```
 
-Após instalar, o ícone da extensão ficará disponível
-na barra do navegador.
+- `npm test`: 9 testes do parser/compilador (metadados, dropdown em bloco, domínio/url-prefix, variáveis, fallback global, cursor CSS) + verificação de que todo site-theme compila no menos em um domínio.
+- `npm run validate`: arquivos obrigatórios, manifest MV3, ícones PNG, sintaxe de todos os JS, referências locais dos HTMLs e consistência catálogo ↔ fonte (58 URLs VThemes, 15 site-themes, total 73 itens).
 
+## Créditos
 
-
-<p align="center">
-TUTORIAL — CRIANDO UM ESTILO PARA UM SITE:
-</p>
-
-
-
-
-1. Abra o site que deseja modificar.
-
-2. Clique no ícone da extensão Stylus.
-
-3. Selecione a opção:
-
-   "Escrever um estilo para: [site]"
-
-4. O editor de CSS será aberto.
-
-5. Escreva o código CSS desejado.
-
-6. Salve o estilo.
-
-Depois de salvo, o estilo será aplicado automaticamente
-sempre que o site for aberto.
-
-
-
-<p align="center">
-PREVIEW:
-</p>
-
-
-
-Alguns exemplos de estilos disponíveis no repositório.
-
-<p align="center">
-
-<img src="Images/Preview/Pinterest.png" width="700">
-
-<img src="Images/Preview/Youtube.png" width="700">
-
-<img src="Images/Preview/Chatgpt.png" width="700">
-
-</p>
-
-<p align="center">
-TUTORIAL — CRIANDO SEU PRÓPRIO ESTILO:
-</p>
-
-
-
-Abaixo está um pequeno guia visual mostrando como criar
-seu próprio estilo usando a extensão Stylus.
-
-As imagens utilizadas neste tutorial estão na pasta:
-
-Images/Tutorial/
-
-<p align="center">
-Screenshot_1
-</p>
-
-
-Clique no ícone da extensão Stylus na barra do navegador.
-
-![Screenshot 1](Images/Tutorial/Screenshot_1.png)
-
-
-<p align="center">
-Screenshot_2
-</p>
-
-
-Após clicar na extensão, um pequeno menu será exibido.
-<p align="center">
-IMPORTANTE
-</p>
-
-
-Certifique-se de que a caixa verde esteja ativada para evitar
-qualquer erro ao aplicar o estilo.
-
-Logo abaixo aparecerá a opção:
-
-"Escrever um estilo para: [site]"
-
-Clique nessa opção para abrir o editor de estilos.
-
-![Screenshot 2](Images/Tutorial/Screenshot_2.png)
-
-
-<p align="center">
-Screenshot_3
-</p>
-
-
-Agora você pode começar a criar seu próprio estilo.
-
-Caso esteja criando um estilo do zero, sempre mantenha
-o domínio correto do site no campo **domain**.
-
-Exemplos:
-
-google.com  
-https://google.com
-
-Isso garante que o estilo será aplicado apenas ao site correto.
-
-
-<p align="center">
-USANDO ESTILOS DESTE REPOSITÓRIO
-</p>
-
-
-
-Caso queira usar um estilo já pronto, acesse a pasta:
-
-Themes-websites/
-
-Selecione o site desejado, copie o código do estilo
-e cole no editor do Stylus.
-
-
-<p align="center">
-IMPORTANTE
-</p>
-
-
-Os estilos disponíveis foram criados apenas como exemplos
-ou testes de customização.
-
-Caso algo não funcione corretamente, basta editar o domínio
-do site ou alterar os links das imagens ou vídeos utilizados.
-
-
-
-<p align="center">
-ADICIONANDO IMAGENS OU GIFS:
-</p>
-
-
-Você pode usar imagens ou GIFs dentro do CSS utilizando
-links diretos de mídia.
-
-Método 1 — Usando Giphy
-
-1. Acesse https://giphy.com  
-2. Escolha o GIF desejado  
-3. Copie o link direto da mídia  
-
-Exemplo:
-
-https://media.giphy.com/media/exemplo.gif
-
-
-<p align="center">
-IMPORTANTE
-</p>
-
-
-Alguns sites podem não aceitar determinados domínios de mídia.
-Caso isso aconteça, utilize uma imagem hospedada neste próprio
-repositório.
-
-
-
-Método 2 — Usando imagens do repositório
-
-1. Acesse a pasta Backgrounds  
-2. Clique na imagem desejada  
-3. Abra a imagem em uma nova guia  
-4. Copie o link direto da imagem  
-
-Exemplo de link direto:
-
-https://raw.githubusercontent.com/l3shzn/Stylus-Themes-Websites/main/Backgrounds/exemplo.webp
-
-Esse tipo de link funciona diretamente dentro do CSS.
-
-
-
-<p align="center">
-Screenshot_4:
-</p>
-
-![Screenshot 2](Images/Tutorial/Screenshot_4.png)
-
-Alguns estilos deste repositório possuem um pequeno
-menu de configuração dentro do próprio Stylus.
-
-Esse menu permite alterar algumas opções do tema
-sem precisar abrir o editor de CSS.
-
-O exemplo mostrado foi feito para Discord,
-mas a ideia pode ser adaptada para qualquer site.
-
-Caso queira copiar ou modificar o estilo,
-sinta-se livre para usar como base.
-
-
-
-<p align="center">
-ESTRUTURA DO REPOSITÓRIO:
-</p>
-
-
-
-Stylus-Themes-Websites
-│
-├─ README.md
-│
-├─ Images
-│  ├─ Preview
-│  └─ Tutorial
-│
-├─ Backgrounds
-│
-└─ Themes-websites
-
-
-
-Images/
-
-Contém imagens utilizadas no README.
-
-Preview/  
-Mostra exemplos visuais dos estilos.
-
-Tutorial/  
-Screenshots utilizados no guia de uso.
-
-
-
-Backgrounds/
-
-Arquivos de mídia utilizados nos estilos CSS
-(imagens, GIFs ou vídeos).
-
-
-
-Themes-websites/
-
-Estilos CSS organizados por site.
-
-
-
-<p align="center">
-NOTA:
-</p>
-
-
-
-Este repositório existe apenas para compartilhar recursos,
-exemplos e estilos utilizados com a extensão Stylus.
-
-Alguns estilos foram adaptados de estilos públicos,
-outros foram utilizados como base para criar variações
-ou experimentos visuais.
-
-Nem todos os estilos foram escritos manualmente do zero.
-Alguns foram combinados, modificados ou utilizados
-apenas como referência para novos temas.
-
-O objetivo deste repositório é apenas compartilhar
-recursos e facilitar customizações visuais com Stylus.
-
-
-
----
-
-<p align="center">
-Repository created for Stylus customization and theme experimentation.
-</p>
+- Temas originais de sites: autorias indicadas nos próprios arquivos (`Themes-websites/`).
+- Modelo de formato: UserCSS / Stylus / Stilus.
+- Itens externos: [vsthemes.org](https://vsthemes.org) — cada card aponta para a página original.

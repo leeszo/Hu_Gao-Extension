@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stylus Themes</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="dot"></span> Stylus Themes</div>
+    <button id="storeBtn" class="ghost" title="Abrir loja">Loja</button>
+  </header>
+
+  <section class="site">
+    <div class="site-name" id="siteName">…</div>
+    <div class="site-url" id="siteUrl"></div>
+    <div class="badge" id="matchCount">0 ativos</div>
+  </section>
+
+  <section class="list" id="list"></section>
+
+  <section class="quick">
+    <button id="newForSite" class="primary">+ Criar estilo para este site</button>
+    <div class="row">
+      <button id="openOptions" class="ghost">Gerenciar estilos</button>
+      <button id="openStore" class="ghost">Abrir loja</button>
+    </div>
+  </section>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stylus Themes — Studio</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <aside class="side">
+    <div class="brand">
+      <span class="logo"></span>
+      <div>
+        <strong>Stylus Themes</strong>
+        <small>Studio 2.0</small>
+      </div>
+    </div>
+    <nav id="nav">
+      <button data-view="styles" class="active">Estilos</button>
+      <button data-view="store">Loja</button>
+      <button data-view="editor">Editor</button>
+      <button data-view="backup">Backup &amp; dados</button>
+    </nav>
+    <div class="side-foot">
+      <a href="../catalog/store.json" target="_blank" rel="noopener">Catálogo JSON</a>
+      <span id="styleCount">0 estilos</span>
+    </div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <div>
+        <h1 id="viewTitle">Estilos</h1>
+        <p id="viewSub" class="sub">Ative, edite e gerencie seus temas por site.</p>
+      </div>
+      <div id="topActions" class="top-actions"></div>
+    </header>
+
+    <section id="view-styles" class="view">
+      <div class="toolbar">
+        <input id="styleSearch" type="search" placeholder="Buscar por nome, domínio…">
+        <select id="styleFilter">
+          <option value="all">Todos</option>
+          <option value="on">Ativos</option>
+          <option value="off">Desativados</option>
+          <option value="site">Temas de site</option>
+          <option value="cursor">Cursores</option>
+        </select>
+      </div>
+      <div id="styleList" class="cards"></div>
+    </section>
+
+    <section id="view-store" class="view hidden">
+      <div class="store-hero">
+        <div>
+          <h2>Tudo gratuito. Sem login, sem assinatura.</h2>
+          <p>Temas de site instaláveis com 1 clique + catálogo VThemes (wallpapers, skins e cursores) com link direto para a página original.</p>
+        </div>
+        <a id="appLink" class="btn primary" href="http://localhost:4173/app/" target="_blank" rel="noopener">Abrir app visual</a>
+      </div>
+      <div class="store-controls">
+        <div id="kindChips" class="chips"></div>
+        <input id="storeSearch" type="search" placeholder="Buscar tema, tag, seção…">
+      </div>
+      <div id="storeGrid" class="grid"></div>
+    </section>
+
+    <section id="view-editor" class="view hidden">
+      <div class="editor-layout">
+        <div class="editor-main">
+          <div class="field-row">
+            <label>Nome <input id="edName" type="text" placeholder="Meu tema"></label>
+            <label>Tipo
+              <select id="edCategory">
+                <option value="site">Tema de site (UserCSS)</option>
+                <option value="cursor">Cursor pack (todos os sites)</option>
+              </select>
+            </label>
+          </div>
+          <label class="code-label">Código
+            <textarea id="edCode" spellcheck="false" placeholder="/* ==UserStyle== ... ==/UserStyle== */"></textarea>
+          </label>
+          <div class="editor-actions">
+            <button id="edSave" class="btn primary">Salvar</button>
+            <button id="edSaveOn" class="btn">Salvar e ativar</button>
+            <button id="edDownload" class="btn ghost">Baixar .user.css</button>
+            <button id="edCancel" class="btn ghost">Cancelar</button>
+          </div>
+        </div>
+        <aside class="editor-side">
+          <h3>Variáveis detectadas</h3>
+          <p class="hint">Geradas a partir de <code>@var</code> e <code>@advanced</code> no bloco de metadados. O valor salvo é aplicado na hora de injetar.</p>
+          <div id="edVars" class="vars"></div>
+          <h3>Escopo detectado</h3>
+          <div id="edScope" class="scope"></div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="view-backup" class="view hidden">
+      <div class="cards two">
+        <div class="panel">
+          <h3>Exportar</h3>
+          <p>Baixa todos os estilos e valores em um JSON reimportável.</p>
+          <button id="bkExport" class="btn primary">Baixar backup.json</button>
+        </div>
+        <div class="panel">
+          <h3>Importar</h3>
+          <p>Aceita backup JSON ou arquivo <code>.user.css</code> / <code>.css</code>.</p>
+          <input id="bkFile" type="file" accept=".json,.css,.user.css,text/css,application/json">
+        </div>
+        <div class="panel">
+          <h3>Estilos de exemplo</h3>
+          <p>Reinstala os temas principais do repositório sem duplicar os existentes.</p>
+          <button id="bkSeeds" class="btn">Restaurar exemplos</button>
+        </div>
+        <div class="panel">
+          <h3>Apagar tudo</h3>
+          <p>Remove todos os estilos locais desta extensão.</p>
+          <button id="bkClear" class="btn danger">Limpar estilos</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

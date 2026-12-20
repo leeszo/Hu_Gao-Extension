@@ -1,0 +1,902 @@
+import { parseBlocks, parseMetadata, compileForUrl, matchesUrl } from '../extension/lib/usercss.js';
+
+const $ = (s) => document.querySelector(s);
+const frame = $('#pageFrame');
+
+/* =====================================================================
+   Dados locais
+   ===================================================================== */
+
+const WALLPAPER_ASSETS = [
+  ['Images/Bloody Blade.webp', 'Bloody Blade'],
+  ['Images/Cosmic Vortex.webp', 'Cosmic Vortex'],
+  ['Images/Serene Sip.webp', 'Serene Sip'],
+  ['Images/Silent Sky.webp', 'Silent Sky'],
+  ['Images/Sunriot Soul.webp', 'Sunriot Soul'],
+  ['Images/Vast Horizon.webp', 'Vast Horizon'],
+  ['Images/White Eclipse.webp', 'White Eclipse'],
+  ['Videos/Black Singularity.webp', 'Black Singularity'],
+  ['Videos/Emberfall.webp', 'Emberfall'],
+  ['Videos/Fallen_Angel_Girl.webp', 'Fallen Angel Girl'],
+  ['Videos/Final Percent.webp', 'Final Percent'],
+  ['Videos/Finding Warmth in Silence.webp', 'Finding Warmth in Silence'],
+  ['Videos/High Heaven.webp', 'High Heaven'],
+  ['Videos/Jinx_and_Silco_Arcane.webp', 'Jinx & Silco (Arcane)'],
+  ['Videos/Love You.webp', 'Love You'],
+  ['Videos/Neon Solitude.webp', 'Neon Solitude'],
+  ['Videos/Sailing Through Starlit Dreams.webp', 'Sailing Through Starlit Dreams'],
+  ['Videos/Shadow Serpent.webp', 'Shadow Serpent'],
+  ['Videos/Stormbound.webp', 'Stormbound'],
+  ['Videos/Waiting in the Rain.webp', 'Waiting in the Rain'],
+  ['Videos/last_seraph.webp', 'Last Seraph'],
+];
+
+const wallpaperUrl = (rel) => new URL('../Backgrounds/' + rel.split('/').map(encodeURIComponent).join('/'), location.href).href;
+
+function svgCursor(svg, hx, hy) {
+  const uri = `data:image/svg+xml,${encodeURIComponent(svg)}`;
+  return { uri, hx, hy };
+}
+
+const CURSORS = [
+  { id: 'default', name: 'Padrão do sistema', css: '' },
+  { id: 'neon', name: 'Neon Pointer', ...svgCursor(`<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><path d='M3 2l7 19 3-8 8-3z' fill='#0f0f1a' stroke='#c084fc' stroke-width='2' stroke-linejoin='round'/></svg>`, 3, 2) },
+  { id: 'dot', name: 'Cyan Dot', ...svgCursor(`<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'><circle cx='10' cy='10' r='4' fill='#22d3ee' stroke='#083344' stroke-width='2'/><circle cx='10' cy='10' r='8' fill='none' stroke='#22d3ee' stroke-opacity='.55' stroke-width='1'/></svg>`, 10, 10) },
+  { id: 'paw', name: 'Pink Paw', ...svgCursor(`<svg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'><g fill='#f472b6' stroke='#831843' stroke-width='1.2'><circle cx='13' cy='16' r='5'/><circle cx='6' cy='10' r='2.4'/><circle cx='10' cy='6' r='2.4'/><circle cx='16' cy='6' r='2.4'/><circle cx='20' cy='10' r='2.4'/></g></svg>`, 13, 13) },
+  { id: 'pixel', name: 'CRT Pixel', ...svgCursor(`<svg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22' shape-rendering='crispEdges'><path d='M2 2h2v14h6v-2H6V2z' fill='#a3e635'/><path d='M4 4h2v10h6v-2H8V4z' fill='#84cc16' opacity='.9'/><path d='M2 2h2v2H2z' fill='#f0fdf4'/></svg>`, 2, 2) },
+  { id: 'crt', name: 'Glass Arrow', ...svgCursor(`<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><path d='M3 2l7 19 3-8 8-3z' fill='#f8fafc' stroke='#0f172a' stroke-width='2' stroke-linejoin='round'/></svg>`, 3, 2) },
+];
+
+const SITES = [
+  { host: 'discord.com', label: 'Discord', icon: 'D' },
+  { host: 'youtube.com', label: 'YouTube', icon: 'Y' },
+  { host: 'github.com', label: 'GitHub', icon: 'G' },
+  { host: 'chatgpt.com', label: 'ChatGPT', icon: 'C' },
+  { host: 'pinterest.com', label: 'Pinterest', icon: 'P' },
+  { host: 'instagram.com', label: 'Instagram', icon: 'I' },
+  { host: 'web.whatsapp.com', label: 'WhatsApp', icon: 'W' },
+  { host: 'exemplo.com', label: 'Exemplo', icon: 'E' },
+];
+
+const QUICK = ['discord.com', 'youtube.com', 'github.com', 'chatgpt.com', 'pinterest.com', 'instagram.com'];
+
+const TAG_WALLPAPER = {
+  anime: 'Videos/Fallen_Angel_Girl.webp',
+  space: 'Videos/Black Singularity.webp',
+  nature: 'Videos/Finding Warmth in Silence.webp',
+  games: 'Videos/High Heaven.webp',
+  computer: 'Videos/Neon Solitude.webp',
+  animals: 'Videos/Waiting in the Rain.webp',
+  minimal: 'Images/White Eclipse.webp',
+  memes: 'Videos/Emberfall.webp',
+  default: 'Videos/Sailing Through Starlit Dreams.webp',
+};
+
+const state = {
+  catalog: null,
+  url: 'https://discord.com/',
+  siteThemeId: 'auto',
+  wallpaper: { asset: 'Videos/Fallen_Angel_Girl.webp', mode: 'kenburns', overlay: 28, blur: 0, simulated: null },
+  cursor: 'default',
+  focus: null,
+  panel: 'loja',
+  store: { kind: 'all', section: 'all', q: '' },
+};
+
+const STORAGE_KEY = 'stylus-themes-app-state-v1';
+function saveState() {
+  try {
+    const { catalog, ...rest } = state;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...rest, url: state.url }));
+  } catch {}
+}
+function loadState() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (!raw) return;
+    Object.assign(state, raw, { catalog: state.catalog });
+  } catch {}
+}
+
+/* =====================================================================
+   Páginas simuladas
+   ===================================================================== */
+
+const BASE_CSS = `
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:transparent;color:#e9e9f5;font-family:"Segoe UI",Inter,system-ui,sans-serif;font-size:14px;line-height:1.45}
+a{color:#93c5fd;text-decoration:none}
+button,input{font:inherit;color:inherit}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:99px}
+.layout{display:flex;min-height:100vh}
+.side{width:214px;padding:18px 14px;display:flex;flex-direction:column;gap:8px;background:rgba(10,10,20,.5);border-right:1px solid rgba(255,255,255,.08);backdrop-filter:blur(12px)}
+.brand{font-weight:800;font-size:17px;display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.brand i{width:12px;height:12px;border-radius:4px;background:linear-gradient(135deg,#8b5cf6,#22d3ee);display:block}
+.nav{padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.045);color:#cfd0e8;font-size:13px}
+.nav.on{background:rgba(139,92,246,.24);color:#fff}
+.main{flex:1;padding:24px 28px;min-width:0}
+.h1{font-size:22px;font-weight:800;margin:0 0 4px}
+.h2{font-size:15px;font-weight:700;margin:0 0 10px}
+.muted{color:#9a9ab8;font-size:12px}
+.card{background:rgba(18,18,32,.72);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:16px;backdrop-filter:blur(10px)}
+.row{display:flex;gap:12px;align-items:center}
+.grow{flex:1}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px}
+.thumb{height:106px;border-radius:10px;background:linear-gradient(135deg,var(--a,#6366f1),var(--b,#a855f7));margin-bottom:8px;position:relative;overflow:hidden}
+.thumb::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 80% at 75% 20%,rgba(255,255,255,.35),transparent 60%)}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;background:rgba(255,255,255,.08);font-size:11px;color:#d5d5ee}
+.btn-demo{padding:7px 14px;border-radius:9px;border:none;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;font-weight:600;font-size:13px}
+.input-demo{padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#cfd0e8;font-size:13px}
+`;
+
+function pageDiscord(host) {
+  return `
+<section class="visual-refresh theme-dark discord">
+  <aside class="d-guilds">
+    <div class="d-guild"></div><div class="d-guild"></div><div class="d-guild"></div>
+    <div class="d-guild d-home" data-list-item-id="guildsnav___home"><div></div></div>
+  </aside>
+  <aside class="d-channels">
+    <div class="d-server">Servidor de Testes</div>
+    <div class="d-chan active"># geral</div>
+    <div class="d-chan"># arte-e-temas</div>
+    <div class="d-chan"># off-topic</div>
+    <div class="d-chan"># novidades</div>
+    <div class="d-user"><span class="d-avatar small"></span> Nyx · online</div>
+  </aside>
+  <main class="d-chat">
+    <header class="d-header"># geral <span class="muted">— ${host}</span></header>
+    <div class="d-messages">
+      <div class="d-msg"><span class="d-avatar"></span><div><b>Luna</b> <span class="muted">hoje 21:04</span><p>ficou bom demais com esse fundo</p></div></div>
+      <div class="d-msg"><span class="d-avatar alt"></span><div><b>Kai</b> <span class="muted">hoje 21:05</span><p>o tema do Discord mudou os paineis todos, olha isso</p></div></div>
+      <div class="d-msg"><span class="d-avatar"></span><div><b>Luna</b> <span class="muted">hoje 21:06</span><p>e o cursor também trocou. nice</p></div></div>
+      <div class="d-msg"><span class="d-avatar alt"></span><div><b>Kai</b> <span class="muted">hoje 21:07</span><p>testa no simulador aí, muda o wallpaper no painel</p></div></div>
+    </div>
+    <div class="d-input">Mensagem para #geral…</div>
+  </main>
+</section>
+<style>
+.discord{display:flex;height:100vh;overflow:hidden;background:var(--background-tertiary,#12121c)}
+.d-guilds{width:72px;flex:0 0 auto;background:var(--background-tertiary,#12121c);padding:12px 0;display:flex;flex-direction:column;align-items:center;gap:10px}
+.d-guild{width:46px;height:46px;border-radius:16px;background:linear-gradient(135deg,#6366f1,#22d3ee);border:1px solid rgba(255,255,255,.14)}
+.d-home{background:var(--brand-500,#5865f2)}
+.d-home div{width:100%;height:100%;border-radius:inherit;background:linear-gradient(135deg,rgba(255,255,255,.25),transparent)}
+.d-channels{width:224px;flex:0 0 auto;background:var(--background-secondary,#161622);padding:14px 12px;display:flex;flex-direction:column;gap:6px}
+.d-server{font-weight:700;padding:4px 8px 10px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:4px}
+.d-chan{padding:7px 10px;border-radius:8px;color:#b9bad6;font-size:13px;background:var(--background-modifier-hover,transparent)}
+.d-chan.active{background:var(--background-modifier-selected,rgba(255,255,255,.09));color:#fff}
+.d-user{margin-top:auto;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.05);font-size:12px;display:flex;align-items:center;gap:8px}
+.d-chat{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--background-primary,#1c1c2a)}
+.d-header{height:48px;flex:0 0 auto;display:flex;align-items:center;padding:0 18px;font-weight:700;border-bottom:1px solid rgba(255,255,255,.07)}
+.d-messages{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:16px}
+.d-msg{display:flex;gap:12px;align-items:flex-start}
+.d-msg p{margin:2px 0 0;color:#e2e2f2}
+.d-avatar{width:38px;height:38px;border-radius:50%;flex:0 0 auto;background:linear-gradient(135deg,#f472b6,#8b5cf6)}
+.d-avatar.alt{background:linear-gradient(135deg,#22d3ee,#3b82f6)}
+.d-avatar.small{width:22px;height:22px}
+.d-input{margin:0 18px 18px;padding:11px 14px;border-radius:12px;background:var(--chat-background-default,rgba(0,0,0,.35));border:1px solid rgba(255,255,255,.09);color:#a9aac8;font-size:13px}
+</style>`;
+}
+
+function pageYouTube(host) {
+  const cards = Array.from({ length: 8 }, (_, i) => {
+    const a = ['#6366f1', '#ec4899', '#f59e0b', '#10b981', '#3b82f6', '#a855f7', '#ef4444', '#14b8a6'][i];
+    const b = ['#22d3ee', '#f97316', '#ef4444', '#0ea5e9', '#8b5cf6', '#ec4899', '#f59e0b', '#6366f1'][i];
+    return `<div><div class="thumb" style="--a:${a};--b:${b}"></div><div class="yt-title">Vídeo de exemplo #${i + 1} — tema em ${host}</div><div class="muted">Canal Exemplo · ${(i + 1) * 13} mil visualizações</div></div>`;
+  }).join('');
+  return `
+<div class="yt">
+  <header class="yt-head"><div class="brand"><i></i> StreamTube</div><div class="input-demo grow">Pesquisar</div><span class="pill">Entrar</span></header>
+  <main class="yt-main">
+    <div class="row" style="margin-bottom:16px;flex-wrap:wrap">
+      <span class="pill" style="background:#fff;color:#111">Todos</span><span class="pill">Música</span><span class="pill">Games</span><span class="pill">Anime</span><span class="pill">Programação</span><span class="pill">Ao vivo</span>
+    </div>
+    <div class="grid4">${cards}</div>
+  </main>
+</div>
+<style>
+.yt{min-height:100vh}
+.yt-head{display:flex;align-items:center;gap:18px;padding:12px 22px;border-bottom:1px solid rgba(255,255,255,.08);background:rgba(12,12,22,.55);backdrop-filter:blur(10px);position:sticky;top:0;z-index:2}
+.yt-head .brand{margin:0}
+.yt-head .input-demo{max-width:460px}
+.yt-main{padding:22px 26px}
+.yt-title{font-weight:600;font-size:13px;margin-bottom:2px}
+</style>`;
+}
+
+function pageChatgpt(host) {
+  return `
+<div class="layout">
+  <aside class="side">
+    <div class="brand"><i></i> Chat</div>
+    <div class="nav on">Nova conversa</div>
+    <div class="nav">Tema escuro com wallpaper</div>
+    <div class="nav">Ideias de CSS para o site</div>
+    <div class="nav">Como funciona o UserCSS</div>
+    <div class="nav">Sugestões de paleta</div>
+    <div class="side-foot muted">${host}</div>
+  </aside>
+  <main class="main">
+    <div class="h1">Tema escuro com wallpaper</div>
+    <div class="muted" style="margin-bottom:18px">${host} — página simulada</div>
+    <div class="chat-log">
+      <div class="bubble user">Dá pra deixar esse site com um fundo animado e os painéis transparentes?</div>
+      <div class="bubble bot">Dá sim. O tema usa <code>html::before</code> para o fundo fixo e deixa os painéis com fundo transparente. Também dá pra trocar a fonte e a cor dos textos.</div>
+      <div class="bubble user">E as variáveis? Consigo mudar a cor sem editar o CSS?</div>
+      <div class="bubble bot">Sim — as variáveis <code>@var</code> aparecem no editor da extensão como campos visuais (cor, texto, checkbox). Você muda, salva e o site atualiza.</div>
+      <div class="bubble user">Qual a diferença pro Stylus?</div>
+      <div class="bubble bot">Aqui você tem loja embutida, variáveis visuais, cursor packs, simulador de navegador e backup — tudo em um só lugar, de graça.</div>
+    </div>
+    <div class="composer"><span class="grow">Pergunte alguma coisa…</span><span class="pill">Enviar</span></div>
+  </main>
+</div>
+<style>
+.chat-log{display:flex;flex-direction:column;gap:12px;max-width:760px;margin-bottom:18px}
+.bubble{padding:12px 15px;border-radius:14px;max-width:82%;font-size:13.5px;line-height:1.55}
+.bubble.user{align-self:flex-end;background:rgba(139,92,246,.3);border:1px solid rgba(167,139,250,.4)}
+.bubble.bot{align-self:flex-start;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+.bubble code{background:rgba(0,0,0,.35);padding:1px 6px;border-radius:6px;font-size:12px}
+.composer{display:flex;gap:10px;align-items:center;max-width:760px;padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.14);color:#a9aac8}
+.side-foot{margin-top:auto}
+</style>`;
+}
+
+function pageGithub(host) {
+  const files = ['README.md', 'extension/manifest.json', 'extension/background.js', 'app/index.html', 'catalog/store.json', 'scripts/build-catalog.mjs', 'package.json'];
+  return `
+<div class="gh">
+  <header class="gh-head">
+    <div class="brand"><i></i> GitHub</div>
+    <span class="grow"></span>
+    <span class="nav">Pull requests</span><span class="nav">Issues</span><span class="nav">Codespaces</span><span class="pill gh-avatar">L</span>
+  </header>
+  <main class="gh-main">
+    <div class="row" style="margin-bottom:14px;flex-wrap:wrap">
+      <strong style="font-size:16px">leeszo / Stylus-Themes-Websites</strong>
+      <span class="pill">Public</span>
+      <span class="grow"></span>
+      <span class="btn-demo">Star · 61</span>
+    </div>
+    <nav class="gh-tabs"><span class="gh-tab on">Code</span><span class="gh-tab">Issues</span><span class="gh-tab">Pull requests</span><span class="gh-tab">Actions</span><span class="gh-tab">Insights</span></nav>
+    <div class="card gh-files">
+      <div class="gh-row"><b>catalog</b><span class="muted">loja unificada</span></div>
+      <div class="gh-row"><b>extension</b><span class="muted">extensão MV3</span></div>
+      <div class="gh-row"><b>app</b><span class="muted">simulador visual</span></div>
+      <div class="gh-row"><b>scripts</b><span class="muted">build do catálogo</span></div>
+      ${files.map((f) => `<div class="gh-row"><span>${f}</span><span class="muted">${host}</span></div>`).join('')}
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="h2">README.md</div>
+      <p style="margin:0;color:#c9c9e2">Plataforma gratuita de temas visuais: loja, app de simulação de navegador e extensão de estilos CSS por site.</p>
+    </div>
+  </main>
+</div>
+<style>
+.gh-head{display:flex;align-items:center;gap:10px;padding:12px 22px;background:rgba(12,12,22,.6);border-bottom:1px solid rgba(255,255,255,.08);backdrop-filter:blur(10px)}
+.gh-main{padding:22px 28px;max-width:960px}
+.gh-tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.gh-tab{padding:6px 12px;border-radius:8px;background:rgba(255,255,255,.05);font-size:13px;color:#c9c9e2}
+.gh-tab.on{background:rgba(139,92,246,.25);color:#fff}
+.gh-files{padding:6px 16px}
+.gh-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px}
+.gh-row:last-child{border-bottom:none}
+.gh-avatar{background:linear-gradient(135deg,#f472b6,#8b5cf6)}
+</style>`;
+}
+
+function pagePinterest(host) {
+  const cats = [['#f472b6', '#8b5cf6', 150], ['#22d3ee', '#3b82f6', 210], ['#f59e0b', '#ef4444', 120], ['#10b981', '#0ea5e9', 190], ['#a855f7', '#ec4899', 160], ['#38bdf8', '#6366f1', 220], ['#fbbf24', '#f97316', 140], ['#34d399', '#14b8a6', 180], ['#fb7185', '#f43f5e', 200], ['#818cf8', '#c084fc', 130]];
+  const cards = cats.map(([a, b, h], i) => `<div class="pin"><div class="thumb" style="--a:${a};--b:${b};height:${h}px"></div><div class="pin-t">Ref ${String(i + 1).padStart(2, '0')}</div><div class="muted">wallpaper · ${host}</div></div>`).join('');
+  return `
+<div class="pin-page">
+  <header class="pin-head"><div class="brand"><i></i> Pinboard</div><div class="input-demo grow">Pesquisar ideias</div><span class="pill">Entrar</span></header>
+  <div class="row" style="padding:12px 22px;flex-wrap:wrap"><span class="pill" style="background:#fff;color:#111">Tudo</span><span class="pill">Anime</span><span class="pill">Natureza</span><span class="pill">Minimal</span><span class="pill">Games</span><span class="pill">Espaço</span></div>
+  <div class="pin-grid">${cards}</div>
+</div>
+<style>
+.pin-head{display:flex;align-items:center;gap:16px;padding:12px 22px}
+.pin-grid{columns:5 170px;column-gap:14px;padding:0 22px 24px}
+.pin{break-inside:avoid;margin-bottom:14px;background:rgba(18,18,32,.65);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px}
+.pin-t{font-weight:600;font-size:12px}
+</style>`;
+}
+
+function pageInstagram(host) {
+  const posts = Array.from({ length: 6 }, (_, i) => {
+    const a = ['#f472b6', '#818cf8', '#f59e0b', '#22d3ee', '#a855f7', '#34d399'][i];
+    const b = ['#8b5cf6', '#22d3ee', '#ef4444', '#3b82f6', '#ec4899', '#0ea5e9'][i];
+    return `<article class="ig-post"><header class="row"><span class="ig-av"></span><b>usuario_${i + 1}</b><span class="grow"></span><span class="muted">•••</span></header><div class="thumb" style="--a:${a};--b:${b};height:260px"></div><div class="row"><span class="pill">♡ ${120 + i * 37}</span><span class="pill">💬 ${8 + i * 3}</span></div><div class="muted">Tema aplicado em ${host}</div></article>`;
+  }).join('');
+  return `
+<div class="ig">
+  <nav class="ig-side"><div class="brand"><i></i> Insta</div><div class="nav on">Início</div><div class="nav">Pesquisa</div><div class="nav">Explorar</div><div class="nav">Mensagens</div><div class="nav">Criar</div><div class="nav">Perfil</div></aside>
+  <main class="ig-feed">${posts}</main>
+</div>
+<style>
+.ig{display:flex;min-height:100vh}
+.ig-side{width:214px;padding:18px 14px;display:flex;flex-direction:column;gap:8px;background:rgba(10,10,20,.5);border-right:1px solid rgba(255,255,255,.08)}
+.ig-feed{flex:1;max-width:560px;margin:0 auto;padding:20px 16px;display:flex;flex-direction:column;gap:16px}
+.ig-post{background:rgba(18,18,32,.68);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.ig-av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#ec4899,#8b5cf6)}
+</style>`;
+}
+
+function pageWhatsApp(host) {
+  const chats = [['Luna', 'mandou o print do tema novo', '21:04'], ['Kai', 'aquele wallpaper ficou insano', '21:01'], ['Grupo CSS', 'Nyx: testei no simulador', '20:48'], ['He', 'ficou do jeito que eu queria', '20:30']];
+  return `
+<div class="wa">
+  <aside class="wa-list">
+    <div class="wa-top"><div class="brand"><i></i> Zap</div><span class="pill">+</span></div>
+    <div class="input-demo">Pesquisar conversa</div>
+    ${chats.map(([n, m, t], i) => `<div class="wa-chat ${i === 0 ? 'on' : ''}"><span class="ig-av"></span><div class="grow"><b>${n}</b><div class="muted">${m}</div></div><span class="muted">${t}</span></div>`).join('')}
+  </aside>
+  <main class="wa-chatpane">
+    <header class="wa-head"><span class="ig-av"></span><div><b>Luna</b><div class="muted">online</div></div></header>
+    <div class="wa-msgs">
+      <div class="wa-b in">testou o tema com fundo animado? 👀</div>
+      <div class="wa-b out">testei agora, ficou bem melhor que o padrão</div>
+      <div class="wa-b in">e a fonte?</div>
+      <div class="wa-b out">trocada também, dá pra mudar nas variáveis do editor</div>
+      <div class="wa-b in">manda o print</div>
+    </div>
+    <div class="wa-input"><div class="input-demo grow">Digite uma mensagem</div><span class="pill">➤</span></div>
+  </main>
+</div>
+<style>
+.wa{display:flex;height:100vh;overflow:hidden}
+.wa-list{width:300px;flex:0 0 auto;background:rgba(12,12,22,.6);border-right:1px solid rgba(255,255,255,.08);padding:14px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.wa-top{display:flex;justify-content:space-between;align-items:center}
+.wa-top .brand{margin:0}
+.wa-chat{display:flex;gap:10px;align-items:center;padding:9px 8px;border-radius:10px}
+.wa-chat.on{background:rgba(255,255,255,.07)}
+.wa-chatpane{flex:1;min-width:0;display:flex;flex-direction:column}
+.wa-head{display:flex;gap:10px;align-items:center;padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.08);background:rgba(12,12,22,.5)}
+.wa-head .ig-av{width:34px;height:34px}
+.wa-msgs{flex:1;padding:20px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.wa-b{max-width:70%;padding:9px 13px;border-radius:14px;font-size:13px}
+.wa-b.in{align-self:flex-start;background:rgba(255,255,255,.09);border-top-left-radius:4px}
+.wa-b.out{align-self:flex-end;background:rgba(37,211,102,.28);border-top-right-radius:4px}
+.wa-input{display:flex;gap:10px;align-items:center;padding:14px 18px}
+.ig-av{width:32px;height:32px;border-radius:50%;flex:0 0 auto;background:linear-gradient(135deg,#f59e0b,#ec4899,#8b5cf6)}
+</style>`;
+}
+
+function pageTikTok(host) {
+  const cards = Array.from({ length: 8 }, (_, i) => {
+    const a = ['#f472b6', '#22d3ee', '#f59e0b', '#8b5cf6'][i % 4];
+    return `<div class="tt-card"><div class="thumb" style="--a:${a};--b:#111827;height:210px"></div><b>@criador_${i + 1}</b><div class="muted">som original · ${host}</div></div>`;
+  }).join('');
+  return `
+<div class="tt"><header class="tt-head"><div class="brand"><i></i> TikTak</div><div class="input-demo grow">Buscar</div><span class="pill">Enviar vídeo</span></header><div class="tt-grid">${cards}</div></div>
+<style>
+.tt-head{display:flex;align-items:center;gap:16px;padding:12px 22px;border-bottom:1px solid rgba(255,255,255,.08);background:rgba(12,12,22,.55)}
+.tt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px;padding:22px}
+.tt-card{font-size:12px}
+</style>`;
+}
+
+function pageTelegram(host) {
+  return `
+<div class="tg">
+  <aside class="tg-side"><div class="brand"><i></i> Tele</div><div class="input-demo">Pesquisar</div><div class="nav on">Stylus Themes</div><div class="nav">Canal de novidades</div><div class="nav">Arte & CSS</div><div class="nav">Off-topic</div></aside>
+  <main class="tg-chat"><header class="tg-head"><b>Stylus Themes</b><span class="muted">1 234 inscritos</span></header><div class="tg-msgs">
+    <div class="card">Novo tema instalado em ${host}: painéis com fundo personalizado e fonte customizada.</div>
+    <div class="card">A loja está toda gratuita — temas de site, wallpapers, skins e cursores.</div>
+    <div class="card">Teste o simulador do app visual para ver o tema antes de instalar.</div>
+  </div><div class="tg-input"><div class="input-demo grow">Escreva uma mensagem…</div><span class="pill">Enviar</span></div></main>
+</div>
+<style>
+.tg{display:flex;height:100vh;overflow:hidden}
+.tg-side{width:240px;flex:0 0 auto;background:rgba(12,12,22,.6);border-right:1px solid rgba(255,255,255,.08);padding:14px;display:flex;flex-direction:column;gap:8px}
+.tg-chat{flex:1;min-width:0;display:flex;flex-direction:column}
+.tg-head{display:flex;gap:10px;align-items:baseline;padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.08);background:rgba(12,12,22,.5)}
+.tg-msgs{flex:1;padding:18px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.tg-input{display:flex;gap:10px;align-items:center;padding:14px 18px}
+</style>`;
+}
+
+function pageSala(host) {
+  return `
+<div class="layout">
+  <aside class="side"><div class="brand"><i></i> Sala do Futuro</div><div class="nav on">Início</div><div class="nav">Aulas</div><div class="nav">Atividades</div><div class="nav">Redações</div><div class="nav">Perfil</div></aside>
+  <main class="main">
+    <div class="h1">Olá, estudante!</div>
+    <div class="muted" style="margin-bottom:18px">${host} — página simulada</div>
+    <div class="grid3">
+      <div class="card"><div class="h2">Aula de hoje</div><p class="muted">Matemática · funções de 2º grau</p><span class="btn-demo">Entrar na aula</span></div>
+      <div class="card"><div class="h2">Atividades</div><p class="muted">3 pendentes para esta semana</p><span class="pill">Ver todas</span></div>
+      <div class="card"><div class="h2">Desempenho</div><p class="muted">Sua média subiu 12% neste bimestre</p><span class="pill">Relatório</span></div>
+    </div>
+    <div class="card" style="margin-top:16px"><div class="h2">Avisos</div><p class="muted" style="margin:0">Portal com tema customizado via CSS — o fundo pode ser alterado no editor.</p></div>
+  </main>
+</div>`;
+}
+
+function pageDefault(host) {
+  return `
+<div class="layout">
+  <aside class="side"><div class="brand"><i></i> Portal</div><div class="nav on">Início</div><div class="nav">Explorar</div><div class="nav">Temas</div><div class="nav">Sobre</div><div class="nav">Contato</div></aside>
+  <main class="main">
+    <div class="h1">Página de exemplo</div>
+    <div class="muted" style="margin-bottom:18px">${host} — use um dos sites prontos ou digite outro domínio</div>
+    <div class="grid3">
+      <div class="card"><div class="thumb" style="--a:#8b5cf6;--b:#22d3ee"></div><div class="h2">Card 1</div><p class="muted" style="margin:0">Conteúdo de demonstração para testar cores, fontes e fundos.</p></div>
+      <div class="card"><div class="thumb" style="--a:#f472b6;--b:#8b5cf6"></div><div class="h2">Card 2</div><p class="muted" style="margin:0">Os temas de site do catálogo são aplicados por domínio neste simulador.</p></div>
+      <div class="card"><div class="thumb" style="--a:#f59e0b;--b:#ef4444"></div><div class="h2">Card 3</div><p class="muted" style="margin:0">Troque o wallpaper e o cursor no painel de ajustes.</p></div>
+    </div>
+    <div class="card" style="margin-top:16px"><div class="h2">Bloco de texto</div><p style="margin:0;color:#c9c9e2">Quando um tema global usa <code>* { color: ... }</code> e <code>background: transparent</code>, todo o conteúdo do site passa a mostrar o fundo personalizado.</p></div>
+  </main>
+</div>`;
+}
+
+const PAGES = {
+  'discord.com': pageDiscord,
+  'youtube.com': pageYouTube,
+  'chatgpt.com': pageChatgpt,
+  'chat.deepseek.com': pageChatgpt,
+  'github.com': pageGithub,
+  'pinterest.com': pagePinterest,
+  'instagram.com': pageInstagram,
+  'web.whatsapp.com': pageWhatsApp,
+  'whatsapp.com': pageWhatsApp,
+  'tiktok.com': pageTikTok,
+  'telegram.org': pageTelegram,
+  'telegram.me': pageTelegram,
+  'saladofuturo.educacao.sp.gov.br': pageSala,
+};
+
+function findSite(host) {
+  const clean = host.toLowerCase().replace(/^www\./, '');
+  if (PAGES[clean]) return { site: clean, render: PAGES[clean] };
+  for (const site of Object.keys(PAGES)) if (clean.endsWith('.' + site)) return { site, render: PAGES[site] };
+  return { site: 'exemplo.com', render: pageDefault };
+}
+
+function parseInputUrl(raw) {
+  let s = (raw || '').trim();
+  if (!s) return null;
+  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(s)) s = 'https://' + s;
+  try {
+    const u = new URL(s);
+    return { href: u.href, host: u.hostname.replace(/^www\./, ''), isMockable: true };
+  } catch { return null; }
+}
+
+/* =====================================================================
+   Aplicação de tema no iframe
+   ===================================================================== */
+
+function currentThemeForUrl(href) {
+  if (state.siteThemeId === 'none' || !state.catalog) return null;
+  const siteThemes = state.catalog.items.filter((i) => i.kind === 'site-theme' && i.code);
+  let item = null;
+  if (state.siteThemeId !== 'auto') {
+    item = siteThemes.find((i) => i.id === state.siteThemeId) || null;
+  } else {
+    item = siteThemes.find((i) => matchesUrl(i.code, href)) || null;
+  }
+  if (!item) return null;
+  const compiled = compileForUrl(item.code, href, {});
+  return compiled.matched && compiled.css.trim() ? { item, css: compiled.css } : null;
+}
+
+function discordSkinCss(item) {
+  const [a, b] = item.accents || ['#5865f2', '#a855f7'];
+  return `
+:root { --background-primary: rgba(10,10,22,.42) !important; --background-secondary: rgba(10,10,22,.55) !important; --background-tertiary: rgba(8,8,18,.72) !important; --brand-500: ${a} !important; }
+.visual-refresh.theme-dark { background: radial-gradient(90% 80% at 85% 10%, ${a}66, transparent 60%), radial-gradient(80% 70% at 10% 100%, ${b}55, transparent 55%) !important; }
+.d-msg p { color: #f1f1ff; }
+.d-home { background: ${a} !important; }`;
+}
+
+function composePage() {
+  const parsed = parseInputUrl(state.url) || parseInputUrl('https://exemplo.com/');
+  const { site, render } = findSite(parsed.host);
+  const html = render(parsed.host);
+  const theme = currentThemeForUrl(parsed.href);
+
+  let themeCss = theme?.css || '';
+  const focus = state.focus;
+  let extraNote = '';
+  if (focus && focus.kind === 'discord-skin') {
+    const base = findSite('discord.com');
+    const discordMock = base.render('discord.com');
+    injectDocument(discordMock, theme?.item?.id === focus.id ? theme.css : '', state.cursor, state.wallpaper.overlay, state.wallpaper.blur, discordSkinCss(focus));
+    $('#tabTitle').textContent = 'Discord (skin: ' + focus.name + ')';
+    $('#urlInput').value = 'https://discord.com/';
+    $('#pageNotice').textContent = `Skin simulada: ${focus.name} · cores abstratas do pack VThemes`;
+    return;
+  }
+
+  injectDocument(html, themeCss, state.cursor, state.wallpaper.overlay, state.wallpaper.blur, '');
+
+  const parts = [];
+  if (theme) parts.push(`Tema: ${theme.item.name}`);
+  if (focus) parts.push(`Foco: ${focus.name}`);
+  if (state.wallpaper.simulated) parts.push(`Wallpaper simulado: ${state.wallpaper.simulated.name}`);
+  $('#pageNotice').textContent = parts.join(' · ');
+  $('#tabTitle').textContent = parsed.host;
+  if (document.activeElement !== $('#urlInput')) $('#urlInput').value = state.url;
+  updateSummary(theme, parsed, site);
+}
+
+function injectDocument(bodyHtml, themeCss, cursorId, overlay, blur, extraCss) {
+  const doc = frame.contentDocument || frame.contentWindow.document;
+  const cursor = CURSORS.find((c) => c.id === cursorId);
+  const cursorCss = cursor?.uri
+    ? `*, *::before, *::after { cursor: url("${cursor.uri}") ${cursor.hx} ${cursor.hy}, auto !important; }`
+    : '';
+  const safe = (css) => String(css || '').replace(/<\/style/gi, '<\\/style');
+  doc.open();
+  doc.write(`<!doctype html><html><head><meta charset="utf-8"><style id="base">${BASE_CSS}${safe(extraCss)}</style><style id="theme">${safe(themeCss)}</style><style id="cursor">${safe(cursorCss)}</style></head><body>${bodyHtml}</body></html>`);
+  doc.close();
+}
+
+/* =====================================================================
+   Wallpaper / stage
+   ===================================================================== */
+
+function applyWallpaperLayer() {
+  const wp = state.wallpaper;
+  const el = $('#wallpaper');
+  el.className = 'wallpaper mode-' + (wp.mode || 'cover');
+  if (wp.simulated) {
+    const [a, b] = wp.simulated.accents || ['#6366f1', '#a855f7'];
+    el.style.backgroundImage = `radial-gradient(60% 70% at 22% 18%, ${a}cc, transparent 62%), radial-gradient(70% 80% at 82% 78%, ${b}bb, transparent 60%), linear-gradient(135deg, #0d0d1a, #16162b)`;
+    el._asset = '';
+  } else if (wp.asset) {
+    const url = wallpaperUrl(wp.asset);
+    el.style.backgroundImage = `url("${url}")`;
+  } else {
+    el.style.backgroundImage = '';
+  }
+  const root = document.documentElement;
+  root.style.setProperty('--overlay', String((wp.overlay ?? 25) / 100));
+  root.style.setProperty('--blur', `${wp.blur ?? 0}px`);
+}
+
+/* =====================================================================
+   Painel da loja e ajustes
+   ===================================================================== */
+
+const KIND_CHIPS = [
+  ['all', 'Tudo'],
+  ['site-theme', 'Temas de site'],
+  ['wallpaper', 'Wallpapers'],
+  ['live-wallpaper', 'Rotativos'],
+  ['discord-skin', 'Skins Discord'],
+  ['cursor', 'Cursores'],
+];
+
+const SECTION_CHIPS = [
+  ['all', 'Todas as seções'],
+  ['principais', 'Principais'],
+  ['loja', 'Loja'],
+  ['rotativos', 'Rotativos'],
+  ['cursors-principais', 'Cursores principais'],
+  ['cursors-loja', 'Cursores loja'],
+];
+
+function downloadFile(name, content) {
+  const url = URL.createObjectURL(new Blob([content], { type: 'text/css;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove('show'), 2300);
+}
+
+function applyCatalogItem(item) {
+  state.focus = item;
+  if (item.kind === 'site-theme') {
+    state.siteThemeId = item.id;
+    const host = (item.domains || []).find((d) => /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(d));
+    if (host) state.url = 'https://' + host + '/';
+    else if (item.code) {
+      const blocks = parseBlocks(item.code);
+      const cond = blocks.flatMap((b) => b.conditions).find((c) => /domain|url-prefix/.test(c));
+      const m = cond?.match(/\(["']?([^"')]+)["']?\)/);
+      if (m) state.url = m[1].startsWith('http') ? m[1] : 'https://' + m[1] + '/';
+    }
+    if (item.urlOnly) toast('Tema por URL — abra a origem para instalar na extensão.');
+    else toast(`"${item.name}" aplicado no simulador.`);
+  } else if (item.kind === 'wallpaper' || item.kind === 'live-wallpaper') {
+    state.wallpaper.simulated = item;
+    state.wallpaper.mode = item.kind === 'live-wallpaper' ? 'parallax' : 'kenburns';
+    toast(`Prévia abstrata de "${item.name}". O asset original está no VThemes.`);
+  } else if (item.kind === 'cursor') {
+    const map = { anime: 'neon', cartoons: 'paw', games: 'crt', black: 'crt', white: 'dot', colored: 'pixel', animated: 'neon', static: 'dot' };
+    state.cursor = map[item.tag] || 'neon';
+    toast(`Cursor simulado: ${CURSORS.find((c) => c.id === state.cursor)?.name}. Pack original no VThemes.`);
+  } else if (item.kind === 'discord-skin') {
+    state.url = 'https://discord.com/';
+    toast(`Skin simulada: "${item.name}" (cores do pack, asset original no VThemes).`);
+  }
+  saveState();
+  renderAll();
+}
+
+function clearFocus() {
+  state.focus = null;
+  if (state.wallpaper.simulated) {
+    state.wallpaper.simulated = null;
+    state.wallpaper.asset = state.wallpaper.asset || 'Videos/Fallen_Angel_Girl.webp';
+    state.wallpaper.mode = 'kenburns';
+  }
+  saveState();
+  renderAll();
+}
+
+function renderStorePanel() {
+  if (!state.catalog) return;
+  const chipBox = $('#kindChips');
+  chipBox.innerHTML = '';
+  for (const [kind, label] of KIND_CHIPS) {
+    const count = kind === 'all' ? state.catalog.items.length : state.catalog.items.filter((i) => i.kind === kind).length;
+    const b = document.createElement('button');
+    b.className = 'chip' + (state.store.kind === kind ? ' active' : '');
+    b.textContent = `${label} (${count})`;
+    b.addEventListener('click', () => { state.store.kind = kind; renderStorePanel(); });
+    chipBox.append(b);
+  }
+  const secBox = $('#sectionChips');
+  secBox.innerHTML = '';
+  for (const [sec, label] of SECTION_CHIPS) {
+    const b = document.createElement('button');
+    b.className = 'chip' + (state.store.section === sec ? ' active' : '');
+    b.textContent = label;
+    b.addEventListener('click', () => { state.store.section = sec; renderStorePanel(); });
+    secBox.append(b);
+  }
+
+  const q = state.store.q.toLowerCase();
+  const items = state.catalog.items.filter((i) => {
+    if (state.store.kind !== 'all' && i.kind !== state.store.kind) return false;
+    if (state.store.section !== 'all' && i.section !== state.store.section) return false;
+    if (!q) return true;
+    return `${i.name} ${i.kindLabel} ${i.section} ${(i.tags || []).join(' ')} ${(i.domains || []).join(' ')}`.toLowerCase().includes(q);
+  });
+
+  const list = $('#storeList');
+  list.innerHTML = '';
+  if (!items.length) {
+    list.innerHTML = '<div class="hint" style="padding:18px;text-align:center">Nada encontrado com esse filtro.</div>';
+    return;
+  }
+  const frag = document.createDocumentFragment();
+  const isFocused = (i) => state.focus?.id === i.id || (i.kind === 'site-theme' && state.siteThemeId === i.id);
+  for (const item of items) {
+    const card = document.createElement('article');
+    card.className = 'store-card' + (isFocused(item) ? ' focused' : '');
+    const thumb = document.createElement('div');
+    thumb.className = 'store-thumb';
+    thumb.style.setProperty('--c1', item.accents?.[0] || '#6366f1');
+    thumb.style.setProperty('--c2', item.accents?.[1] || '#a855f7');
+
+    const info = document.createElement('div');
+    info.className = 'store-info';
+    const name = document.createElement('div');
+    name.className = 'store-name';
+    name.textContent = item.name;
+    const tags = document.createElement('div');
+    tags.className = 'store-tags';
+    for (const t of [item.kindLabel, item.section, ...(item.tags || []).slice(0, 2)]) {
+      const s = document.createElement('span'); s.textContent = t; tags.append(s);
+    }
+    const actions = document.createElement('div');
+    actions.className = 'store-actions';
+
+    if (item.kind === 'site-theme' && !item.urlOnly && item.code) {
+      const apply = document.createElement('button');
+      apply.className = 'btn small' + (isFocused(item) ? ' focused' : ' primary');
+      apply.textContent = isFocused(item) ? 'Aplicado' : 'Aplicar no simulador';
+      apply.addEventListener('click', () => applyCatalogItem(item));
+      actions.append(apply);
+      const dl = document.createElement('button');
+      dl.className = 'btn small ghost';
+      dl.textContent = 'Baixar .user.css';
+      dl.addEventListener('click', () => downloadFile(item.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.user.css', item.code));
+      actions.append(dl);
+    } else {
+      const sim = document.createElement('button');
+      sim.className = 'btn small' + (isFocused(item) ? ' focused' : ' primary');
+      sim.textContent = 'Simular';
+      sim.addEventListener('click', () => applyCatalogItem(item));
+      actions.append(sim);
+      const link = document.createElement('a');
+      link.className = 'btn small ghost';
+      link.href = item.source === 'vsthemes' ? item.sourceUrl : `https://github.com/leeszo/Stylus-Themes-Websites/blob/main/${encodeURI(item.sourceUrl)}`;
+      link.target = '_blank'; link.rel = 'noopener';
+      link.textContent = item.source === 'vsthemes' ? 'VThemes' : 'Origem';
+      actions.append(link);
+    }
+
+    info.append(name, tags, actions);
+    card.append(thumb, info);
+    frag.append(card);
+  }
+  list.append(frag);
+}
+
+function populateSettings() {
+  const siteSel = $('#siteSelect');
+  if (!siteSel.options.length) {
+    for (const s of SITES) {
+      const o = document.createElement('option');
+      o.value = 'https://' + s.host + '/';
+      o.textContent = s.label + ' (' + s.host + ')';
+      siteSel.append(o);
+    }
+    siteSel.addEventListener('change', () => { state.url = siteSel.value; state.focus = state.focus?.kind === 'discord-skin' ? null : state.focus; saveState(); renderAll(); });
+  }
+
+  const themeSel = $('#siteThemeSelect');
+  const prevTheme = state.siteThemeId;
+  themeSel.innerHTML = '';
+  const opts = [['auto', 'Automático (primeiro tema que combina)'], ['none', 'Nenhum']];
+  for (const i of state.catalog?.items.filter((x) => x.kind === 'site-theme') || []) opts.push([i.id, i.name + (i.urlOnly ? ' (via URL)' : '')]);
+  for (const [v, label] of opts) {
+    const o = document.createElement('option');
+    o.value = v; o.textContent = label;
+    themeSel.append(o);
+  }
+  themeSel.value = [...themeSel.options].some((o) => o.value === prevTheme) ? prevTheme : 'auto';
+  if (themeSel.value !== prevTheme) state.siteThemeId = themeSel.value;
+  themeSel.onchange = () => { state.siteThemeId = themeSel.value; if (themeSel.value !== 'auto' && themeSel.value !== 'none') state.focus = state.catalog.items.find((i) => i.id === themeSel.value) || null; saveState(); renderAll(); };
+
+  const wpSel = $('#wallpaperSelect');
+  if (!wpSel.options.length) {
+    wpSel.append(new Option('Nenhum (só o tema do site)', ''));
+    for (const [rel, label] of WALLPAPER_ASSETS) wpSel.append(new Option(label, rel));
+    wpSel.addEventListener('change', () => {
+      state.wallpaper.asset = wpSel.value;
+      state.wallpaper.simulated = null;
+      state.focus = state.focus && ['wallpaper', 'live-wallpaper'].includes(state.focus.kind) ? null : state.focus;
+      saveState(); renderAll();
+    });
+    $('#wallpaperMode').addEventListener('change', (e) => { state.wallpaper.mode = e.target.value; saveState(); applyWallpaperLayer(); });
+    $('#overlayRange').addEventListener('input', (e) => { state.wallpaper.overlay = Number(e.target.value); $('#overlayVal').textContent = e.target.value + '%'; saveState(); applyWallpaperLayer(); });
+    $('#blurRange').addEventListener('input', (e) => { state.wallpaper.blur = Number(e.target.value); $('#blurVal').textContent = e.target.value + 'px'; saveState(); applyWallpaperLayer(); });
+    const curSel = $('#cursorSelect');
+    for (const c of CURSORS) curSel.append(new Option(c.name, c.id));
+    curSel.addEventListener('change', () => { state.cursor = curSel.value; saveState(); composePage(); updateSummary(currentThemeForUrl(state.url), parseInputUrl(state.url), ''); });
+  }
+  wpSel.value = state.wallpaper.asset || '';
+  $('#wallpaperMode').value = state.wallpaper.mode || 'cover';
+  $('#overlayRange').value = state.wallpaper.overlay ?? 25;
+  $('#overlayVal').textContent = (state.wallpaper.overlay ?? 25) + '%';
+  $('#blurRange').value = state.wallpaper.blur ?? 0;
+  $('#blurVal').textContent = (state.wallpaper.blur ?? 0) + 'px';
+  $('#cursorSelect').value = state.cursor;
+
+  const active = $('#activeCatalogCard');
+  if (state.focus) {
+    active.textContent = `${state.focus.name} — ${state.focus.kindLabel} (${state.focus.source === 'vsthemes' ? 'VThemes, link externo' : 'repositório'})`;
+  } else if (state.wallpaper.simulated) {
+    active.textContent = `Wallpaper em foco: ${state.wallpaper.simulated.name}`;
+  } else active.textContent = 'Nenhum item da loja em foco.';
+
+  for (const s of $('#siteSelect').options) s.selected = s.value === state.url || (s.value.replace(/\/$/, '') === state.url.replace(/\/$/, ''));
+}
+
+function updateSummary(theme, parsed, site) {
+  const focus = state.focus;
+  const wall = state.wallpaper.simulated ? state.wallpaper.simulated.name + ' (simulado)' : (state.wallpaper.asset || 'nenhum');
+  const cursor = CURSORS.find((c) => c.id === state.cursor)?.name || 'Padrão';
+  const box = $('#summary');
+  if (!box) return;
+  box.innerHTML = '';
+  const rows = [
+    ['Site', parsed?.host || '-'],
+    ['Template', site || '-'],
+    ['Tema de site', theme ? theme.item.name : 'nenhum'],
+    ['Wallpaper', wall],
+    ['Cursor', cursor],
+  ];
+  if (focus && !['site-theme', 'wallpaper', 'live-wallpaper'].includes(focus.kind)) rows.push(['Foco da loja', `${focus.name} (${focus.kindLabel})`]);
+  for (const [k, v] of rows) {
+    const d = document.createElement('div');
+    d.innerHTML = `<b>${k}:</b> `;
+    d.append(document.createTextNode(v));
+    box.append(d);
+  }
+}
+
+function renderAll() {
+  applyWallpaperLayer();
+  composePage();
+  populateSettings();
+  renderStorePanel();
+}
+
+/* =====================================================================
+   Eventos
+   ===================================================================== */
+
+function bindChrome() {
+  const quick = $('#quickSites');
+  for (const host of QUICK) {
+    const b = document.createElement('button');
+    b.className = 'quick-site';
+    b.textContent = host.split('.')[0];
+    b.dataset.host = host;
+    b.addEventListener('click', () => { state.url = 'https://' + host + '/'; state.focus = state.focus?.kind === 'discord-skin' ? null : state.focus; saveState(); renderAll(); });
+    quick.append(b);
+  }
+
+  $('#urlForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const parsed = parseInputUrl($('#urlInput').value);
+    if (!parsed) { toast('URL inválida.'); return; }
+    state.url = parsed.href;
+    state.focus = state.focus?.kind === 'discord-skin' ? null : state.focus;
+    saveState();
+    renderAll();
+    $('#pageFrame').focus();
+  });
+
+  $('#btnReload').addEventListener('click', () => { composePage(); toast('Página simulada recarregada.'); });
+  $('#btnBack').addEventListener('click', () => { state.url = 'https://' + SITES[0].host + '/'; saveState(); renderAll(); });
+
+  $('#storeSearch').addEventListener('input', (e) => { state.store.q = e.target.value.trim(); renderStorePanel(); });
+
+  document.querySelectorAll('.panel-tabs button').forEach((b) => {
+    b.addEventListener('click', () => {
+      state.panel = b.dataset.panel;
+      document.querySelectorAll('.panel-tabs button').forEach((x) => x.classList.toggle('active', x === b));
+      $('#panel-loja').classList.toggle('hidden', state.panel !== 'loja');
+      $('#panel-ajustes').classList.toggle('hidden', state.panel !== 'ajustes');
+    });
+  });
+
+  $('#clearCatalog').addEventListener('click', clearFocus);
+
+  const stage = document.querySelector('.stage');
+  stage.addEventListener('pointermove', (e) => {
+    const r = stage.getBoundingClientRect();
+    const mx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+    const my = ((e.clientY - r.top) / r.height - 0.5) * 2;
+    stage.style.setProperty('--mx', mx.toFixed(3));
+    stage.style.setProperty('--my', my.toFixed(3));
+  });
+  stage.addEventListener('pointerleave', () => { stage.style.setProperty('--mx', '0'); stage.style.setProperty('--my', '0'); });
+}
+
+async function init() {
+  loadState();
+  bindChrome();
+  try {
+    const res = await fetch('../catalog/store.json');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    state.catalog = await res.json();
+  } catch (e) {
+    console.warn('catálogo', e);
+    toast('Não achei ../catalog/store.json — rode o app via servidor local (npm run serve).');
+  }
+  renderAll();
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+  let deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    $('#installBtn').classList.remove('hidden');
+  });
+  $('#installBtn').addEventListener('click', async () => {
+    if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; $('#installBtn').classList.add('hidden'); }
+    else toast('Use o menu do navegador → Instalar app.');
+  });
+}
+
+init();
