@@ -22,6 +22,7 @@ const required = [
   'extension/lib/usercss.js', 'extension/data/catalog.json',
   'extension/icons/icon16.png', 'extension/icons/icon48.png', 'extension/icons/icon128.png',
   'app/index.html', 'app/app.js', 'app/app.css', 'app/manifest.webmanifest', 'app/sw.js',
+  'app/store.json', 'app/lib/usercss.js', '.github/workflows/pages.yml',
   'app/icons/icon192.png', 'app/icons/icon512.png',
   'catalog/store.json', 'catalog/sources/vsthemes.txt', 'scripts/build-catalog.mjs', 'scripts/serve.mjs',
   'package.json', 'README.md',
@@ -64,9 +65,22 @@ for (const url of sourceUrls) ok(catalog.items.some((i) => i.sourceUrl === url),
 const vsCount = catalog.items.filter((i) => i.source === 'vsthemes').length;
 ok(vsCount === sourceUrls.size, `esperados ${sourceUrls.size} itens VThemes, encontrados ${vsCount}`);
 
-// 4. cópia embutida da extensão idêntica
+// 4. cópias embutidas (extensão e app) idênticas ao catálogo/fonte
 const extCatalog = await readJson('extension/data/catalog.json');
+const appCatalog = await readJson('app/store.json');
 ok(extCatalog.items.length === catalog.items.length, 'extension/data/catalog.json desatualizado (rode npm run catalog)');
+ok(appCatalog.items.length === catalog.items.length, 'app/store.json desatualizado (rode npm run catalog)');
+const [extParser, appParser] = await Promise.all([
+  readFile(path.join(root, 'extension/lib/usercss.js'), 'utf8'),
+  readFile(path.join(root, 'app/lib/usercss.js'), 'utf8'),
+]);
+ok(extParser === appParser, 'app/lib/usercss.js diferente de extension/lib/usercss.js (rode npm run catalog)');
+
+// 4b. nenhuma referência a localhost no app ou na extensão
+for (const rel of ['app/index.html', 'app/app.js', 'app/app.css', 'app/sw.js', 'app/manifest.webmanifest', 'extension/options.html', 'extension/options.js', 'extension/popup.js']) {
+  const text = await readFile(path.join(root, rel), 'utf8');
+  ok(!/localhost|127\.0\.0\.1/.test(text), `${rel} contém referência a localhost`);
+}
 
 // 5. ícones PNG válidos
 for (const rel of ['extension/icons/icon16.png', 'extension/icons/icon48.png', 'extension/icons/icon128.png', 'app/icons/icon192.png', 'app/icons/icon512.png']) {

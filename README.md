@@ -16,15 +16,27 @@ Loja gratuita + app visual (simulador de navegador com PWA) + extensão MV3 para
 | `Themes-websites/` | Temas originais do repositório (fonte dos site-themes instaláveis). |
 | `Backgrounds/`, `Images/` | Assets e previews originais usados pelo app visual e README antigo. |
 
-## Rodando
+## Rodando publicado (fora do localhost)
+
+O app é um site estático com caminhos relativos — funciona em qualquer hospedagem (GitHub Pages, Netlify, Vercel, Cloudflare Pages, servidor próprio).
+
+**Produção (GitHub Pages):** `https://leeszo.github.io/Stylus-Themes-Websites/app/`
+
+O workflow `.github/workflows/pages.yml` já está no repo: a cada push em `main` ele roda catálogo + testes + validação e publica `app/`, `Backgrounds/`, `catalog/` e `extension/lib/usercss.js`. Basta ativar em **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+
+- A pasta `app/` é autocontida: leva `store.json` e `lib/usercss.js` junto. Os wallpapers usam `../Backgrounds/` (o workflow publica essa pasta ao lado de `app/`).
+- O link **Abrir app visual** na loja da extensão aponta para a URL do Pages acima.
+- Nada no app ou na extensão depende de localhost (o `validate` falha se aparecer `localhost`/`127.0.0.1`).
+
+## Rodando localmente (desenvolvimento)
 
 Requisitos: Node 20+.
 
 ```bash
-npm run catalog     # gera catalog/store.json + extension/data/catalog.json
+npm run catalog     # gera catalog/store.json, extension/data/catalog.json, app/store.json e app/lib/usercss.js
 npm test            # testes do parser/compilador
-npm run validate    # valida estrutura, catálogo, manifest e sintaxe
-npm run serve       # http://localhost:4173/app/  (app visual) e /catalog/store.json
+npm run validate    # valida estrutura, catálogo, manifest, links e sintaxe
+npm run serve       # opcional: http://localhost:4173/app/
 ```
 
 ### Instalar a extensão (modo desenvolvedor)
@@ -36,10 +48,12 @@ npm run serve       # http://localhost:4173/app/  (app visual) e /catalog/store.
 
 ### App visual
 
-Com `npm run serve`, abra `http://localhost:4173/app/`. Ele pode ser instalado como app (PWA) pelo botão **Instalar app** ou pelo menu do navegador.
+Com `npm run serve`, abra `http://localhost:4173/app/` — ou use a versão publicada no GitHub Pages. Ele pode ser instalado como app (PWA) pelo botão **Instalar app** ou pelo menu do navegador.
 
+- Abas de verdade: `+` cria aba, `×` fecha, clicar troca de aba, cada aba tem histórico próprio com Voltar/Avançar.
 - Barra de URL: digite um domínio ou escolha um site pronto — o simulador renderiza uma página mock daquele site.
-- Loja lateral: filtros por tipo (temas de site, wallpapers, rotativos, skins Discord, cursores), seção e busca.
+- Loja lateral: filtros por tipo (temas de site, wallpapers, rotativos, skins Discord, cursores), seção e busca. Clicar no card abre o modal de detalhe com ações (aplicar/simular, baixar `.user.css`, abrir origem/VThemes e prévia do código).
+- Wallpapers usam os assets locais de `Backgrounds/` com modos estático, parallax com o mouse, zoom lento (rotativo) e respiração.
 - Temas de site do repo rodam de verdade dentro do iframe simulado (`@-moz-document` é compilado para o domínio atual; `@var`/`@advanced` são resolvidos).
 - Wallpapers usam os assets locais de `Backgrounds/` com modos estático, parallax com o mouse, zoom lento (rotativo) e respiração.
 - **Ajustes**: escolher página, tema de site (ou automático), wallpaper, overlay, blur, cursor e ver o resumo do que está ativo.

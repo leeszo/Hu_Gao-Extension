@@ -35,17 +35,34 @@ a { color: #a5b4fc; }
 .window-dots i:nth-child(1) { background: #ff5f57; }
 .window-dots i:nth-child(2) { background: #febc2e; }
 .window-dots i:nth-child(3) { background: #28c840; }
+.tabs { display: flex; align-items: flex-end; gap: 4px; min-width: 0; overflow-x: auto; max-width: 60%; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
 .mock-tab {
-  display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 16px 0 12px;
-  border-radius: 10px 10px 0 0; background: #1c1c2c; border: 1px solid #30304a; border-bottom: none;
-  min-width: 180px; max-width: 280px; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 8px 0 12px;
+  border-radius: 10px 10px 0 0; background: #171724; border: 1px solid #2a2a40; border-bottom: none;
+  min-width: 128px; max-width: 190px; font-size: 12px; white-space: nowrap; overflow: hidden;
+  color: var(--muted); cursor: pointer; flex: 0 0 auto; transition: background .15s;
+}
+.mock-tab:hover { background: #1d1d2e; color: var(--text); }
+.mock-tab.active {
+  background: #222238; color: #fff; border-color: #3a3a5c;
   box-shadow: 0 -4px 14px rgba(0,0,0,.25);
 }
 .mock-tab .favicon {
-  width: 14px; height: 14px; border-radius: 4px; flex: 0 0 auto;
+  width: 13px; height: 13px; border-radius: 4px; flex: 0 0 auto;
   background: linear-gradient(135deg, var(--accent), var(--accent-2));
 }
-.tab-plus { padding: 0 10px 6px; color: var(--muted); font-size: 20px; cursor: default; }
+.mock-tab .tab-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.tab-close {
+  width: 18px; height: 18px; border-radius: 6px; border: none; background: transparent; color: inherit;
+  cursor: pointer; font-size: 14px; line-height: 1; display: grid; place-items: center; opacity: .6; padding: 0;
+}
+.tab-close:hover { background: rgba(255,255,255,.12); opacity: 1; }
+.tab-plus {
+  width: 28px; height: 28px; margin-bottom: 3px; border-radius: 8px; border: none; background: transparent;
+  color: var(--muted); font-size: 20px; cursor: pointer; flex: 0 0 auto;
+}
+.tab-plus:hover { background: var(--panel-2); color: var(--text); }
 .drag-space { flex: 1; }
 .chrome-btn {
   background: rgba(139, 92, 246, .2); border: 1px solid rgba(139, 92, 246, .5); color: #ddd6fe;
@@ -184,6 +201,38 @@ input:focus, select:focus { border-color: rgba(139, 92, 246, .65); }
 .active-theme { font-size: 12px; color: #cfcfe6; background: var(--panel-2); border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; min-height: 34px; }
 .summary { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #c9c9e2; }
 .summary b { color: #fff; font-weight: 600; }
+
+/* ---------- modal de detalhe ---------- */
+.modal {
+  position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px;
+  background: rgba(4, 4, 10, .72); backdrop-filter: blur(6px);
+}
+.modal-card {
+  width: min(620px, 100%); max-height: min(82vh, 720px); overflow: auto; position: relative;
+  background: #12121d; border: 1px solid #30304a; border-radius: 18px; padding: 20px;
+  box-shadow: 0 30px 80px rgba(0,0,0,.6);
+}
+.modal-close {
+  position: absolute; top: 12px; right: 12px; width: 30px; height: 30px; border-radius: 9px;
+  border: 1px solid var(--line); background: var(--panel-2); color: var(--text); cursor: pointer; font-size: 18px;
+}
+.modal-hero {
+  height: 150px; border-radius: 14px; margin-bottom: 16px; position: relative; overflow: hidden;
+  background: linear-gradient(135deg, var(--c1, #6366f1), var(--c2, #a855f7));
+}
+.modal-hero::after {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(70% 80% at 82% 12%, rgba(255,255,255,.4), transparent 60%), linear-gradient(180deg, transparent 40%, rgba(0,0,0,.35));
+}
+.modal-title { font-size: 19px; font-weight: 800; margin: 0 0 6px; }
+.modal-tags { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 12px; }
+.modal-tags span { font-size: 11px; color: #cfcfe8; border: 1px solid var(--line); border-radius: 99px; padding: 2px 9px; background: var(--panel-2); }
+.modal-desc { color: #c9c9e2; font-size: 13px; margin: 0 0 14px; line-height: 1.55; }
+.modal-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.modal-code {
+  margin: 0; padding: 12px; border-radius: 12px; background: #0a0a12; border: 1px solid var(--line);
+  color: #c7d2fe; font: 12px/1.5 ui-monospace, Consolas, monospace; max-height: 220px; overflow: auto; white-space: pre;
+}
 
 .toast {
   position: fixed; bottom: 20px; left: 50%; transform: translate(-50%, 16px); opacity: 0; pointer-events: none;

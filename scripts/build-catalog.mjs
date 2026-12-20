@@ -2,7 +2,7 @@
 // Gera catalog/store.json (loja unificada) a partir das fontes locais.
 // - catalog/sources/vsthemes.txt  -> wallpapers, skins, cursores (link externo)
 // - Themes-websites/*.txt         -> estilos de site prontos para instalar
-import { readFile, writeFile, readdir, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, readdir, mkdir, copyFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -252,5 +252,11 @@ await writeFile(outFile, JSON.stringify(catalog, null, 2) + '\n', 'utf8');
 const extData = path.join(root, 'extension/data');
 await mkdir(extData, { recursive: true });
 await writeFile(path.join(extData, 'catalog.json'), JSON.stringify(catalog, null, 2) + '\n', 'utf8');
+
+// app autocontido: catálogo + parser dentro de app/ (funciona hospedado em qualquer subpasta)
+const appData = path.join(root, 'app');
+await mkdir(path.join(appData, 'lib'), { recursive: true });
+await writeFile(path.join(appData, 'store.json'), JSON.stringify(catalog, null, 2) + '\n', 'utf8');
+await copyFile(path.join(root, 'extension/lib/usercss.js'), path.join(appData, 'lib/usercss.js'));
 
 console.log(`catalog/store.json -> ${catalog.counts.total} itens (${catalog.counts.siteThemes} temas de site, ${catalog.counts.vsthemes} VThemes)`);

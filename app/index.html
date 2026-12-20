@@ -16,13 +16,14 @@
     <header class="chrome">
       <div class="tabstrip">
         <div class="window-dots"><i></i><i></i><i></i></div>
-        <div class="mock-tab"><span class="favicon" id="tabFavicon"></span><span id="tabTitle">Nova guia</span></div>
-        <div class="tab-plus" title="Nova guia (simulada)">+</div>
+        <div class="tabs" id="tabs"></div>
+        <button class="tab-plus" id="tabPlus" title="Nova aba">+</button>
         <div class="drag-space"></div>
         <button id="installBtn" class="chrome-btn hidden" title="Instalar como app">Instalar app</button>
       </div>
       <div class="toolbar">
-        <button class="nav-btn" id="btnBack" title="Voltar (decorativo)">←</button>
+        <button class="nav-btn" id="btnBack" title="Voltar">←</button>
+        <button class="nav-btn" id="btnForward" title="Avançar">→</button>
         <button class="nav-btn" id="btnReload" title="Recarregar a página simulada">⟳</button>
         <form id="urlForm" class="urlbar" autocomplete="off">
           <span class="lock">🔒</span>
@@ -105,6 +106,13 @@
           </div>
         </div>
       </aside>
+    </div>
+  </div>
+
+  <div id="detailModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <button id="modalClose" class="modal-close" title="Fechar">×</button>
+      <div id="modalBody"></div>
     </div>
   </div>
 

@@ -1,4 +1,4 @@
-import { parseBlocks, parseMetadata, compileForUrl, matchesUrl } from '../extension/lib/usercss.js';
+import { parseBlocks, compileForUrl, matchesUrl } from './lib/usercss.js';
 
 const $ = (s) => document.querySelector(s);
 const frame = $('#pageFrame');
@@ -75,6 +75,8 @@ const TAG_WALLPAPER = {
 const state = {
   catalog: null,
   url: 'https://discord.com/',
+  tabs: [{ id: 't1', url: 'https://discord.com/', title: 'discord.com', history: ['https://discord.com/'], hIndex: 0 }],
+  activeTabId: 't1',
   siteThemeId: 'auto',
   wallpaper: { asset: 'Videos/Fallen_Angel_Girl.webp', mode: 'kenburns', overlay: 28, blur: 0, simulated: null },
   cursor: 'default',
@@ -83,19 +85,124 @@ const state = {
   store: { kind: 'all', section: 'all', q: '' },
 };
 
-const STORAGE_KEY = 'stylus-themes-app-state-v1';
+const STORAGE_KEY = 'stylus-themes-app-state-v2';
+let tabSeq = 1;
+
 function saveState() {
   try {
     const { catalog, ...rest } = state;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...rest, url: state.url }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(rest));
   } catch {}
 }
+
 function loadState() {
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-    if (!raw) return;
-    Object.assign(state, raw, { catalog: state.catalog });
+    if (raw) Object.assign(state, raw, { catalog: state.catalog });
   } catch {}
+  ensureTabs();
+}
+
+function ensureTabs() {
+  if (!Array.isArray(state.tabs) || !state.tabs.length) {
+    const url = state.url || 'https://discord.com/';
+    state.tabs = [{ id: 't1', url, title: '', history: [url], hIndex: 0 }];
+  }
+  for (const t of state.tabs) {
+    if (!Array.isArray(t.history) || !t.history.length) t.history = [t.url];
+    if (typeof t.hIndex !== 'number') t.hIndex = t.history.length - 1;
+    if (!/^t\d+$/.test(t.id)) t.id = 't' + (++tabSeq);
+    const n = Number(t.id.slice(1));
+    if (Number.isFinite(n)) tabSeq = Math.max(tabSeq, n);
+  }
+  if (!state.tabs.some((t) => t.id === state.activeTabId)) state.activeTabId = state.tabs[0].id;
+  state.url = activeTab().url;
+}
+
+function activeTab() {
+  return state.tabs.find((t) => t.id === state.activeTabId) || state.tabs[0];
+}
+
+function navigate(url, { push = true } = {}) {
+  const t = activeTab();
+  if (push && t.url !== url) {
+    t.history = t.history.slice(0, t.hIndex + 1);
+    t.history.push(url);
+    t.hIndex = t.history.length - 1;
+  }
+  t.url = url;
+  state.url = url;
+  saveState();
+}
+
+function goHistory(delta) {
+  const t = activeTab();
+  const next = t.hIndex + delta;
+  if (next < 0 || next >= t.history.length) return;
+  t.hIndex = next;
+  t.url = t.history[next];
+  state.url = t.url;
+  state.focus = state.focus?.kind === 'discord-skin' ? null : state.focus;
+  saveState();
+  renderAll();
+}
+
+function switchTab(id) {
+  if (id === state.activeTabId) return;
+  state.activeTabId = id;
+  state.url = activeTab().url;
+  state.focus = null;
+  saveState();
+  renderAll();
+}
+
+function newTab() {
+  const url = 'https://exemplo.com/';
+  const tab = { id: 't' + (++tabSeq), url, title: 'exemplo.com', history: [url], hIndex: 0 };
+  state.tabs.push(tab);
+  state.activeTabId = tab.id;
+  state.url = url;
+  state.focus = null;
+  saveState();
+  renderAll();
+}
+
+function closeTab(id) {
+  const idx = state.tabs.findIndex((t) => t.id === id);
+  if (idx < 0) return;
+  if (state.tabs.length === 1) {
+    const t = state.tabs[0];
+    t.url = 'https://exemplo.com/'; t.history = [t.url]; t.hIndex = 0;
+    state.url = t.url; state.focus = null;
+  } else {
+    state.tabs.splice(idx, 1);
+    if (state.activeTabId === id) {
+      state.activeTabId = state.tabs[Math.max(0, idx - 1)].id;
+      state.url = activeTab().url;
+      state.focus = null;
+    }
+  }
+  saveState();
+  renderAll();
+}
+
+function renderTabs() {
+  const box = $('#tabs');
+  if (!box) return;
+  box.innerHTML = '';
+  for (const t of state.tabs) {
+    let label = t.title || t.url.replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+    const tab = document.createElement('div');
+    tab.className = 'mock-tab' + (t.id === state.activeTabId ? ' active' : '');
+    tab.title = t.url;
+    tab.innerHTML = '<span class="favicon"></span><span class="tab-title"></span><button class="tab-close" title="Fechar aba">×</button>';
+    tab.querySelector('.tab-title').textContent = label;
+    tab.addEventListener('click', (e) => {
+      if (e.target.closest('.tab-close')) { e.stopPropagation(); closeTab(t.id); return; }
+      switchTab(t.id);
+    });
+    box.append(tab);
+  }
 }
 
 /* =====================================================================
@@ -504,9 +611,12 @@ function composePage() {
     const base = findSite('discord.com');
     const discordMock = base.render('discord.com');
     injectDocument(discordMock, theme?.item?.id === focus.id ? theme.css : '', state.cursor, state.wallpaper.overlay, state.wallpaper.blur, discordSkinCss(focus));
-    $('#tabTitle').textContent = 'Discord (skin: ' + focus.name + ')';
-    $('#urlInput').value = 'https://discord.com/';
+    activeTab().title = 'Discord · ' + focus.name;
+    activeTab().url = 'https://discord.com/';
+    state.url = 'https://discord.com/';
+    if (document.activeElement !== $('#urlInput')) $('#urlInput').value = 'https://discord.com/';
     $('#pageNotice').textContent = `Skin simulada: ${focus.name} · cores abstratas do pack VThemes`;
+    updateNavButtons();
     return;
   }
 
@@ -517,9 +627,16 @@ function composePage() {
   if (focus) parts.push(`Foco: ${focus.name}`);
   if (state.wallpaper.simulated) parts.push(`Wallpaper simulado: ${state.wallpaper.simulated.name}`);
   $('#pageNotice').textContent = parts.join(' · ');
-  $('#tabTitle').textContent = parsed.host;
+  activeTab().title = parsed.host;
   if (document.activeElement !== $('#urlInput')) $('#urlInput').value = state.url;
+  updateNavButtons();
   updateSummary(theme, parsed, site);
+}
+
+function updateNavButtons() {
+  const t = activeTab();
+  $('#btnBack').disabled = !(t.hIndex > 0);
+  $('#btnForward').disabled = !(t.hIndex < t.history.length - 1);
 }
 
 function injectDocument(bodyHtml, themeCss, cursorId, overlay, blur, extraCss) {
@@ -600,12 +717,12 @@ function applyCatalogItem(item) {
   if (item.kind === 'site-theme') {
     state.siteThemeId = item.id;
     const host = (item.domains || []).find((d) => /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(d));
-    if (host) state.url = 'https://' + host + '/';
+    if (host) navigate('https://' + host + '/');
     else if (item.code) {
       const blocks = parseBlocks(item.code);
       const cond = blocks.flatMap((b) => b.conditions).find((c) => /domain|url-prefix/.test(c));
       const m = cond?.match(/\(["']?([^"')]+)["']?\)/);
-      if (m) state.url = m[1].startsWith('http') ? m[1] : 'https://' + m[1] + '/';
+      if (m) navigate(m[1].startsWith('http') ? m[1] : 'https://' + m[1] + '/');
     }
     if (item.urlOnly) toast('Tema por URL — abra a origem para instalar na extensão.');
     else toast(`"${item.name}" aplicado no simulador.`);
@@ -618,10 +735,11 @@ function applyCatalogItem(item) {
     state.cursor = map[item.tag] || 'neon';
     toast(`Cursor simulado: ${CURSORS.find((c) => c.id === state.cursor)?.name}. Pack original no VThemes.`);
   } else if (item.kind === 'discord-skin') {
-    state.url = 'https://discord.com/';
+    if (state.url !== 'https://discord.com/') navigate('https://discord.com/');
     toast(`Skin simulada: "${item.name}" (cores do pack, asset original no VThemes).`);
   }
   saveState();
+  closeDetail();
   renderAll();
 }
 
@@ -720,6 +838,11 @@ function renderStorePanel() {
       actions.append(link);
     }
 
+    thumb.title = 'Ver detalhes';
+    thumb.addEventListener('click', () => openDetail(item));
+    name.title = 'Ver detalhes';
+    name.style.cursor = 'pointer';
+    name.addEventListener('click', () => openDetail(item));
     info.append(name, tags, actions);
     card.append(thumb, info);
     frag.append(card);
@@ -736,7 +859,7 @@ function populateSettings() {
       o.textContent = s.label + ' (' + s.host + ')';
       siteSel.append(o);
     }
-    siteSel.addEventListener('change', () => { state.url = siteSel.value; state.focus = state.focus?.kind === 'discord-skin' ? null : state.focus; saveState(); renderAll(); });
+    siteSel.addEventListener('change', () => { navigate(siteSel.value); state.focus = state.focus?.kind === 'discord-skin' ? null : state.focus; saveState(); renderAll(); });
   }
 
   const themeSel = $('#siteThemeSelect');
@@ -814,8 +937,84 @@ function updateSummary(theme, parsed, site) {
 function renderAll() {
   applyWallpaperLayer();
   composePage();
+  renderTabs();
   populateSettings();
   renderStorePanel();
+}
+
+/* ---------- modal de detalhe do tema ---------- */
+
+const KIND_DESC = {
+  'wallpaper': 'Wallpaper do catálogo VThemes. A prévia no simulador é abstrata (gradiente + asset local do repo); o arquivo original fica na página do VThemes.',
+  'live-wallpaper': 'Wallpaper rotativo com interação do VThemes. O simulador ativa o modo parallax/zoom como prévia abstrata; o original fica na página do VThemes.',
+  'discord-skin': 'Skin de Discord do catálogo VThemes. O simulador aplica uma prévia abstrata com as cores do pack na página do Discord; o original fica na página do VThemes.',
+  'cursor': 'Pacote de cursor do VThemes. O simulador aplica um cursor SVG equivalente como prévia; o pack original fica na página do VThemes.',
+  'site-theme': 'Tema UserCSS instalável: funciona na extensão e roda de verdade dentro do simulador.',
+};
+
+function openDetail(item) {
+  const body = $('#modalBody');
+  body.innerHTML = '';
+
+  const hero = document.createElement('div');
+  hero.className = 'modal-hero';
+  hero.style.setProperty('--c1', item.accents?.[0] || '#6366f1');
+  hero.style.setProperty('--c2', item.accents?.[1] || '#a855f7');
+
+  const title = document.createElement('h2');
+  title.className = 'modal-title';
+  title.textContent = item.name;
+
+  const tags = document.createElement('div');
+  tags.className = 'modal-tags';
+  for (const t of [item.kindLabel, item.section, ...(item.tags || []), ...(item.domains || [])]) {
+    const s = document.createElement('span'); s.textContent = t; tags.append(s);
+  }
+
+  const desc = document.createElement('p');
+  desc.className = 'modal-desc';
+  desc.textContent = item.description ? `${item.description} — ${KIND_DESC[item.kind] || ''}` : (KIND_DESC[item.kind] || '');
+
+  const actions = document.createElement('div');
+  actions.className = 'modal-actions';
+
+  const applyBtn = document.createElement('button');
+  applyBtn.className = 'btn primary';
+  applyBtn.textContent = item.kind === 'site-theme' && !item.urlOnly ? 'Aplicar no simulador' : 'Simular';
+  applyBtn.addEventListener('click', () => applyCatalogItem(item));
+  actions.append(applyBtn);
+
+  if (item.kind === 'site-theme' && !item.urlOnly && item.code) {
+    const dl = document.createElement('button');
+    dl.className = 'btn';
+    dl.textContent = 'Baixar .user.css';
+    dl.addEventListener('click', () => downloadFile(item.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.user.css', item.code));
+    actions.append(dl);
+  }
+
+  const link = document.createElement('a');
+  link.className = 'btn ghost';
+  link.target = '_blank'; link.rel = 'noopener';
+  link.href = item.source === 'vsthemes'
+    ? item.sourceUrl
+    : (item.urlOnly ? item.sourceUrl : `https://github.com/leeszo/Stylus-Themes-Websites/blob/main/${encodeURI(item.sourceUrl)}`);
+  link.textContent = item.source === 'vsthemes' ? 'Abrir no VThemes' : 'Ver origem';
+  actions.append(link);
+
+  body.append(hero, title, tags, desc, actions);
+
+  if (item.kind === 'site-theme' && item.code) {
+    const pre = document.createElement('pre');
+    pre.className = 'modal-code';
+    pre.textContent = item.code.length > 3500 ? item.code.slice(0, 3500) + '\n/* … */' : item.code;
+    body.append(pre);
+  }
+
+  $('#detailModal').classList.remove('hidden');
+}
+
+function closeDetail() {
+  $('#detailModal').classList.add('hidden');
 }
 
 /* =====================================================================
@@ -829,7 +1028,7 @@ function bindChrome() {
     b.className = 'quick-site';
     b.textContent = host.split('.')[0];
     b.dataset.host = host;
-    b.addEventListener('click', () => { state.url = 'https://' + host + '/'; state.focus = state.focus?.kind === 'discord-skin' ? null : state.focus; saveState(); renderAll(); });
+    b.addEventListener('click', () => { navigate('https://' + host + '/'); state.focus = state.focus?.kind === 'discord-skin' ? null : state.focus; saveState(); renderAll(); });
     quick.append(b);
   }
 
@@ -837,7 +1036,7 @@ function bindChrome() {
     e.preventDefault();
     const parsed = parseInputUrl($('#urlInput').value);
     if (!parsed) { toast('URL inválida.'); return; }
-    state.url = parsed.href;
+    navigate(parsed.href);
     state.focus = state.focus?.kind === 'discord-skin' ? null : state.focus;
     saveState();
     renderAll();
@@ -845,7 +1044,13 @@ function bindChrome() {
   });
 
   $('#btnReload').addEventListener('click', () => { composePage(); toast('Página simulada recarregada.'); });
-  $('#btnBack').addEventListener('click', () => { state.url = 'https://' + SITES[0].host + '/'; saveState(); renderAll(); });
+  $('#btnBack').addEventListener('click', () => goHistory(-1));
+  $('#btnForward').addEventListener('click', () => goHistory(1));
+  $('#tabPlus').addEventListener('click', newTab);
+
+  $('#modalClose').addEventListener('click', closeDetail);
+  $('#detailModal').addEventListener('click', (e) => { if (e.target.id === 'detailModal') closeDetail(); });
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDetail(); });
 
   $('#storeSearch').addEventListener('input', (e) => { state.store.q = e.target.value.trim(); renderStorePanel(); });
 
@@ -875,12 +1080,12 @@ async function init() {
   loadState();
   bindChrome();
   try {
-    const res = await fetch('../catalog/store.json');
+    const res = await fetch('./store.json');
     if (!res.ok) throw new Error('HTTP ' + res.status);
     state.catalog = await res.json();
   } catch (e) {
     console.warn('catálogo', e);
-    toast('Não achei ../catalog/store.json — rode o app via servidor local (npm run serve).');
+    toast('Catálogo não carregou — publique a pasta app/ junto com store.json.');
   }
   renderAll();
 
