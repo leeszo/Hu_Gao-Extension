@@ -49,20 +49,18 @@ function makePng(size) {
       if (d > r) alpha = 0;
       else if (d > r - 1) alpha = Math.round(255 * (r - d));
 
-      // gradiente diagonal roxo -> azul -> ciano
+      // AMOLED: fundo preto com leve gradiente e seta em verde ácido
       const t = (u + v) / 2;
-      const t2 = Math.min(1, Math.max(0, (u * 0.6 + (1 - v) * 0.4)));
-      let R = Math.round(124 + (34 - 124) * t);
-      let G = Math.round(58 + (211 - 58) * t);
-      let B = Math.round(237 + (238 - 237) * t);
-      // brilho no canto superior direito
-      const glow = Math.max(0, 1 - Math.hypot(u - 0.82, v - 0.12) * 1.7) * 0.35;
-      R = Math.min(255, Math.round(R + 255 * glow));
+      let R = Math.round(4 + 10 * t);
+      let G = Math.round(4 + 12 * t);
+      let B = Math.round(4 + 8 * t);
+      // brilho ácido no canto superior direito, bem discreto
+      const glow = Math.max(0, 1 - Math.hypot(u - 0.82, v - 0.14) * 1.9) * 0.16;
+      R = Math.min(255, Math.round(R + 200 * glow));
       G = Math.min(255, Math.round(G + 255 * glow));
-      B = Math.min(255, Math.round(B + 255 * glow));
-      void t2;
+      B = Math.min(255, Math.round(B + 46 * glow));
 
-      if (inPoly(u, v, ARROW)) { R = 255; G = 255; B = 255; }
+      if (inPoly(u, v, ARROW)) { R = 200; G = 255; B = 46; }
       const o = y * (size * 4 + 1) + 1 + x * 4;
       raw[o] = R; raw[o + 1] = G; raw[o + 2] = B; raw[o + 3] = alpha;
     }

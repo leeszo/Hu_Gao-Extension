@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-accent="acid">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Stylus Themes — Navegador visual</title>
-  <meta name="theme-color" content="#0b0b12">
+  <title>Stylus Themes // Visual Deck</title>
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon192.png">
   <link rel="apple-touch-icon" href="icons/icon192.png">
@@ -15,22 +16,26 @@
     <!-- Chrome do navegador simulado -->
     <header class="chrome">
       <div class="tabstrip">
-        <div class="window-dots"><i></i><i></i><i></i></div>
+        <div class="brand-mark" title="Stylus Themes · Visual Deck">ST<span>//</span></div>
         <div class="tabs" id="tabs"></div>
         <button class="tab-plus" id="tabPlus" title="Nova aba">+</button>
         <div class="drag-space"></div>
-        <button id="installBtn" class="chrome-btn hidden" title="Instalar como app">Instalar app</button>
+        <span class="sys-chip"><i></i> amoled · local</span>
+        <button id="installBtn" class="chrome-btn hidden" title="Instalar como app">instalar app</button>
       </div>
       <div class="toolbar">
-        <button class="nav-btn" id="btnBack" title="Voltar">←</button>
-        <button class="nav-btn" id="btnForward" title="Avançar">→</button>
-        <button class="nav-btn" id="btnReload" title="Recarregar a página simulada">⟳</button>
-        <button class="nav-btn" id="btnHome" title="Página inicial">⌂</button>
-        <button class="nav-btn" id="btnStar" title="Favoritar site atual">☆</button>
+        <div class="nav-group">
+          <button class="nav-btn" id="btnBack" title="Voltar">←</button>
+          <button class="nav-btn" id="btnForward" title="Avançar">→</button>
+          <button class="nav-btn" id="btnReload" title="Recarregar a página simulada">⟳</button>
+          <button class="nav-btn" id="btnHome" title="Página inicial">⌂</button>
+          <button class="nav-btn star" id="btnStar" title="Favoritar site atual">☆</button>
+        </div>
         <div class="urlbar-wrap">
           <form id="urlForm" class="urlbar" autocomplete="off">
-            <span class="lock">⌕</span>
-            <input id="urlInput" type="text" spellcheck="false" placeholder="Pesquise um site ou tema… ex.: discord, anime, cursor, github">
+            <span class="prompt-mark">❯</span>
+            <input id="urlInput" type="text" spellcheck="false" placeholder="busque site ou tema — ex.: anime, cursor, github" aria-label="Buscar site ou tema">
+            <span class="kbd-hint">/</span>
           </form>
           <div id="urlSuggest" class="suggest hidden"></div>
         </div>
@@ -40,25 +45,46 @@
 
     <!-- Área principal -->
     <div class="workspace">
+      <aside class="rail" aria-hidden="true">
+        <div class="rail-clock" id="railClock">--:--</div>
+        <div class="rail-kicker">sessão<br>local</div>
+        <div class="rail-eq"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="rail-vertical">stylus themes // visual deck</div>
+        <div class="rail-code">v.03</div>
+      </aside>
+
       <section class="stage">
         <div id="wallpaper" class="wallpaper"></div>
         <div id="wallpaperFx" class="wallpaper-fx"></div>
+        <div class="scanlines"></div>
         <iframe id="pageFrame" title="Página simulada" spellcheck="false"></iframe>
         <div id="pageNotice" class="page-notice"></div>
       </section>
 
       <aside class="panel">
+        <div class="panel-head">
+          <div class="panel-index" id="panelIndex">01</div>
+          <div class="panel-heading">
+            <span class="panel-kicker" id="panelKicker">// terminal de temas</span>
+            <h2 class="panel-title" id="panelTitle">Loja</h2>
+          </div>
+          <div class="panel-head-meta" id="panelMeta">73 itens</div>
+        </div>
+
         <div class="panel-tabs">
-          <button data-panel="loja" class="active">Loja</button>
-          <button data-panel="favoritos">Favoritos</button>
-          <button data-panel="ajustes">Ajustes</button>
+          <button data-panel="loja" class="active"><span>01</span>Loja</button>
+          <button data-panel="favoritos"><span>02</span>Favoritos</button>
+          <button data-panel="ajustes"><span>03</span>Ajustes</button>
         </div>
 
         <div id="panel-loja" class="panel-view">
           <div class="panel-search">
-            <input id="storeSearch" type="search" placeholder="Buscar tema, tag, seção…">
+            <span class="search-mark">⌕</span>
+            <input id="storeSearch" type="search" placeholder="filtrar por nome, tag, seção…" aria-label="Filtrar loja">
           </div>
+          <div class="filter-label">// tipo</div>
           <div class="chips" id="kindChips"></div>
+          <div class="filter-label">// seção</div>
           <div class="chips" id="sectionChips"></div>
           <div id="storeList" class="store-list"></div>
         </div>

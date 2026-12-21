@@ -2,6 +2,7 @@ import { parseBlocks, compileForUrl, matchesUrl } from './lib/usercss.js';
 
 const $ = (s) => document.querySelector(s);
 const frame = $('#pageFrame');
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /* =====================================================================
    Dados locais
@@ -84,24 +85,24 @@ const state = {
   tabs: [{ id: 't1', url: NEWTAB, title: 'Nova guia', history: [NEWTAB], hIndex: 0 }],
   activeTabId: 't1',
   siteThemeId: 'auto',
-  wallpaper: { asset: 'Videos/Fallen_Angel_Girl.webp', mode: 'kenburns', overlay: 28, blur: 0, simulated: null },
+  wallpaper: { asset: 'Videos/Fallen_Angel_Girl.webp', mode: 'kenburns', overlay: 42, blur: 0, simulated: null },
   cursor: 'default',
   customCursors: {},
-  appearance: { accent: 'violet', reduceMotion: false },
+  appearance: { accent: 'acid', reduceMotion: false },
   favorites: { sites: [], themes: [] },
   focus: null,
   panel: 'loja',
   store: { kind: 'all', section: 'all', q: '' },
 };
 
-const STORAGE_KEY = 'stylus-themes-app-state-v3';
+const STORAGE_KEY = 'stylus-themes-app-state-v4';
 
 const ACCENTS = [
-  ['violet', 'Roxo', '#8b5cf6', '#22d3ee'],
-  ['cyan', 'Ciano', '#06b6d4', '#3b82f6'],
-  ['pink', 'Rosa', '#ec4899', '#f59e0b'],
-  ['green', 'Verde', '#10b981', '#84cc16'],
-  ['orange', 'Laranja', '#f97316', '#eab308'],
+  ['acid', 'Ácido', '#c8ff2e', '#3df5ff'],
+  ['mint', 'Menta', '#00ffa3', '#3df5ff'],
+  ['magenta', 'Magenta', '#ff2e88', '#b18cff'],
+  ['ice', 'Gelo', '#3df5ff', '#8b8cff'],
+  ['amber', 'Âmbar', '#ffb020', '#ff4d6d'],
 ];
 let tabSeq = 1;
 
@@ -117,7 +118,8 @@ function loadState() {
     const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
     if (raw) Object.assign(state, raw, { catalog: state.catalog });
   } catch {}
-  state.appearance = { accent: 'violet', reduceMotion: false, ...(state.appearance || {}) };
+  state.appearance = { accent: 'acid', reduceMotion: false, ...(state.appearance || {}) };
+  if (!ACCENTS.some(([id]) => id === state.appearance.accent)) state.appearance.accent = 'acid';
   state.favorites = { sites: [], themes: [], ...(state.favorites || {}) };
   if (!Array.isArray(state.favorites.sites)) state.favorites.sites = [];
   if (!Array.isArray(state.favorites.themes)) state.favorites.themes = [];
@@ -125,9 +127,15 @@ function loadState() {
 }
 
 function applyAppearance() {
-  const ap = state.appearance || (state.appearance = { accent: 'violet', reduceMotion: false });
-  document.documentElement.dataset.accent = ap.accent || 'violet';
+  const ap = state.appearance || (state.appearance = { accent: 'acid', reduceMotion: false });
+  document.documentElement.dataset.accent = ap.accent || 'acid';
   document.documentElement.classList.toggle('reduce-motion', !!ap.reduceMotion);
+}
+
+function tickRailClock() {
+  const el = $('#railClock');
+  if (!el) return;
+  el.textContent = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 }
 
 function ensureTabs() {
@@ -584,90 +592,176 @@ function accentCss(item) {
 function pageStart() {
   const now = new Date();
   const clock = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-  const tiles = SITES.map((s) => `
-    <button class="tile" type="button" data-site="${s.host}" title="Abrir ${s.label} (${s.host})">
-      <i style="--c1:${s.c1};--c2:${s.c2}">${s.icon}</i>
-      <span>${s.label}</span>
+  const accentDef = ACCENTS.find(([id]) => id === state.appearance?.accent) || ACCENTS[0];
+  const acid = accentDef[2];
+  const acid2 = accentDef[3];
+  const reduce = state.appearance?.reduceMotion ? ' reduce' : '';
+
+  const tiles = SITES.map((s, idx) => `
+    <button class="tile" type="button" data-site="${esc(s.host)}" style="--i:${idx}" title="Abrir ${esc(s.host)}">
+      <span class="tile-top">
+        <span class="tile-num">${String(idx + 1).padStart(2, '0')}</span>
+        <span class="tile-dot" style="--c1:${s.c1};--c2:${s.c2}"></span>
+      </span>
+      <span class="tile-name">${esc(s.label)}</span>
+      <span class="tile-host">${esc(s.host)}</span>
+      <span class="tile-go">abrir ↗</span>
     </button>`).join('');
 
   const items = state.catalog?.items || [];
   const featured = [
     ...items.filter((i) => i.kind === 'site-theme' && !i.urlOnly && i.code && i.section === 'principais'),
     ...items.filter((i) => i.source === 'vsthemes' && i.section === 'principais'),
-  ].slice(0, 10);
-  const feat = featured.map((i) => `
-    <button class="feat" type="button" data-theme="${i.id}" title="Ver detalhes de ${i.name}">
-      <i style="--c1:${i.accents?.[0] || '#6366f1'};--c2:${i.accents?.[1] || '#a855f7'}"></i>
-      <b>${i.name}</b>
-      <span>${i.kindLabel}</span>
+  ].slice(0, 9);
+  const feat = featured.map((i, n) => `
+    <button class="feat" type="button" data-theme="${esc(i.id)}" title="Ver detalhes de ${esc(i.name)}">
+      <span class="feat-num">${String(n + 1).padStart(2, '0')}</span>
+      <span class="feat-sw" style="--c1:${i.accents?.[0] || '#6366f1'};--c2:${i.accents?.[1] || '#a855f7'}"></span>
+      <span class="feat-body">
+        <b>${esc(i.name)}</b>
+        <span>${esc(i.kindLabel)} · ${i.source === 'vsthemes' ? 'vthemes' : 'repo'}</span>
+      </span>
+      <span class="feat-arrow">→</span>
     </button>`).join('');
 
+  const siteThemes = items.filter((i) => i.kind === 'site-theme').length;
+
   return `
-${state.appearance?.reduceMotion ? '<style>.start::before{animation:none!important}</style>' : ''}
-<div class="start">
-  <div class="start-top">
-    <span class="start-pill">Nyx Studio</span>
-    <span class="start-clock">${clock}</span>
+<div class="start${reduce}" style="--acid:${acid};--acid2:${acid2}">
+  <div class="bg-grid"></div>
+  <div class="bg-glow"></div>
+  <div class="start-inner">
+    <div class="topline">
+      <span class="tl-tag"><b>ST</b>// visual deck</span>
+      <span class="tl-tag dim">amoled · sessão local</span>
+      <span class="tl-line"></span>
+      <span class="tl-clock">${clock}<i>brt</i></span>
+    </div>
+
+    <div class="hero">
+      <div class="copy">
+        <div class="kicker">❯ página inicial</div>
+        <h1>Escolha um nó<span class="acid">,</span><br>ou digite um <em>alvo.</em></h1>
+        <p class="lead">Um deck de navegação para testar temas, wallpapers, skins e cursores. Busque um site ou um item da loja — o tema é aplicado por domínio dentro do simulador.</p>
+        <form id="startForm" class="search" autocomplete="off">
+          <span class="pr">❯</span>
+          <input id="startInput" type="text" placeholder="digite um site, tema, tag…" spellcheck="false" aria-label="Buscar site ou tema">
+          <button type="submit">executar <kbd>↵</kbd></button>
+        </form>
+        <div class="quick-q">tente:
+          <button type="button" data-q="anime">anime</button>
+          <button type="button" data-q="cursor">cursor</button>
+          <button type="button" data-q="discord">discord</button>
+          <button type="button" data-q="neon">neon</button>
+        </div>
+        <div class="stats">
+          <div><b>${items.length}</b><span>itens na loja</span></div>
+          <div><b>${siteThemes}</b><span>temas instaláveis</span></div>
+          <div><b>${SITES.length}</b><span>nós simulados</span></div>
+          <div><b>100%</b><span>gratuito</span></div>
+        </div>
+      </div>
+
+      <aside class="side">
+        <div class="side-head"><span>// destaques</span><button type="button" data-openstore="1">loja ↗</button></div>
+        <div class="feats">${feat}</div>
+      </aside>
+    </div>
+
+    <section class="nodes">
+      <div class="sec-head"><span>// nós disponíveis</span><span class="sec-line"></span><span class="sec-meta">${SITES.length} páginas</span></div>
+      <div class="tiles">${tiles}</div>
+    </section>
   </div>
-  <div class="start-hero">
-    <div class="start-mark"><i></i></div>
-    <h1>O que você quer visitar?</h1>
-    <p class="muted">Pesquise um site ou tema, ou escolha um atalho abaixo.</p>
-    <form id="startForm" class="start-search" autocomplete="off">
-      <span class="s-ico">⌕</span>
-      <input id="startInput" type="text" placeholder="discord, github, anime, cursor, wallpaper…" spellcheck="false">
-      <button type="submit">Buscar</button>
-    </form>
-  </div>
-  <section class="start-section">
-    <div class="start-h"><span>Atalhos de sites</span><small class="muted">${SITES.length} páginas simuladas</small></div>
-    <div class="start-tiles">${tiles}</div>
-  </section>
-  <section class="start-section">
-    <div class="start-h"><span>Temas em destaque</span><button type="button" class="start-more" data-openstore="1">Abrir loja →</button></div>
-    <div class="start-feat">${feat}</div>
-  </section>
 </div>
 <style>
-.start{position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:34px 26px 44px;gap:22px;overflow:hidden}
-.start::before{content:"";position:absolute;inset:-25%;z-index:0;
-  background:radial-gradient(38% 38% at 18% 14%,rgba(139,92,246,.42),transparent 62%),radial-gradient(40% 40% at 84% 22%,rgba(34,211,238,.28),transparent 60%),radial-gradient(36% 36% at 62% 96%,rgba(236,72,153,.22),transparent 60%);
-  filter:blur(14px);animation:startDrift 18s ease-in-out infinite alternate}
-@keyframes startDrift{from{transform:translate3d(-2%,-1%,0) rotate(-2deg)}to{transform:translate3d(2%,2%,0) rotate(3deg)}}
-.start>*{position:relative;z-index:1}
-.start-top{width:min(920px,100%);display:flex;justify-content:space-between;align-items:center}
-.start-pill{padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:#d9d9f2}
-.start-clock{font-size:12px;color:#a9a9c8}
-.start-hero{width:min(720px,100%);display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;margin-top:12px}
-.start-mark{width:54px;height:54px;border-radius:18px;background:linear-gradient(135deg,#7c3aed,#2563eb 55%,#22d3ee);display:grid;place-items:center;box-shadow:0 14px 40px rgba(124,58,237,.5)}
-.start-mark i{width:20px;height:20px;border-radius:7px;background:#fff;clip-path:polygon(0 0,100% 55%,55% 60%,42% 100%)}
-.start-hero h1{margin:6px 0 0;font-size:30px;letter-spacing:-.6px;font-weight:800}
-.start-hero p{margin:0}
-.start-search{width:100%;display:flex;align-items:center;gap:10px;margin-top:10px;padding:7px 8px 7px 16px;border-radius:99px;background:rgba(14,14,26,.72);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(12px);box-shadow:0 18px 50px rgba(0,0,0,.4)}
-.start-search:focus-within{border-color:rgba(167,139,250,.75);box-shadow:0 0 0 4px rgba(139,92,246,.18),0 18px 50px rgba(0,0,0,.4)}
-.start-search .s-ico{font-size:18px;color:#b7b7d8}
-.start-search input{flex:1;min-width:0;background:transparent;border:none;outline:none;font-size:15px;color:#fff}
-.start-search input::placeholder{color:#8f8fb3}
-.start-search button{border:none;border-radius:99px;padding:10px 20px;font-weight:700;font-size:13px;color:#fff;cursor:pointer;background:linear-gradient(135deg,#7c3aed,#2563eb)}
-.start-search button:hover{filter:brightness(1.1)}
-.start-section{width:min(920px,100%);display:flex;flex-direction:column;gap:12px;margin-top:6px}
-.start-h{display:flex;justify-content:space-between;align-items:center;font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:#c4c4e0}
-.start-h small{text-transform:none;letter-spacing:0;font-size:11px}
-.start-more{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#d9d9f2;border-radius:99px;padding:4px 11px;font-size:11px;cursor:pointer;text-transform:none;letter-spacing:0}
-.start-more:hover{background:rgba(139,92,246,.25);border-color:rgba(167,139,250,.5)}
-.start-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
-.tile{display:flex;flex-direction:column;align-items:center;gap:8px;padding:13px 8px;border-radius:16px;background:rgba(16,16,30,.66);border:1px solid rgba(255,255,255,.09);cursor:pointer;color:#e6e6f5;font-size:12px;backdrop-filter:blur(10px);transition:.15s}
-.tile:hover{transform:translateY(-2px);border-color:rgba(167,139,250,.55);background:rgba(28,28,48,.8)}
-.tile i{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:16px;color:#fff;background:linear-gradient(135deg,var(--c1,#6366f1),var(--c2,#a855f7));box-shadow:0 8px 20px rgba(0,0,0,.35)}
-.tile span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.start-feat{display:grid;grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:10px}
-.feat{display:flex;flex-direction:column;gap:3px;text-align:left;padding:9px;border-radius:14px;background:rgba(16,16,30,.66);border:1px solid rgba(255,255,255,.09);cursor:pointer;color:#e6e6f5;backdrop-filter:blur(10px);transition:.15s}
-.feat:hover{transform:translateY(-2px);border-color:rgba(167,139,250,.55)}
-.feat i{display:block;height:58px;border-radius:10px;margin-bottom:5px;background:linear-gradient(135deg,var(--c1),var(--c2));position:relative;overflow:hidden}
-.feat i::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 80% at 80% 15%,rgba(255,255,255,.4),transparent 60%)}
-.feat b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.feat span{font-size:10.5px;color:#9a9ab8}
-@media (max-width:640px){.start-hero h1{font-size:23px}.start-search button{padding:9px 14px}}
+*{box-sizing:border-box}
+html,body{margin:0;background:#000;color:#eaeae2;font-family:ui-monospace,"Cascadia Code","JetBrains Mono",Consolas,monospace}
+.start{position:relative;min-height:100vh;overflow:hidden;background:linear-gradient(180deg,rgba(0,0,0,.8),rgba(0,0,0,.92))}
+.bg-grid{position:absolute;inset:-44px;z-index:0;pointer-events:none;opacity:.55;
+  background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
+  background-size:44px 44px;
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 72%);
+  mask-image:linear-gradient(180deg,#000 0%,transparent 72%);
+  animation:gridDrift 26s linear infinite}
+@keyframes gridDrift{to{transform:translate3d(44px,44px,0)}}
+.bg-glow{position:absolute;z-index:0;right:-150px;top:-190px;width:540px;height:540px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,color-mix(in srgb,var(--acid) 26%,transparent) 0%,transparent 62%);
+  filter:blur(12px);animation:glowPulse 9s ease-in-out infinite alternate}
+@keyframes glowPulse{from{opacity:.45;transform:scale(.92)}to{opacity:.9;transform:scale(1.06)}}
+.start-inner{position:relative;z-index:1;width:min(1080px,100%);margin:0 auto;padding:18px 28px 42px;display:flex;flex-direction:column;gap:22px}
+.topline{display:flex;align-items:center;gap:10px;font-size:9px;text-transform:uppercase;letter-spacing:1.6px;color:#7c7c72}
+.tl-tag{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.12);padding:3px 8px;border-radius:2px;background:rgba(0,0,0,.5);white-space:nowrap}
+.tl-tag b{color:var(--acid);font-weight:700;letter-spacing:0}
+.tl-tag.dim{color:#585850}
+.tl-line{flex:1;height:1px;background:rgba(255,255,255,.08)}
+.tl-clock{font-size:11px;color:#d6d6cc;letter-spacing:.5px;white-space:nowrap}
+.tl-clock i{font-style:normal;font-size:8px;color:#585850;margin-left:4px;letter-spacing:1.2px}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(220px,.85fr);gap:22px;align-items:start;padding-top:6px}
+.kicker{font-size:9px;text-transform:uppercase;letter-spacing:2px;color:var(--acid);margin-bottom:11px}
+.copy h1{font-family:"Bahnschrift","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;font-size:clamp(34px,4.6vw,56px);line-height:.98;letter-spacing:-1.6px;font-weight:600;margin:0 0 14px;color:#f4f4ee}
+.copy h1 .acid{color:var(--acid)}
+.copy h1 em{font-style:normal;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.5)}
+.lead{margin:0 0 18px;max-width:52ch;font-size:11.5px;line-height:1.65;color:#9a9a90}
+.search{display:flex;align-items:center;gap:10px;height:48px;padding:0 6px 0 14px;background:rgba(0,0,0,.74);border:1px solid rgba(255,255,255,.16);border-radius:3px;transition:border-color .15s,box-shadow .15s;backdrop-filter:blur(8px)}
+.search:focus-within{border-color:var(--acid);box-shadow:0 0 36px -12px var(--acid)}
+.search .pr{color:var(--acid);font-size:15px}
+.search input{flex:1;min-width:0;background:transparent;border:none;outline:none;font:12.5px ui-monospace,"Cascadia Code",Consolas,monospace;color:#fff;letter-spacing:.2px}
+.search input::placeholder{color:#5c5c54}
+.search button{display:inline-flex;align-items:center;gap:7px;border:none;border-radius:2px;padding:9px 14px;background:var(--acid);color:#000;font:700 10px ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:1.2px;cursor:pointer;transition:filter .12s,box-shadow .12s}
+.search button:hover{filter:brightness(1.08);box-shadow:0 0 26px -8px var(--acid)}
+.search button kbd{font:inherit;font-size:10px;opacity:.65}
+.quick-q{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:9px;text-transform:uppercase;letter-spacing:1.2px;color:#585850}
+.quick-q button{background:transparent;border:1px solid rgba(255,255,255,.12);color:#a9a9a0;border-radius:2px;padding:3px 7px;font:9px ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.8px;cursor:pointer;transition:.12s}
+.quick-q button:hover{color:var(--acid);border-color:var(--acid)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:20px;border-top:1px solid rgba(255,255,255,.09);border-bottom:1px solid rgba(255,255,255,.09)}
+.stats div{padding:10px 12px 10px 0;border-right:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;gap:2px}
+.stats div:last-child{border-right:none}
+.stats div + div{padding-left:12px}
+.stats b{font-family:"Bahnschrift","Segoe UI",sans-serif;font-size:21px;font-weight:600;letter-spacing:-.5px;color:#f4f4ee}
+.stats span{font-size:8px;text-transform:uppercase;letter-spacing:1.3px;color:#5f5f57}
+.side{border:1px solid rgba(255,255,255,.11);background:rgba(0,0,0,.62);border-radius:3px;backdrop-filter:blur(10px);overflow:hidden}
+.side-head{display:flex;justify-content:space-between;align-items:center;padding:9px 11px;border-bottom:1px solid rgba(255,255,255,.08);font-size:9px;text-transform:uppercase;letter-spacing:1.4px;color:#8a8a80}
+.side-head span::first-letter{color:var(--acid)}
+.side-head button{background:transparent;border:1px solid rgba(255,255,255,.13);color:#cfcfc5;border-radius:2px;padding:3px 8px;font:8.5px ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:1px;cursor:pointer}
+.side-head button:hover{color:var(--acid);border-color:var(--acid)}
+.feats{display:flex;flex-direction:column}
+.feat{display:flex;align-items:center;gap:10px;padding:8px 11px;background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,.06);color:#e6e6dc;text-align:left;cursor:pointer;transition:background .12s,padding .12s}
+.feat:last-child{border-bottom:none}
+.feat:hover{background:rgba(255,255,255,.045);padding-left:15px}
+.feat-num{font-size:8.5px;color:#4f4f47;letter-spacing:.5px;width:18px;flex:0 0 auto}
+.feat-sw{width:22px;height:22px;border-radius:2px;flex:0 0 auto;background:linear-gradient(135deg,var(--c1),var(--c2));position:relative;overflow:hidden}
+.feat-sw::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px)}
+.feat-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.feat-body b{font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.feat-body span{font-size:8px;text-transform:uppercase;letter-spacing:1px;color:#5f5f57}
+.feat-arrow{color:#3f3f38;font-size:11px;transition:color .12s,transform .12s}
+.feat:hover .feat-arrow{color:var(--acid);transform:translateX(2px)}
+.nodes{display:flex;flex-direction:column;gap:12px}
+.sec-head{display:flex;align-items:center;gap:12px;font-size:9px;text-transform:uppercase;letter-spacing:1.8px;color:#8a8a80}
+.sec-line{flex:1;height:1px;background:rgba(255,255,255,.08)}
+.sec-meta{color:#4f4f47;letter-spacing:1.2px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:11px 12px 10px;min-height:112px;background:rgba(4,4,4,.72);border:1px solid rgba(255,255,255,.1);border-radius:3px;color:#e6e6dc;cursor:pointer;text-align:left;transition:transform .14s,border-color .14s,background .14s;backdrop-filter:blur(8px);animation:rise .45s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i) * 28ms + 80ms)}
+@keyframes rise{from{transform:translateY(10px)}to{transform:none}}
+.tile:hover{transform:translateY(-2px);border-color:var(--acid);background:rgba(8,8,4,.86)}
+.tile-top{display:flex;justify-content:space-between;align-items:center;width:100%;margin-bottom:auto}
+.tile-num{font-size:8.5px;color:#4f4f47;letter-spacing:1px}
+.tile-dot{width:18px;height:18px;border-radius:2px;background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.tile-name{font-family:"Bahnschrift","Segoe UI",sans-serif;font-size:14px;font-weight:600;letter-spacing:-.2px;color:#f4f4ee;margin-top:14px}
+.tile-host{font-size:8px;color:#5c5c54;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.tile-go{font-size:8px;text-transform:uppercase;letter-spacing:1.2px;color:#4f4f47;margin-top:6px;transition:color .12s}
+.tile:hover .tile-go{color:var(--acid)}
+.start.reduce .bg-grid,.start.reduce .bg-glow,.start.reduce .tile{animation:none!important}
+@media (max-width: 600px){
+  .start-inner{padding:14px 16px 30px}
+  .hero{grid-template-columns:1fr;gap:18px}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats div:nth-child(2){border-right:none}
+  .stats div:nth-child(3){padding-left:0}
+}
+@media (max-width:420px){.tiles{grid-template-columns:1fr}}
 </style>`;
 }
 
@@ -680,6 +774,10 @@ function bindStartPage() {
     if (q.trim()) handleOmniboxSubmit(q);
   });
   doc.querySelectorAll('[data-site]').forEach((b) => b.addEventListener('click', () => openSite(b.dataset.site)));
+  doc.querySelectorAll('[data-q]').forEach((b) => b.addEventListener('click', () => {
+    if (input) input.value = b.dataset.q;
+    handleOmniboxSubmit(b.dataset.q);
+  }));
   doc.querySelectorAll('[data-theme]').forEach((b) => b.addEventListener('click', () => {
     const item = state.catalog?.items.find((i) => i.id === b.dataset.theme);
     if (item) openDetail(item);
@@ -966,11 +1064,12 @@ function renderStorePanel() {
   }
   const frag = document.createDocumentFragment();
   const isFocused = (i) => state.focus?.id === i.id || (i.kind === 'site-theme' && state.siteThemeId === i.id);
-  for (const item of items) {
+  items.forEach((item, index) => {
     const card = document.createElement('article');
     card.className = 'store-card' + (isFocused(item) ? ' focused' : '');
     const thumb = document.createElement('div');
     thumb.className = 'store-thumb';
+    thumb.dataset.idx = String(index + 1).padStart(3, '0');
     thumb.style.setProperty('--c1', item.accents?.[0] || '#6366f1');
     thumb.style.setProperty('--c2', item.accents?.[1] || '#a855f7');
 
@@ -1020,7 +1119,7 @@ function renderStorePanel() {
     info.append(name, tags, actions);
     card.append(thumb, info);
     frag.append(card);
-  }
+  });
   list.append(frag);
 }
 
@@ -1052,6 +1151,7 @@ function populateSettings() {
         saveState();
         applyAppearance();
         populateSettings();
+        composePage();
       });
       swBox.append(b);
     }
@@ -1149,6 +1249,7 @@ function renderAll() {
   populateSettings();
   renderStorePanel();
   renderFavPanel();
+  setPanel(state.panel || 'loja', { save: false });
 }
 
 /* ---------- modal de detalhe do tema ---------- */
@@ -1240,14 +1341,33 @@ function closeDetail() {
    Busca de sites/temas (omnibox), favoritos e painéis
    ===================================================================== */
 
-function setPanel(name) {
+function setPanel(name, opts = {}) {
   state.panel = name;
   document.querySelectorAll('.panel-tabs button').forEach((x) => x.classList.toggle('active', x.dataset.panel === name));
   for (const p of ['loja', 'ajustes', 'favoritos']) {
     const el = $('#panel-' + p);
     if (el) el.classList.toggle('hidden', p !== name);
   }
-  saveState();
+  const meta = {
+    loja: ['01', 'Loja', '// terminal de temas'],
+    favoritos: ['02', 'Favoritos', '// atalhos salvos'],
+    ajustes: ['03', 'Ajustes', '// aparência e simulação'],
+  }[name] || ['01', 'Loja', '// terminal de temas'];
+  const idxEl = $('#panelIndex');
+  if (idxEl) idxEl.textContent = meta[0];
+  const titleEl = $('#panelTitle');
+  if (titleEl) titleEl.textContent = meta[1];
+  const kickerEl = $('#panelKicker');
+  if (kickerEl) kickerEl.textContent = meta[2];
+  const metaEl = $('#panelMeta');
+  if (metaEl) metaEl.textContent = panelMeta(name);
+  if (opts.save !== false) saveState();
+}
+
+function panelMeta(name) {
+  if (name === 'loja') return `${state.catalog?.items.length || 0} itens`;
+  if (name === 'favoritos') return `${state.favorites.sites.length + state.favorites.themes.length} salvos`;
+  return 'local';
 }
 
 function openSite(host) {
@@ -1552,7 +1672,14 @@ function bindChrome() {
 
   $('#modalClose').addEventListener('click', closeDetail);
   $('#detailModal').addEventListener('click', (e) => { if (e.target.id === 'detailModal') closeDetail(); });
-  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#detailModal').classList.contains('hidden')) closeDetail(); });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !$('#detailModal').classList.contains('hidden')) closeDetail();
+    if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const t = e.target;
+      const typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
+      if (!typing) { e.preventDefault(); $('#urlInput').focus(); }
+    }
+  });
 
   $('#storeSearch').addEventListener('input', (e) => { state.store.q = e.target.value.trim(); renderStorePanel(); });
 
@@ -1586,7 +1713,8 @@ async function init() {
   }
   renderAll();
   setPanel(state.panel || 'loja');
-
+  tickRailClock();
+  setInterval(tickRailClock, 20000);
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
