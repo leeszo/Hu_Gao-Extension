@@ -66,6 +66,116 @@ const SITES = [
 
 const QUICK = ['discord.com', 'youtube.com', 'github.com', 'chatgpt.com', 'pinterest.com', 'instagram.com'];
 
+const SITE_ICON_FILES = {
+  'discord.com': 'icons/sites/discord-com.png',
+  'youtube.com': 'icons/sites/youtube-com.png',
+  'github.com': 'icons/sites/github-com.png',
+  'chatgpt.com': 'icons/sites/chatgpt-com.png',
+  'pinterest.com': 'icons/sites/pinterest-com.png',
+  'instagram.com': 'icons/sites/instagram-com.png',
+  'chat.deepseek.com': 'icons/sites/chat-deepseek-com.png',
+  'web.whatsapp.com': 'icons/sites/whatsapp-com.png',
+  'whatsapp.com': 'icons/sites/whatsapp-com.png',
+  'tiktok.com': 'icons/sites/tiktok-com.png',
+  'telegram.org': 'icons/sites/telegram-org.png',
+  'telegram.me': 'icons/sites/telegram-org.png',
+  'saladofuturo.educacao.sp.gov.br': 'icons/sites/saladofuturo-educacao-sp-gov-br.png',
+};
+
+function normalizeHost(value) {
+  const raw = String(value || '').trim();
+  if (!raw) return '';
+  try {
+    const s = /^[a-z][a-z0-9+.-]*:\/\//i.test(raw) ? raw : 'https://' + raw;
+    return new URL(s).hostname.replace(/^www\./, '').toLowerCase();
+  } catch {
+    return raw.toLowerCase().replace(/^www\./, '').replace(/[/?#].*$/, '');
+  }
+}
+
+function siteIconSrc(host) {
+  const clean = normalizeHost(host);
+  if (!clean) return '';
+  const local = SITE_ICON_FILES[clean];
+  if (local) {
+    try { return new URL(local, location.href).href; } catch { return local; }
+  }
+  return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(clean)}&sz=64`;
+}
+
+function siteIconDomElement(host) {
+  const src = siteIconSrc(host);
+  if (!src) return null;
+  const img = document.createElement('img');
+  img.src = src;
+  img.alt = '';
+  img.loading = 'lazy';
+  img.decoding = 'async';
+  img.referrerPolicy = 'no-referrer';
+  img.addEventListener('error', () => img.remove());
+  return img;
+}
+
+function themeHostFor(item) {
+  if (!item || item.kind !== 'site-theme') return '';
+  for (const raw of item.domains || []) {
+    const d = String(raw || '').trim().toLowerCase()
+      .replace(/^\*\./, '').replace(/^[a-z][a-z0-9+.-]*:\/\//, '')
+      .replace(/^www\./, '').replace(/[/:?#].*$/, '');
+    if (/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(d)) return d;
+  }
+  return '';
+}
+
+function makeIconEl(className, { host = '', letter = '', c1 = '#6366f1', c2 = '#a855f7' } = {}) {
+  const el = document.createElement('span');
+  el.className = className + ' site-ico';
+  el.style.setProperty('--c1', c1);
+  el.style.setProperty('--c2', c2);
+  const b = document.createElement('b');
+  b.textContent = String(letter || normalizeHost(host)[0] || '?').trim().slice(0, 1).toUpperCase() || '?';
+  el.append(b);
+  const src = siteIconSrc(host);
+  if (src) {
+    const img = document.createElement('img');
+    img.src = src;
+    img.alt = '';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.referrerPolicy = 'no-referrer';
+    img.addEventListener('load', () => { b.style.visibility = 'hidden'; });
+    img.addEventListener('error', () => img.remove());
+    el.append(img);
+  }
+  return el;
+}
+
+function iconMarkup(className, { host = '', letter = '', c1 = '#6366f1', c2 = '#a855f7' } = {}) {
+  const src = siteIconSrc(host);
+  const ch = esc(String(letter || normalizeHost(host)[0] || '?').trim().slice(0, 1).toUpperCase() || '?');
+  const img = src ? `<img src="${esc(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.previousElementSibling&&(this.previousElementSibling.style.visibility='hidden')" onerror="this.remove()">` : '';
+  return `<span class="${className} site-ico" style="--c1:${c1};--c2:${c2}" aria-hidden="true"><b>${ch}</b>${img}</span>`;
+}
+
+function themeIconMarkup(item, className) {
+  const host = themeHostFor(item);
+  return iconMarkup(className, {
+    host,
+    letter: item.name,
+    c1: item.accents?.[0] || '#6366f1',
+    c2: item.accents?.[1] || '#a855f7',
+  });
+}
+
+function themeIconEl(item, className) {
+  return makeIconEl(className, {
+    host: themeHostFor(item),
+    letter: item.name,
+    c1: item.accents?.[0] || '#6366f1',
+    c2: item.accents?.[1] || '#a855f7',
+  });
+}
+
 const TAG_WALLPAPERS = {
   anime: ['Videos/Fallen_Angel_Girl.webp', 'Videos/Sailing Through Starlit Dreams.webp', 'Videos/High Heaven.webp', 'Videos/Shadow Serpent.webp'],
   space: ['Videos/Black Singularity.webp', 'Images/Cosmic Vortex.webp', 'Videos/Neon Solitude.webp'],
@@ -91,12 +201,75 @@ const state = {
   customCursors: {},
   appearance: { accent: 'acid', reduceMotion: false, layout: 'deck' },
   favorites: { sites: [], themes: [] },
+  customSites: [],
   focus: null,
   panel: 'loja',
   store: { kind: 'all', section: 'all', q: '' },
 };
 
 const STORAGE_KEY = 'stylus-themes-app-state-v5';
+
+const ADD_SITE_COLORS = [
+  ['#c8ff2e', '#3df5ff'],
+  ['#8b5cf6', '#22d3ee'],
+  ['#f472b6', '#8b5cf6'],
+  ['#f59e0b', '#ef4444'],
+  ['#22c55e', '#0ea5e9'],
+  ['#3b82f6', '#a855f7'],
+];
+
+function allSites() {
+  const extra = Array.isArray(state.customSites) ? state.customSites.filter((s) => s && s.host) : [];
+  return [...SITES, ...extra];
+}
+
+function findSiteInfo(host) {
+  const h = normalizeHost(host);
+  if (!h) return null;
+  return allSites().find((s) => s.host === h || h.endsWith('.' + s.host)) || null;
+}
+
+function addCustomSite(rawUrl, rawLabel = '') {
+  const parsed = parseInputUrl(rawUrl);
+  if (!parsed || !parsed.host || !parsed.host.includes('.')) return null;
+  const host = normalizeHost(parsed.host);
+  if (!host || !host.includes('.')) return null;
+  const label = String(rawLabel || '').trim().slice(0, 40);
+  const fixed = allSites().find((s) => s.host === host);
+  if (fixed) {
+    return { existed: true, isDefault: true, host, site: fixed, href: 'https://' + host + '/' };
+  }
+  const existing = state.customSites.find((s) => s.host === host);
+  if (existing) {
+    if (label) {
+      existing.label = label;
+      existing.icon = String(label).trim().slice(0, 1).toUpperCase() || existing.icon;
+      saveState();
+    }
+    return { existed: true, isDefault: false, host, site: existing, href: 'https://' + host + '/' };
+  }
+  const [c1, c2] = ADD_SITE_COLORS[state.customSites.length % ADD_SITE_COLORS.length];
+  const fallback = host.split('.').slice(0, -1).slice(-2).join('.').replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) || host;
+  const site = {
+    host,
+    label: label || fallback || host,
+    icon: String(label || fallback || host).trim().slice(0, 1).toUpperCase() || '?',
+    c1, c2, custom: true, createdAt: Date.now(),
+  };
+  state.customSites.push(site);
+  saveState();
+  return { existed: false, isDefault: false, host, site, href: 'https://' + host + '/' };
+}
+
+function removeCustomSite(host) {
+  const h = normalizeHost(host);
+  state.customSites = (state.customSites || []).filter((s) => s.host !== h);
+  saveState();
+}
+
+function themeMatchingUrl(href) {
+  return (state.catalog?.items || []).find((i) => i.kind === 'site-theme' && !i.urlOnly && i.code && matchesUrl(i.code, href)) || null;
+}
 
 const ACCENTS = [
   ['acid', 'Ácido', '#c8ff2e', '#3df5ff'],
@@ -125,6 +298,16 @@ function loadState() {
   state.favorites = { sites: [], themes: [], ...(state.favorites || {}) };
   if (!Array.isArray(state.favorites.sites)) state.favorites.sites = [];
   if (!Array.isArray(state.favorites.themes)) state.favorites.themes = [];
+  state.customSites = (Array.isArray(state.customSites) ? state.customSites : [])
+    .filter((s) => s && typeof s.host === 'string' && s.host.includes('.'))
+    .map((s, i) => {
+      const host = normalizeHost(s.host);
+      const label = String(s.label || host);
+      const [d1, d2] = ADD_SITE_COLORS[i % ADD_SITE_COLORS.length];
+      return { host, label, icon: String(s.icon || label || host).trim().slice(0, 1).toUpperCase() || '?', c1: s.c1 || d1, c2: s.c2 || d2, custom: true, createdAt: s.createdAt || 0 };
+    })
+    .filter((s) => s.host && !SITES.some((x) => x.host === s.host))
+    .filter((s, i, arr) => arr.findIndex((x) => x.host === s.host) === i);
   ensureTabs();
 }
 
@@ -233,6 +416,11 @@ function renderTabs() {
     tab.className = 'mock-tab' + (t.id === state.activeTabId ? ' active' : '');
     tab.title = t.url;
     tab.innerHTML = '<span class="favicon"></span><span class="tab-title"></span><button class="tab-close" title="Fechar aba">×</button>';
+    const host = t.url && t.url !== NEWTAB ? normalizeHost(t.url) || hostOf(t.url) : '';
+    if (host) {
+      const info = findSiteInfo(host);
+      tab.querySelector('.favicon')?.replaceWith(makeIconEl('favicon', { host, letter: info?.icon || host, c1: info?.c1, c2: info?.c2 }));
+    }
     tab.querySelector('.tab-title').textContent = label;
     tab.addEventListener('click', (e) => {
       if (e.target.closest('.tab-close')) { e.stopPropagation(); closeTab(t.id); return; }
@@ -600,13 +788,14 @@ function pageStart() {
   const acid2 = accentDef[3];
   const reduce = state.appearance?.reduceMotion ? ' reduce' : '';
 
-  const tiles = SITES.map((s, idx) => `
+  const all = allSites();
+  const tiles = all.map((s, idx) => `
     <button class="tile" type="button" data-site="${esc(s.host)}" style="--i:${idx}" title="Abrir ${esc(s.host)}">
       <span class="tile-top">
         <span class="tile-num">${String(idx + 1).padStart(2, '0')}</span>
-        <span class="tile-dot" style="--c1:${s.c1};--c2:${s.c2}"></span>
+        ${iconMarkup('tile-dot', { host: s.host, letter: s.icon || s.label, c1: s.c1, c2: s.c2 })}
       </span>
-      <span class="tile-name">${esc(s.label)}</span>
+      <span class="tile-name">${esc(s.label)}${s.custom ? ' <em class="tile-custom">custom</em>' : ''}</span>
       <span class="tile-host">${esc(s.host)}</span>
       <span class="tile-go">abrir ↗</span>
     </button>`).join('');
@@ -619,7 +808,7 @@ function pageStart() {
   const feat = featured.map((i, n) => `
     <button class="feat" type="button" data-theme="${esc(i.id)}" title="Ver detalhes de ${esc(i.name)}">
       <span class="feat-num">${String(n + 1).padStart(2, '0')}</span>
-      <span class="feat-sw" style="--c1:${i.accents?.[0] || '#6366f1'};--c2:${i.accents?.[1] || '#a855f7'}"></span>
+      ${iconMarkup('feat-sw', { host: themeHostFor(i), letter: i.name, c1: i.accents?.[0] || '#6366f1', c2: i.accents?.[1] || '#a855f7' })}
       <span class="feat-body">
         <b>${esc(i.name)}</b>
         <span>${esc(i.kindLabel)} · ${i.source === 'vsthemes' ? 'vthemes' : 'repo'}</span>
@@ -656,11 +845,12 @@ function pageStart() {
           <button type="button" data-q="cursor">cursor</button>
           <button type="button" data-q="discord">discord</button>
           <button type="button" data-q="neon">neon</button>
+          <button type="button" class="quick-add" data-addsite="1">＋ add url / add website</button>
         </div>
         <div class="stats">
           <div><b>${items.length}</b><span>itens na loja</span></div>
           <div><b>${siteThemes}</b><span>temas instaláveis</span></div>
-          <div><b>${SITES.length}</b><span>nós simulados</span></div>
+          <div><b>${all.length}</b><span>nós simulados</span></div>
           <div><b>100%</b><span>gratuito</span></div>
         </div>
       </div>
@@ -672,7 +862,7 @@ function pageStart() {
     </div>
 
     <section class="nodes">
-      <div class="sec-head"><span>// nós disponíveis</span><span class="sec-line"></span><span class="sec-meta">${SITES.length} páginas</span></div>
+      <div class="sec-head"><span>// nós disponíveis</span><span class="sec-line"></span><span class="sec-meta">${all.length} páginas</span></div>
       <div class="tiles">${tiles}</div>
     </section>
   </div>
@@ -751,6 +941,12 @@ html,body{margin:0;background:#000;color:#eaeae2;font-family:ui-monospace,"Casca
 .tile-top{display:flex;justify-content:space-between;align-items:center;width:100%;margin-bottom:auto}
 .tile-num{font-size:8.5px;color:#4f4f47;letter-spacing:1px}
 .tile-dot{width:18px;height:18px;border-radius:2px;background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.site-ico{position:relative;display:inline-grid;place-items:center;overflow:hidden;flex:0 0 auto}
+.site-ico>b{position:relative;z-index:0;font:700 9px/1 ui-monospace,Consolas,monospace;color:#000}
+.site-ico>img{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:contain;border-radius:inherit}
+.tile-dot>b{font-size:8px}
+.tile-custom{font-style:normal;font-size:7px;text-transform:uppercase;letter-spacing:.7px;color:var(--acid);border:1px solid rgba(200,255,46,.35);border-radius:2px;padding:0 3px;vertical-align:2px;margin-left:3px}
+.quick-add{color:#000!important;border-color:var(--acid)!important;background:var(--acid)!important;font-weight:700}
 .tile-name{font-family:"Bahnschrift","Segoe UI",sans-serif;font-size:14px;font-weight:600;letter-spacing:-.2px;color:#f4f4ee;margin-top:14px}
 .tile-host{font-size:8px;color:#5c5c54;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .tile-go{font-size:8px;text-transform:uppercase;letter-spacing:1.2px;color:#4f4f47;margin-top:6px;transition:color .12s}
@@ -785,6 +981,7 @@ function bindStartPage() {
     const item = state.catalog?.items.find((i) => i.id === b.dataset.theme);
     if (item) openDetail(item);
   }));
+  doc.querySelectorAll('[data-addsite]').forEach((b) => b.addEventListener('click', () => openAddSite(b.dataset.addsite || '')));
   doc.querySelector('[data-openstore]')?.addEventListener('click', () => {
     state.store = { kind: 'all', section: 'all', q: '' };
     $('#storeSearch').value = '';
@@ -897,14 +1094,14 @@ function composePage() {
   if (focus) parts.push(`Foco: ${focus.name}`);
   if (state.wallpaper.simulated) parts.push(`Wallpaper simulado: ${state.wallpaper.simulated.name}`);
   $('#pageNotice').textContent = parts.join(' · ');
-  activeTab().title = siteNameFor(parsed.host);
+  activeTab().title = findSiteInfo(parsed.host)?.label || siteNameFor(parsed.host);
   const mainInp = $('#urlInput'); if (mainInp) mainInp.value = state.url;
   updateNavButtons();
   updateSummary(theme, parsed, site);
 }
 
 function siteNameFor(host) {
-  const s = SITES.find((x) => host === x.host || host.endsWith('.' + x.host));
+  const s = allSites().find((x) => host === x.host || host.endsWith('.' + x.host));
   return s ? s.host : host;
 }
 
@@ -1046,6 +1243,13 @@ function storeCard(item, index, focused) {
   thumb.dataset.idx = String(index + 1).padStart(3, '0');
   thumb.style.setProperty('--c1', item.accents?.[0] || '#6366f1');
   thumb.style.setProperty('--c2', item.accents?.[1] || '#a855f7');
+  if (item.kind === 'site-theme') {
+    const siteHost = themeHostFor(item);
+    if (siteHost) {
+      thumb.classList.add('has-ico');
+      thumb.append(makeIconEl('store-ico', { host: siteHost, letter: item.name, c1: item.accents?.[0] || '#6366f1', c2: item.accents?.[1] || '#a855f7' }));
+    }
+  }
 
   const info = document.createElement('div');
   info.className = 'store-info';
@@ -1109,15 +1313,12 @@ function renderSiteSpotlight() {
   const grid = document.createElement('div');
   grid.className = 'spot-grid';
   for (const item of sites) {
-    const host = (item.domains || []).find((d) => d && !d.includes('*')) || '';
+    const host = themeHostFor(item);
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'spot';
     b.title = `${item.name}${host ? ' · ' + host : ''}`;
-    const dot = document.createElement('span');
-    dot.className = 'spot-dot';
-    dot.style.setProperty('--c1', item.accents?.[0] || '#6366f1');
-    dot.style.setProperty('--c2', item.accents?.[1] || '#a855f7');
+    const dot = makeIconEl('spot-dot', { host, letter: item.name, c1: item.accents?.[0] || '#6366f1', c2: item.accents?.[1] || '#a855f7' });
     const body = document.createElement('span');
     body.className = 'spot-body';
     const nm = document.createElement('b');
@@ -1201,15 +1402,43 @@ function renderStorePanel() {
 
 function populateSettings() {
   const siteSel = $('#siteSelect');
-  if (!siteSel.options.length) {
-    siteSel.append(new Option('Nova guia (página inicial)', NEWTAB));
-    for (const s of SITES) {
-      const o = document.createElement('option');
-      o.value = 'https://' + s.host + '/';
-      o.textContent = s.label + ' (' + s.host + ')';
-      siteSel.append(o);
-    }
+  siteSel.innerHTML = '';
+  siteSel.append(new Option('Nova guia (página inicial)', NEWTAB));
+  for (const s of allSites()) {
+    const o = document.createElement('option');
+    o.value = 'https://' + s.host + '/';
+    o.textContent = s.label + ' (' + s.host + ')' + (s.custom ? ' · custom' : '');
+    siteSel.append(o);
+  }
+  if (!siteSel.dataset.bound) {
+    siteSel.dataset.bound = '1';
     siteSel.addEventListener('change', () => { navigate(siteSel.value); state.focus = state.focus?.kind === 'discord-skin' ? null : state.focus; saveState(); renderAll(); });
+  }
+
+  const customBox = $('#customSitesBox');
+  if (customBox) {
+    customBox.innerHTML = '';
+    const customs = state.customSites || [];
+    if (!customs.length) {
+      const e = document.createElement('div');
+      e.className = 'fav-empty';
+      e.textContent = 'Nenhum site personalizado ainda. Use o botão abaixo ou "＋ add url / add website" na busca.';
+      customBox.append(e);
+    }
+    for (const s of customs) {
+      const row = document.createElement('div'); row.className = 'fav-row';
+      const ico = makeIconEl('fav-ico', { host: s.host, letter: s.icon || s.label, c1: s.c1, c2: s.c2 });
+      const main = document.createElement('button'); main.className = 'fav-main'; main.type = 'button';
+      const b = document.createElement('b'); b.textContent = s.label || s.host;
+      const sp = document.createElement('span'); sp.textContent = s.host + ' · tema automático';
+      main.append(b, sp);
+      main.title = 'Abrir site';
+      main.addEventListener('click', () => openSite(s.host));
+      const del = document.createElement('button'); del.className = 'icon-btn'; del.textContent = '×'; del.title = 'Remover site personalizado';
+      del.addEventListener('click', () => { removeCustomSite(s.host); toast(`Site "${s.label}" removido.`); renderAll(); });
+      row.append(ico, main, del);
+      customBox.append(row);
+    }
   }
 
   const swBox = $('#accentSwatches');
@@ -1366,6 +1595,11 @@ function openDetail(item) {
   hero.className = 'modal-hero';
   hero.style.setProperty('--c1', item.accents?.[0] || '#6366f1');
   hero.style.setProperty('--c2', item.accents?.[1] || '#a855f7');
+  const heroHost = themeHostFor(item);
+  if (heroHost) {
+    hero.classList.add('has-ico');
+    hero.append(makeIconEl('modal-hero-ico', { host: heroHost, letter: item.name, c1: item.accents?.[0] || '#6366f1', c2: item.accents?.[1] || '#a855f7' }));
+  }
 
   const title = document.createElement('h2');
   title.className = 'modal-title';
@@ -1503,9 +1737,12 @@ function handleOmniboxSubmit(raw) {
     }
   }
 
+  const addCmd = /^(?:add|adicionar|novo)\s+(?:(?:url|site|website)\s+)?(.+)$/i.exec(q);
+  if (addCmd && /[.\/]/.test(addCmd[1])) { openAddSite(addCmd[1]); return; }
+
   const ql = q.toLowerCase();
-  const site = SITES.find((s) => s.label.toLowerCase() === ql || s.host === ql)
-    || SITES.find((s) => s.label.toLowerCase().includes(ql) || s.host.includes(ql));
+  const site = allSites().find((s) => s.label.toLowerCase() === ql || s.host === ql)
+    || allSites().find((s) => s.label.toLowerCase().includes(ql) || s.host.includes(ql));
   if (site) { openSite(site.host); return; }
 
   const results = searchCatalog(q);
@@ -1527,21 +1764,33 @@ function buildSuggestions(q) {
   const query = q.trim().toLowerCase();
   const out = [];
   if (query && looksLikeUrl(q.trim())) {
-    out.push({ kind: 'url', label: q.trim(), sub: 'Abrir endereço', icon: '↗', c1: '#22c55e', c2: '#0ea5e9', url: q.trim() });
+    out.push({ kind: 'url', label: q.trim(), sub: 'Abrir endereço', icon: '↗', host: normalizeHost(q.trim()), c1: '#22c55e', c2: '#0ea5e9', url: q.trim() });
   }
-  const sites = SITES.filter((s) => !query || `${s.label} ${s.host}`.toLowerCase().includes(query)).slice(0, query ? 5 : 4);
-  for (const s of sites) out.push({ kind: 'site', label: s.label, sub: s.host, icon: s.icon, c1: s.c1, c2: s.c2, host: s.host });
+  const sites = allSites().filter((s) => !query || `${s.label} ${s.host}`.toLowerCase().includes(query)).slice(0, query ? 5 : 5);
+  for (const s of sites) out.push({ kind: 'site', label: s.label, sub: s.host, icon: s.icon, host: s.host, c1: s.c1, c2: s.c2 });
   if (query) {
     for (const i of searchCatalog(q).slice(0, 8)) {
+      const host = themeHostFor(i);
       out.push({
         kind: 'theme', label: i.name,
         sub: `${i.kindLabel} · ${i.source === 'vsthemes' ? 'VThemes' : 'repositório'}`,
         icon: (i.name.trim()[0] || '?').toUpperCase(),
+        host,
         c1: i.accents?.[0] || '#6366f1', c2: i.accents?.[1] || '#a855f7',
         item: i,
       });
     }
   }
+  const raw = q.trim();
+  const addItem = {
+    kind: 'add',
+    label: raw && looksLikeUrl(raw) ? `Adicionar site ${raw}` : 'Add URL / Add website',
+    sub: raw && looksLikeUrl(raw) ? 'salvar como site personalizado e aplicar tema' : 'cadastrar site personalizado com ícone e tema',
+    icon: '＋', host: '', c1: '#c8ff2e', c2: '#3df5ff',
+    url: raw && looksLikeUrl(raw) ? raw : '',
+  };
+  if (query && /^(add|adicionar|novo|nova|site|website|url)/.test(query)) out.unshift(addItem);
+  else out.push(addItem);
   return out;
 }
 
@@ -1553,7 +1802,7 @@ function renderSuggest() {
   suggestIndex = -1;
   box.innerHTML = '';
   if (!list.length) { box.classList.add('hidden'); return; }
-  const labels = { url: 'Endereço', site: q.trim() ? 'Sites simulados' : 'Sites populares', theme: 'Temas e itens da loja' };
+  const labels = { url: 'Endereço', site: q.trim() ? 'Sites' : 'Sites populares', theme: 'Temas e itens da loja', add: 'Add URL / Add website' };
   let last = '';
   list.forEach((s, idx) => {
     if (s.kind !== last) {
@@ -1565,10 +1814,9 @@ function renderSuggest() {
     }
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'suggest-item';
+    b.className = 'suggest-item' + (s.kind === 'add' ? ' suggest-add' : '');
     b.dataset.idx = String(idx);
-    const ico = document.createElement('span'); ico.className = 's-ico'; ico.textContent = s.icon;
-    ico.style.setProperty('--c1', s.c1); ico.style.setProperty('--c2', s.c2);
+    const ico = makeIconEl('s-ico', { host: s.host || '', letter: s.icon || s.label, c1: s.c1, c2: s.c2 });
     const main = document.createElement('span'); main.className = 's-main'; main.textContent = s.label;
     const sub = document.createElement('span'); sub.className = 's-sub'; sub.textContent = s.sub;
     b.append(ico, main, sub);
@@ -1587,12 +1835,14 @@ function hideSuggest() {
 function pickSuggestion(s) {
   if (!s) return;
   hideSuggest();
+  if (s.kind === 'add') { openAddSite(s.url || ''); return; }
   if (s.kind === 'url') {
     const parsed = parseInputUrl(s.url);
     if (parsed) { navigate(parsed.href); state.focus = state.focus?.kind === 'discord-skin' ? null : state.focus; saveState(); renderAll(); }
     return;
   }
   if (s.kind === 'site') { openSite(s.host); return; }
+  if (s.kind === 'add') { openAddSite(s.url || ''); return; }
   const input = $('#urlInput');
   input.value = state.url === NEWTAB ? '' : state.url;
   input.blur();
@@ -1618,7 +1868,7 @@ function toggleFavSite(url) {
   if (i >= 0) { list.splice(i, 1); toast('Site removido dos favoritos.'); }
   else {
     const host = hostOf(url);
-    const s = SITES.find((x) => x.host === host);
+    const s = allSites().find((x) => x.host === host || host.endsWith('.' + x.host));
     list.push({ url, host, label: s ? s.label : host });
     toast('Site adicionado aos favoritos.');
   }
@@ -1635,6 +1885,71 @@ function toggleFavTheme(id) {
   saveState();
   renderAll();
   return saved;
+}
+
+/* ---------- add URL / add website ---------- */
+
+function openAddSite(prefill = '') {
+  const modal = $('#addSiteModal');
+  if (!modal) return;
+  closeDetail();
+  $('#addSiteForm')?.reset();
+  const urlInp = $('#addSiteUrl');
+  if (urlInp) urlInp.value = String(prefill || '').trim();
+  updateAddSiteHint();
+  modal.classList.remove('hidden');
+  setTimeout(() => { urlInp?.focus(); if (urlInp) urlInp.setSelectionRange(urlInp.value.length, urlInp.value.length); }, 30);
+}
+
+function closeAddSite() {
+  $('#addSiteModal')?.classList.add('hidden');
+}
+
+function updateAddSiteHint() {
+  const box = $('#addSiteThemeHint');
+  if (!box) return;
+  const raw = ($('#addSiteUrl')?.value || '').trim();
+  const base = 'add-hint';
+  if (!raw || !looksLikeUrl(raw)) {
+    box.className = base;
+    box.textContent = 'Digite o endereço de qualquer site. O ícone vem do favicon e a extensão aplica o tema CSS por domínio automaticamente.';
+    return;
+  }
+  const parsed = parseInputUrl(raw);
+  if (!parsed || !parsed.host || !parsed.host.includes('.')) {
+    box.className = base + ' warn';
+    box.textContent = 'URL inválida — use algo como exemplo.com ou https://meusite.com/pagina.';
+    return;
+  }
+  const host = normalizeHost(parsed.host);
+  const existing = allSites().find((s) => s.host === host);
+  const theme = themeMatchingUrl(parsed.href);
+  if (existing) {
+    box.className = base + ' ok';
+    box.textContent = `"${existing.label}" já está na lista (${existing.host}).${theme ? ` Tema do catálogo: ${theme.name}.` : ''}`;
+    return;
+  }
+  if (theme) {
+    box.className = base + ' ok';
+    box.textContent = `Tema encontrado no catálogo: ${theme.name}. Ele será aplicado automaticamente pela extensão neste domínio.`;
+    return;
+  }
+  box.className = base;
+  box.textContent = `Novo site: ${host}. Ele entra no deck com favicon e a extensão cria um tema base ativo para o domínio.`;
+}
+
+function submitAddSite() {
+  const raw = ($('#addSiteUrl')?.value || '').trim();
+  const label = ($('#addSiteLabel')?.value || '').trim();
+  if (!raw || !looksLikeUrl(raw)) { toast('Informe uma URL válida (ex.: exemplo.com).'); $('#addSiteUrl')?.focus(); return; }
+  const added = addCustomSite(raw, label);
+  if (!added) { toast('Não foi possível adicionar esse site.'); return; }
+  const theme = themeMatchingUrl(added.href);
+  closeAddSite();
+  if (added.existed) toast(added.isDefault ? `"${added.site.label}" já é um site padrão — abrindo.` : `Site "${added.site.label}" atualizado.`);
+  else toast(`Site "${added.site.label}" adicionado${theme ? ` · tema ${theme.name} encontrado` : ' com tema automático'}.`);
+  renderAll();
+  openSite(added.host);
 }
 
 function hostOf(url) {
@@ -1672,10 +1987,8 @@ function renderFavPanel() {
   }
   for (const s of state.favorites.sites) {
     const row = document.createElement('div'); row.className = 'fav-row';
-    const ico = document.createElement('span'); ico.className = 'fav-ico';
-    const info = SITES.find((x) => x.host === s.host);
-    ico.textContent = info ? info.icon : (s.label || s.host || '?')[0].toUpperCase();
-    if (info) { ico.style.setProperty('--c1', info.c1); ico.style.setProperty('--c2', info.c2); }
+    const info = findSiteInfo(s.host);
+    const ico = makeIconEl('fav-ico', { host: s.host, letter: info?.icon || s.label || s.host || '?', c1: info?.c1, c2: info?.c2 });
     const main = document.createElement('button'); main.className = 'fav-main'; main.type = 'button';
     const b = document.createElement('b'); b.textContent = s.label || s.host;
     const sp = document.createElement('span'); sp.textContent = s.host;
@@ -1697,10 +2010,7 @@ function renderFavPanel() {
   }
   for (const item of savedItems) {
     const row = document.createElement('div'); row.className = 'fav-row';
-    const ico = document.createElement('span'); ico.className = 'fav-ico';
-    ico.textContent = (item.name.trim()[0] || '?').toUpperCase();
-    ico.style.setProperty('--c1', item.accents?.[0] || '#6366f1');
-    ico.style.setProperty('--c2', item.accents?.[1] || '#a855f7');
+    const ico = themeIconEl(item, 'fav-ico');
     const main = document.createElement('button'); main.className = 'fav-main'; main.type = 'button';
     const b = document.createElement('b'); b.textContent = item.name;
     const sp = document.createElement('span'); sp.textContent = `${item.kindLabel} · ${item.source === 'vsthemes' ? 'VThemes' : 'repositório'}`;
@@ -1722,13 +2032,33 @@ function renderFavPanel() {
 function bindChrome() {
   const quick = $('#quickSites');
   for (const host of QUICK) {
+    const info = findSiteInfo(host);
     const b = document.createElement('button');
     b.className = 'quick-site';
-    b.textContent = host.split('.')[0];
+    b.type = 'button';
     b.dataset.host = host;
+    b.title = `Abrir ${info?.label || host} · ${host}`;
+    b.append(makeIconEl('quick-ico', { host, letter: info?.icon || host, c1: info?.c1, c2: info?.c2 }));
+    const label = document.createElement('span');
+    label.textContent = info?.label?.split(' ')[0] || host.split('.')[0];
+    b.append(label);
     b.addEventListener('click', () => openSite(host));
     quick.append(b);
   }
+  const quickAdd = document.createElement('button');
+  quickAdd.className = 'quick-site quick-add';
+  quickAdd.type = 'button';
+  quickAdd.title = 'Add URL / Add website';
+  quickAdd.textContent = '＋ site';
+  quickAdd.addEventListener('click', () => openAddSite(''));
+  quick.append(quickAdd);
+
+  $('#addSiteForm')?.addEventListener('submit', (e) => { e.preventDefault(); submitAddSite(); });
+  $('#addSiteUrl')?.addEventListener('input', updateAddSiteHint);
+  $('#addSiteCancel')?.addEventListener('click', closeAddSite);
+  $('#addSiteClose')?.addEventListener('click', closeAddSite);
+  $('#addSiteModal')?.addEventListener('click', (e) => { if (e.target.id === 'addSiteModal') closeAddSite(); });
+  $('#openAddSite')?.addEventListener('click', () => openAddSite(''));
 
   const urlInput = $('#urlInput');
   const urlForm = $('#urlForm');
@@ -1782,11 +2112,15 @@ function bindChrome() {
   $('#modalClose').addEventListener('click', closeDetail);
   $('#detailModal').addEventListener('click', (e) => { if (e.target.id === 'detailModal') closeDetail(); });
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !$('#detailModal').classList.contains('hidden')) closeDetail();
+    if (e.key === 'Escape') {
+      if (!$('#addSiteModal')?.classList.contains('hidden')) { closeAddSite(); return; }
+      if (!$('#detailModal').classList.contains('hidden')) closeDetail();
+    }
     if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
       const t = e.target;
       const typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
-      if (!typing) { e.preventDefault(); $('#urlInput').focus(); }
+      const modalOpen = !$('#addSiteModal')?.classList.contains('hidden') || !$('#detailModal')?.classList.contains('hidden');
+      if (!typing && !modalOpen) { e.preventDefault(); $('#urlInput').focus(); }
     }
   });
 

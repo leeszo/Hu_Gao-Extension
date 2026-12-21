@@ -1,4 +1,5 @@
 import { matchesUrl } from './lib/usercss.js';
+import { hostFromStyle, siteIconEl } from './lib/siteIcons.js';
 
 const KEY = 'styles';
 const $ = (s) => document.querySelector(s);
@@ -37,6 +38,10 @@ function render() {
   for (const s of relevant) {
     const row = document.createElement('label');
     row.className = 'item' + (s.enabled ? '' : ' muted');
+    if (s.category !== 'cursor') {
+      const styleHost = hostFromStyle(s);
+      if (styleHost) row.append(siteIconEl(styleHost, s.name, 'pop-ico'));
+    }
     const meta = document.createElement('div');
     meta.className = 'meta';
     const name = document.createElement('div');
@@ -70,9 +75,20 @@ async function init() {
   } catch {}
   $('#siteName').textContent = host || 'Página interna';
   $('#siteUrl').textContent = url || 'Estilos não se aplicam a páginas do navegador';
+  const iconHost = $('#siteIcon');
+  if (iconHost) {
+    iconHost.innerHTML = '';
+    iconHost.append(siteIconEl(host, host || '?', 'site-icon'));
+  }
   await loadStyles();
   render();
 
+  $('#addSiteUrl').addEventListener('click', () => {
+    const raw = window.prompt('URL do site para adicionar (ex.: exemplo.com ou https://meusite.com):', host || '');
+    if (!raw || !raw.trim()) return;
+    chrome.tabs.create({ url: chrome.runtime.getURL('options.html#styles?add=' + encodeURIComponent(raw.trim())) });
+    window.close();
+  });
   $('#newForSite').addEventListener('click', () => {
     chrome.tabs.create({ url: chrome.runtime.getURL(`options.html#editor?host=${encodeURIComponent(host)}`) });
     window.close();

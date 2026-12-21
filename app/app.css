@@ -1175,3 +1175,133 @@ input[type="range"] { accent-color: var(--accent); }
   :root[data-layout="focus"] .workspace { grid-template-columns: minmax(0, 1fr) 360px; }
   :root[data-layout="focus"] .rail { display: none; }
 }
+
+/* ---------- ícones de sites (favicon real + fallback letra/gradiente) ---------- */
+.site-ico {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  overflow: hidden;
+  flex: 0 0 auto;
+  background: linear-gradient(135deg, var(--c1, #6366f1), var(--c2, #a855f7));
+}
+.site-ico > b {
+  position: relative;
+  z-index: 0;
+  font: 700 10px/1 ui-monospace, "Cascadia Code", Consolas, monospace;
+  color: #000;
+  opacity: .88;
+  pointer-events: none;
+  user-select: none;
+}
+.site-ico > img {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: inherit;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .45));
+}
+.suggest-item .s-ico { font-size: 10px; }
+.suggest-item .s-ico > b, .fav-row .fav-ico > b { font-size: 10px; }
+.suggest-item.suggest-add .s-ico { font-size: 12px; }
+.suggest-item.suggest-add .s-ico > b { font-size: 12px; color: #000; opacity: 1; }
+.suggest-item.suggest-add .s-main { color: var(--accent); }
+.suggest-item.suggest-add { border-color: rgba(200, 255, 46, .22); margin-top: 2px; }
+.suggest-item.suggest-add:hover, .suggest-item.suggest-add.active { border-color: rgba(200, 255, 46, .55); box-shadow: inset 2px 0 0 var(--accent); }
+
+/* quick sites com ícone + botão add */
+.quick-sites { align-items: center; }
+.quick-site {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px 2px 3px;
+}
+.quick-site::before, .quick-site::after { content: none; }
+.quick-site .quick-ico { width: 14px; height: 14px; border-radius: 2px; }
+.quick-site .quick-ico > b { font-size: 7.5px; }
+.quick-site.quick-add {
+  color: var(--accent);
+  border-color: rgba(200, 255, 46, .35);
+  background: rgba(200, 255, 46, .05);
+  padding: 2px 7px;
+  font-weight: 700;
+}
+.quick-site.quick-add:hover { color: #000; background: var(--accent); border-color: var(--accent); }
+
+/* miniaturas da loja com ícone do site */
+.store-thumb.has-ico { display: grid; place-items: center; }
+.store-thumb .store-ico {
+  position: relative;
+  z-index: 1;
+  width: 21px;
+  height: 21px;
+  border-radius: 4px;
+  box-shadow: 0 2px 7px rgba(0, 0, 0, .45), inset 0 0 0 1px rgba(255, 255, 255, .14);
+}
+.store-thumb .store-ico > b { font-size: 9px; }
+.store-thumb.has-ico::after { opacity: .55; }
+:root[data-layout="compact"] .store-thumb .store-ico { width: 18px; height: 18px; }
+:root[data-layout="compact"] .store-thumb .store-ico > b { font-size: 8px; }
+
+/* destaque da loja: bolinha com favicon */
+.spot-dot { display: inline-grid; }
+.spot-dot > b { font-size: 7.5px; }
+
+/* hero do modal com ícone grande */
+.modal-hero.has-ico { display: grid; place-items: center; }
+.modal-hero .modal-hero-ico {
+  position: relative;
+  z-index: 2;
+  width: 76px;
+  height: 76px;
+  border-radius: 16px;
+  box-shadow: 0 16px 42px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(255, 255, 255, .18);
+}
+.modal-hero .modal-hero-ico > b { font-size: 30px; }
+.modal-hero .modal-hero-ico > img { padding: 9px; }
+
+/* modal add url / add website */
+.add-card { width: min(480px, 100%); }
+.add-card .modal-desc { margin-bottom: 13px; }
+.add-form { display: flex; flex-direction: column; gap: 10px; }
+.add-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 1.1px;
+  color: #8f8f86;
+}
+.add-form input[type="text"] {
+  width: 100%;
+  background: #000;
+  border: 1px solid #1e1e1e;
+  border-radius: 3px;
+  padding: 9px 10px;
+  font-size: 11.5px;
+  text-transform: none;
+  letter-spacing: 0;
+  color: #f0f0ea;
+}
+.add-form input[type="text"]:focus { border-color: var(--accent); }
+.add-hint {
+  min-height: 36px;
+  font-size: 9.5px;
+  line-height: 1.55;
+  color: #8a8a80;
+  background: #080808;
+  border: 1px solid #171717;
+  border-left: 2px solid var(--accent-2);
+  border-radius: 2px;
+  padding: 8px 10px;
+}
+.add-hint.ok { border-left-color: var(--accent); color: #cfcfc7; }
+.add-hint.warn { border-left-color: #ef4444; color: #f0b4b4; }
+.add-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 2px; }
+.add-actions .btn { padding: 7px 12px; font-size: 9px; }
+#customSitesBox .fav-main b { text-transform: none; }

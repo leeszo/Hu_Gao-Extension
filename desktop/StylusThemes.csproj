@@ -40,6 +40,10 @@
     <EmbeddedResource Include="..\.github\**\*" LogicalName="repo/.github/%(RecursiveDir)%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\README.md" LogicalName="repo/README.md" />
     <EmbeddedResource Include="..\package.json" LogicalName="repo/package.json" />
+    <EmbeddedResource Include="..\.gitignore" LogicalName="repo/.gitignore" />
+    <EmbeddedResource Include="Program.cs" LogicalName="repo/desktop/Program.cs" />
+    <EmbeddedResource Include="StylusThemes.csproj" LogicalName="repo/desktop/StylusThemes.csproj" />
+    <EmbeddedResource Include="app.ico" LogicalName="repo/desktop/app.ico" />
   </ItemGroup>
 
 </Project>

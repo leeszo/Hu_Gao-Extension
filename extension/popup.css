@@ -30,15 +30,37 @@ body {
 .site {
   margin: 0 12px 10px; padding: 10px 12px;
   background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
-  position: relative;
+  position: relative; display: flex; align-items: center; gap: 10px;
 }
+.site-info { flex: 1; min-width: 0; }
 .site-name { font-weight: 600; font-size: 14px; }
 .site-url { color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .badge {
-  position: absolute; top: 10px; right: 10px;
+  flex: 0 0 auto;
   font-size: 10px; padding: 2px 7px; border-radius: 99px;
   background: rgba(139, 92, 246, .18); color: #c4b5fd; border: 1px solid rgba(139, 92, 246, .35);
 }
+.site-icon {
+  width: 36px; height: 36px; border-radius: 10px; flex: 0 0 auto;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .35), inset 0 0 0 1px rgba(255, 255, 255, .12);
+}
+.site-icon > b { font-size: 15px; }
+.site-icon > img { padding: 5px; }
+.site-ico {
+  position: relative; display: inline-grid; place-items: center; overflow: hidden; flex: 0 0 auto;
+  background: linear-gradient(135deg, var(--c1, #8b5cf6), var(--c2, #22d3ee));
+}
+.site-ico > b {
+  position: relative; z-index: 0; font: 700 11px/1 ui-monospace, Consolas, monospace;
+  color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .5);
+}
+.site-ico > img {
+  position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%;
+  object-fit: contain; border-radius: inherit;
+}
+.pop-ico { width: 24px; height: 24px; border-radius: 7px; }
+.pop-ico > b { font-size: 10px; }
+.pop-ico > img { padding: 3px; }
 .list { padding: 0 12px; display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow: auto; }
 .item {
   display: flex; align-items: center; gap: 10px;
@@ -73,4 +95,23 @@ button.primary {
   padding: 10px; box-shadow: 0 6px 18px rgba(124, 58, 237, .35);
 }
 button.ghost { background: transparent; padding: 6px 10px; font-size: 12px; }
+button.primary.add { background: linear-gradient(135deg, #0891b2, #7c3aed); box-shadow: 0 6px 18px rgba(8, 145, 178, .3); }
 .row button { flex: 1; }
+
+/* ícones de sites + add site por URL */
+.site { display: flex; align-items: center; gap: 10px; }
+.site-info { flex: 1; min-width: 0; }
+.badge { position: static; flex: 0 0 auto; }
+.site-icon-host { display: inline-grid; flex: 0 0 auto; }
+.site-ico {
+  position: relative; display: inline-grid; place-items: center; overflow: hidden; flex: 0 0 auto;
+  background: linear-gradient(135deg, var(--c1, #8b5cf6), var(--c2, #22d3ee)); border-radius: 10px;
+}
+.site-ico > b { position: relative; z-index: 0; font: 700 13px/1 ui-monospace, Consolas, monospace; color: #fff; }
+.site-ico > img { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: contain; padding: 4px; border-radius: inherit; }
+.site-icon { width: 36px; height: 36px; border-radius: 10px; }
+.site-icon > b { font-size: 15px; }
+.item .pop-ico { width: 24px; height: 24px; border-radius: 7px; }
+.item .pop-ico > b { font-size: 10px; }
+.item .pop-ico > img { padding: 3px; }
+button.primary.add { background: linear-gradient(135deg, #0e7490, #0ea5e9); box-shadow: 0 6px 18px rgba(14, 165, 233, .25); }

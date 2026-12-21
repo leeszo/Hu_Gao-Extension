@@ -1,4 +1,5 @@
-import { parseMetadata, parseBlocks, normalizeUsercss } from './lib/usercss.js';
+import { parseMetadata, parseBlocks, normalizeUsercss, matchesUrl } from './lib/usercss.js';
+import { normalizeHost, siteHostForItem, hostFromStyle, siteIconEl } from './lib/siteIcons.js';
 
 const KEY = 'styles';
 const $ = (s) => document.querySelector(s);
@@ -153,8 +154,11 @@ function renderStyles() {
     const sw = h('label', { class: 'switch' },
       h('input', { type: 'checkbox', checked: s.enabled, onchange: (e) => toggleStyle(s.id, e.target.checked) }),
       h('span', { class: 'slider' }));
+    const icon = s.category === 'cursor'
+      ? h('div', { class: 'swatch' })
+      : siteIconEl(hostFromStyle(s), s.name || '?', 'swatch');
     list.append(h('div', { class: 'style-card' + (s.category === 'cursor' ? ' cursor' : '') },
-      h('div', { class: 'swatch' }),
+      icon,
       h('div', { class: 'info' },
         h('div', { class: 'title' }, s.name || 'Sem nome',
           h('span', { class: 'pill' }, s.category === 'cursor' ? 'cursor' : 'site'),
@@ -334,9 +338,13 @@ function renderStore() {
       item.source === 'vsthemes' ? 'Ver no VThemes' : 'Ver no repo'));
 
     const metaBits = [item.kindLabel, item.section, ...(item.tags || []).slice(0, 2)];
+    const isSiteTheme = item.kind === 'site-theme';
+    const host = isSiteTheme ? siteHostForItem(item) : '';
+    const thumb = h('div', { class: 'theme-thumb' + (isSiteTheme ? ' has-ico' : ''), style: `--c1:${item.accents?.[0] || '#6366f1'};--c2:${item.accents?.[1] || '#a855f7'}` },
+      isSiteTheme ? siteIconEl(host, item.name, 'store-ico', { c1: item.accents?.[0], c2: item.accents?.[1] }) : null,
+      h('span', { class: 'kind' }, item.kindLabel));
     frag.append(h('article', { class: 'theme-card' },
-      h('div', { class: 'theme-thumb', style: `--c1:${item.accents?.[0] || '#6366f1'};--c2:${item.accents?.[1] || '#a855f7'}` },
-        h('span', { class: 'kind' }, item.kindLabel)),
+      thumb,
       h('div', { class: 'theme-body' },
         h('div', { class: 'theme-name' }, item.name),
         h('div', { class: 'theme-meta' }, metaBits.map((m) => h('span', {}, m))),
@@ -365,6 +373,7 @@ async function installCatalogItem(item, btn) {
   }
   const style = {
     id: uid(), name: item.name, category: 'site', code: code || '', enabled: true,
+    host: item.kind === 'site-theme' ? siteHostForItem(item) : '',
     sourceId: item.id, sourceUrl: item.sourceUrl, values: {}, createdAt: Date.now(), updatedAt: Date.now(),
   };
   state.styles.unshift(style);
@@ -380,9 +389,10 @@ function seedFromCatalog() {
   if (!state.catalog) return [];
   const existing = new Set(state.styles.map((s) => s.sourceId).filter(Boolean));
   return state.catalog.items
-    .filter((i) => i.kind === 'site-theme' && !i.urlOnly && i.code && i.section === 'principais' && !existing.has(i.id))
+    .filter((i) => i.kind === 'site-theme' && !i.urlOnly && i.code && (i.section === 'principais' || i.section === 'loja') && !existing.has(i.id))
     .map((i) => ({
-      id: uid(), name: i.name, category: 'site', code: i.code, enabled: false,
+      id: uid(), name: i.name, category: 'site', code: i.code, enabled: true,
+      host: siteHostForItem(i),
       sourceId: i.id, sourceUrl: i.sourceUrl, values: {}, createdAt: Date.now(), updatedAt: Date.now(),
     }));
 }
@@ -394,7 +404,119 @@ async function restoreSeeds() {
   await persist();
   renderStyles();
   renderStore();
-  toast(`${seeds.length} exemplos restaurados.`);
+  toast(`${seeds.length} exemplos restaurados e ativados.`);
+}
+
+/* ---------- add URL / add website ---------- */
+
+function parseSiteUrl(raw) {
+  const value = String(raw || '').trim();
+  if (!value) return null;
+  try {
+    const u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(value) ? value : 'https://' + value);
+    if (!/^https?:$/.test(u.protocol)) return null;
+    const host = normalizeHost(u.hostname);
+    if (!host || !host.includes('.')) return null;
+    return { host, href: u.href };
+  } catch {
+    return null;
+  }
+}
+
+let catalogPromise = null;
+async function ensureCatalog() {
+  if (state.catalog) return state.catalog;
+  if (!catalogPromise) {
+    catalogPromise = fetch(chrome.runtime.getURL('data/catalog.json'))
+      .then((res) => res.json())
+      .then((cat) => { state.catalog = cat; renderStore(); return cat; })
+      .catch(() => null)
+      .finally(() => { catalogPromise = null; });
+  }
+  return catalogPromise;
+}
+
+async function addSiteByUrl(rawUrl) {
+  const parsed = parseSiteUrl(rawUrl);
+  if (!parsed) { toast('URL inválida. Ex.: exemplo.com'); return; }
+  const { host, href } = parsed;
+  const catalog = await ensureCatalog();
+  const item = (catalog?.items || []).find((i) => {
+    if (i.kind !== 'site-theme') return false;
+    const byDomain = (i.domains || []).some((d) => {
+      const dh = normalizeHost(d);
+      return dh.includes('.') && (host === dh || host.endsWith('.' + dh));
+    });
+    return byDomain || (i.code && matchesUrl(i.code, href));
+  });
+
+  if (item) {
+    const existing = state.styles.find((s) => s.sourceId === item.id);
+    if (existing) {
+      if (!existing.enabled) {
+        existing.enabled = true;
+        existing.updatedAt = Date.now();
+        await persist();
+        renderStyles();
+        renderStore();
+        toast(`"${item.name}" ativado para ${host}.`);
+      } else {
+        toast(`"${item.name}" já está ativo para ${host}.`);
+      }
+      return;
+    }
+    let code = item.code;
+    if (!code && item.urlOnly) {
+      try {
+        const res = await fetch(item.sourceUrl);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        code = await res.text();
+      } catch (e) {
+        toast(`Falha ao baixar "${item.name}": ${e.message}`);
+        return;
+      }
+    }
+    if (!code) code = templateForHost(host);
+    state.styles.unshift({
+      id: uid(), name: item.name, category: 'site', code, enabled: true,
+      host: siteHostForItem(item) || host,
+      sourceId: item.id, sourceUrl: item.sourceUrl, values: {}, createdAt: Date.now(), updatedAt: Date.now(),
+    });
+    await persist();
+    renderStyles();
+    renderStore();
+    toast(`"${item.name}" instalado e ativado para ${host}.`);
+    return;
+  }
+
+  const existing = state.styles.find((s) => s.category !== 'cursor' && hostFromStyle(s) === host);
+  if (existing) {
+    if (!existing.enabled) {
+      existing.enabled = true;
+      existing.updatedAt = Date.now();
+      await persist();
+      renderStyles();
+      renderStore();
+      toast(`Tema para ${host} ativado.`);
+    } else {
+      toast(`Já existe um tema ativo para ${host}.`);
+    }
+    return;
+  }
+  state.styles.unshift({
+    id: uid(), name: `Meu tema — ${host}`, category: 'site', code: templateForHost(host), enabled: true,
+    host, values: {}, createdAt: Date.now(), updatedAt: Date.now(),
+  });
+  await persist();
+  renderStyles();
+  renderStore();
+  toast(`Site ${host} adicionado com tema base ativo.`);
+}
+
+async function promptAddSite() {
+  const url = promptText('URL do site para adicionar (ex.: exemplo.com ou https://meusite.com/pagina)');
+  if (!url) return;
+  await addSiteByUrl(url);
 }
 
 async function importBackupFile(file) {
@@ -409,7 +531,7 @@ async function importBackupFile(file) {
       if (!s || typeof s.code !== 'string') continue;
       state.styles.unshift({
         id: uid(), name: String(s.name || 'Estilo importado'), category: s.category === 'cursor' ? 'cursor' : 'site',
-        code: s.code, enabled: !!s.enabled, values: s.values || {}, sourceId: s.sourceId, sourceUrl: s.sourceUrl,
+        code: s.code, enabled: !!s.enabled, host: s.host || '', values: s.values || {}, sourceId: s.sourceId, sourceUrl: s.sourceUrl,
         createdAt: Date.now(), updatedAt: Date.now(),
       });
       added++;
@@ -452,6 +574,7 @@ async function init() {
   topActions.innerHTML = '';
   topActions.append(
     h('button', { class: 'btn primary', onclick: () => { location.hash = '#editor'; openEditor(null, ''); } }, '+ Novo estilo'),
+    h('button', { class: 'btn', onclick: promptAddSite }, '+ Add site por URL'),
     h('button', { class: 'btn', onclick: () => {
       const url = promptText('URL de um arquivo .user.css (ex.: https://userstyles.world/api/style/292.user.css)');
       if (!url) return;
@@ -497,6 +620,12 @@ async function init() {
 
   window.addEventListener('hashchange', () => {
     const { view, params } = parseHash();
+    const addRaw = params.get('add');
+    if (addRaw) {
+      history.replaceState(null, '', location.pathname + location.search + '#styles');
+      addSiteByUrl(addRaw);
+      return;
+    }
     if (view === 'editor' && params.get('host')) {
       state.editingId = null;
       openEditor(null, params.get('host'));
@@ -510,6 +639,11 @@ async function init() {
   setView(view, params);
   renderStyles();
   renderStore();
+  const addUrl = params.get('add');
+  if (addUrl) {
+    history.replaceState(null, '', location.pathname + location.search + '#styles');
+    addSiteByUrl(addUrl);
+  }
 }
 
 async function importFromUrl(url) {

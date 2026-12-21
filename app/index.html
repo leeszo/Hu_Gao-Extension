@@ -34,7 +34,7 @@
         <div class="urlbar-wrap">
           <form id="urlForm" class="urlbar" autocomplete="off">
             <span class="prompt-mark">❯</span>
-            <input id="urlInput" type="text" spellcheck="false" placeholder="busque site ou tema — ex.: anime, cursor, github" aria-label="Buscar site ou tema">
+            <input id="urlInput" type="text" spellcheck="false" placeholder="busque site ou tema — ex.: anime, cursor, github · add url / add website" aria-label="Buscar site ou tema">
             <span class="kbd-hint">/</span>
           </form>
           <div id="urlSuggest" class="suggest hidden"></div>
@@ -143,6 +143,12 @@
           </div>
 
           <div class="group">
+            <h3>Meus sites · add url / add website</h3>
+            <div id="customSitesBox" class="fav-list"></div>
+            <button id="openAddSite" class="btn small primary" type="button">＋ add url / add website</button>
+          </div>
+
+          <div class="group">
             <h3>Wallpaper (assets do repositório)</h3>
             <label class="row">Imagem
               <select id="wallpaperSelect"></select>
@@ -186,6 +192,27 @@
     <div class="modal-card">
       <button id="modalClose" class="modal-close" title="Fechar">×</button>
       <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div id="addSiteModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="addSiteTitle">
+    <div class="modal-card add-card">
+      <button id="addSiteClose" class="modal-close" title="Fechar">×</button>
+      <h2 class="modal-title" id="addSiteTitle">＋ add url / add website</h2>
+      <p class="modal-desc">Cadastre qualquer site pelo endereço. Ele entra no deck, na busca e nos favoritos com o favicon real — e a extensão aplica o tema CSS automaticamente por domínio.</p>
+      <form id="addSiteForm" class="add-form" autocomplete="off">
+        <label>URL do site
+          <input id="addSiteUrl" type="text" placeholder="ex.: exemplo.com ou https://meusite.com/pagina" spellcheck="false" required>
+        </label>
+        <label>Nome do site (opcional)
+          <input id="addSiteLabel" type="text" placeholder="ex.: Meu portal" maxlength="40">
+        </label>
+        <div id="addSiteThemeHint" class="add-hint"></div>
+        <div class="add-actions">
+          <button id="addSiteCancel" type="button" class="btn ghost">Cancelar</button>
+          <button type="submit" class="btn primary">Adicionar e abrir</button>
+        </div>
+      </form>
     </div>
   </div>
 

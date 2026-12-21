@@ -35,6 +35,7 @@ internal sealed class MainForm : Form
     public MainForm()
     {
         Text = "Stylus Themes // Visual Deck";
+        try { Icon = Icon.ExtractAssociatedIcon(Environment.ProcessPath ?? Application.ExecutablePath); } catch { }
         Width = 1440;
         Height = 920;
         MinimumSize = new Size(920, 620);
