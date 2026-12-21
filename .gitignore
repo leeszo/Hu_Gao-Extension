@@ -1,0 +1,4 @@
+# Saídas de build do app desktop
+desktop/bin/
+desktop/obj/
+dist/

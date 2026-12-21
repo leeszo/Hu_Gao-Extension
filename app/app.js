@@ -1,4 +1,5 @@
-import { parseBlocks, compileForUrl, matchesUrl } from './lib/usercss.js';
+// Script clássico: funciona em file:// e dentro do .exe, sem servidor.
+const { parseBlocks, compileForUrl, matchesUrl } = window.UserCSS || {};
 
 const $ = (s) => document.querySelector(s);
 const frame = $('#pageFrame');
@@ -88,14 +89,14 @@ const state = {
   wallpaper: { asset: 'Videos/Fallen_Angel_Girl.webp', mode: 'kenburns', overlay: 42, blur: 0, simulated: null },
   cursor: 'default',
   customCursors: {},
-  appearance: { accent: 'acid', reduceMotion: false },
+  appearance: { accent: 'acid', reduceMotion: false, layout: 'deck' },
   favorites: { sites: [], themes: [] },
   focus: null,
   panel: 'loja',
   store: { kind: 'all', section: 'all', q: '' },
 };
 
-const STORAGE_KEY = 'stylus-themes-app-state-v4';
+const STORAGE_KEY = 'stylus-themes-app-state-v5';
 
 const ACCENTS = [
   ['acid', 'Ácido', '#c8ff2e', '#3df5ff'],
@@ -118,8 +119,9 @@ function loadState() {
     const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
     if (raw) Object.assign(state, raw, { catalog: state.catalog });
   } catch {}
-  state.appearance = { accent: 'acid', reduceMotion: false, ...(state.appearance || {}) };
+  state.appearance = { accent: 'acid', reduceMotion: false, layout: 'deck', ...(state.appearance || {}) };
   if (!ACCENTS.some(([id]) => id === state.appearance.accent)) state.appearance.accent = 'acid';
+  if (!['deck', 'compact', 'focus'].includes(state.appearance.layout)) state.appearance.layout = 'deck';
   state.favorites = { sites: [], themes: [], ...(state.favorites || {}) };
   if (!Array.isArray(state.favorites.sites)) state.favorites.sites = [];
   if (!Array.isArray(state.favorites.themes)) state.favorites.themes = [];
@@ -127,8 +129,9 @@ function loadState() {
 }
 
 function applyAppearance() {
-  const ap = state.appearance || (state.appearance = { accent: 'acid', reduceMotion: false });
+  const ap = state.appearance || (state.appearance = { accent: 'acid', reduceMotion: false, layout: 'deck' });
   document.documentElement.dataset.accent = ap.accent || 'acid';
+  document.documentElement.dataset.layout = ap.layout || 'deck';
   document.documentElement.classList.toggle('reduce-motion', !!ap.reduceMotion);
 }
 
@@ -1026,6 +1029,109 @@ function clearFocus() {
   renderAll();
 }
 
+const STORE_KIND_ORDER = ['site-theme', 'wallpaper', 'live-wallpaper', 'discord-skin', 'cursor'];
+const STORE_KIND_LABEL = {
+  'site-theme': 'Sites',
+  'wallpaper': 'Wallpapers',
+  'live-wallpaper': 'Rotativos',
+  'discord-skin': 'Skins Discord',
+  'cursor': 'Cursores',
+};
+
+function storeCard(item, index, focused) {
+  const card = document.createElement('article');
+  card.className = 'store-card' + (focused ? ' focused' : '');
+  const thumb = document.createElement('div');
+  thumb.className = 'store-thumb';
+  thumb.dataset.idx = String(index + 1).padStart(3, '0');
+  thumb.style.setProperty('--c1', item.accents?.[0] || '#6366f1');
+  thumb.style.setProperty('--c2', item.accents?.[1] || '#a855f7');
+
+  const info = document.createElement('div');
+  info.className = 'store-info';
+  const name = document.createElement('div');
+  name.className = 'store-name';
+  name.textContent = item.name;
+  name.title = 'Ver detalhes';
+  name.addEventListener('click', () => openDetail(item));
+  const meta = document.createElement('div');
+  meta.className = 'store-meta';
+  meta.textContent = [item.kindLabel, item.section, (item.tags || [])[0]].filter(Boolean).join(' · ');
+
+  const actions = document.createElement('div');
+  actions.className = 'store-actions';
+  if (item.kind === 'site-theme' && !item.urlOnly && item.code) {
+    const apply = document.createElement('button');
+    apply.className = 'btn small' + (focused ? ' focused' : ' primary');
+    apply.textContent = focused ? 'aplicado' : 'aplicar';
+    apply.title = 'Aplicar no simulador';
+    apply.addEventListener('click', () => applyCatalogItem(item));
+    const dl = document.createElement('button');
+    dl.className = 'btn small ghost';
+    dl.textContent = 'baixar';
+    dl.title = 'Baixar .user.css';
+    dl.addEventListener('click', () => downloadFile(item.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.user.css', item.code));
+    actions.append(apply, dl);
+  } else {
+    const sim = document.createElement('button');
+    sim.className = 'btn small' + (focused ? ' focused' : ' primary');
+    sim.textContent = 'simular';
+    sim.title = 'Simular no deck';
+    sim.addEventListener('click', () => applyCatalogItem(item));
+    const link = document.createElement('a');
+    link.className = 'btn small ghost';
+    link.href = item.source === 'vsthemes' ? item.sourceUrl : `https://github.com/leeszo/Stylus-Themes-Websites/blob/main/${encodeURI(item.sourceUrl)}`;
+    link.target = '_blank'; link.rel = 'noopener';
+    link.textContent = item.source === 'vsthemes' ? 'vthemes' : 'origem';
+    link.title = 'Abrir origem';
+    actions.append(sim, link);
+  }
+
+  thumb.title = 'Ver detalhes';
+  thumb.addEventListener('click', () => openDetail(item));
+  info.append(name, meta, actions);
+  card.append(thumb, info);
+  return card;
+}
+
+function renderSiteSpotlight() {
+  const box = $('#siteSpotlight');
+  if (!box) return;
+  const q = state.store.q.trim();
+  const show = state.store.kind === 'all' && state.store.section === 'all' && !q;
+  box.classList.toggle('hidden', !show);
+  if (!show) { box.innerHTML = ''; return; }
+  const sites = state.catalog.items.filter((i) => i.kind === 'site-theme');
+  box.innerHTML = '';
+  const head = document.createElement('div');
+  head.className = 'spot-head';
+  head.innerHTML = `<span>// sites em destaque</span><span>${sites.length} temas</span>`;
+  const grid = document.createElement('div');
+  grid.className = 'spot-grid';
+  for (const item of sites) {
+    const host = (item.domains || []).find((d) => d && !d.includes('*')) || '';
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'spot';
+    b.title = `${item.name}${host ? ' · ' + host : ''}`;
+    const dot = document.createElement('span');
+    dot.className = 'spot-dot';
+    dot.style.setProperty('--c1', item.accents?.[0] || '#6366f1');
+    dot.style.setProperty('--c2', item.accents?.[1] || '#a855f7');
+    const body = document.createElement('span');
+    body.className = 'spot-body';
+    const nm = document.createElement('b');
+    nm.textContent = item.name;
+    const hs = document.createElement('span');
+    hs.textContent = host || item.kindLabel;
+    body.append(nm, hs);
+    b.append(dot, body);
+    b.addEventListener('click', () => openDetail(item));
+    grid.append(b);
+  }
+  box.append(head, grid);
+}
+
 function renderStorePanel() {
   if (!state.catalog) return;
   const chipBox = $('#kindChips');
@@ -1056,70 +1162,40 @@ function renderStorePanel() {
     return `${i.name} ${i.kindLabel} ${i.section} ${(i.tags || []).join(' ')} ${(i.domains || []).join(' ')}`.toLowerCase().includes(q);
   });
 
+  renderSiteSpotlight();
+
   const list = $('#storeList');
   list.innerHTML = '';
   if (!items.length) {
     list.innerHTML = '<div class="hint" style="padding:18px;text-align:center">Nada encontrado com esse filtro.</div>';
     return;
   }
-  const frag = document.createDocumentFragment();
+
+  const groups = [];
+  if (state.store.kind === 'all' && !q) {
+    for (const kind of STORE_KIND_ORDER) {
+      const subset = items.filter((i) => i.kind === kind);
+      if (subset.length) groups.push([kind, subset]);
+    }
+  } else {
+    groups.push([null, items]);
+  }
+
   const isFocused = (i) => state.focus?.id === i.id || (i.kind === 'site-theme' && state.siteThemeId === i.id);
-  items.forEach((item, index) => {
-    const card = document.createElement('article');
-    card.className = 'store-card' + (isFocused(item) ? ' focused' : '');
-    const thumb = document.createElement('div');
-    thumb.className = 'store-thumb';
-    thumb.dataset.idx = String(index + 1).padStart(3, '0');
-    thumb.style.setProperty('--c1', item.accents?.[0] || '#6366f1');
-    thumb.style.setProperty('--c2', item.accents?.[1] || '#a855f7');
-
-    const info = document.createElement('div');
-    info.className = 'store-info';
-    const name = document.createElement('div');
-    name.className = 'store-name';
-    name.textContent = item.name;
-    const tags = document.createElement('div');
-    tags.className = 'store-tags';
-    for (const t of [item.kindLabel, item.section, ...(item.tags || []).slice(0, 2)]) {
-      const s = document.createElement('span'); s.textContent = t; tags.append(s);
+  const frag = document.createDocumentFragment();
+  let index = 0;
+  for (const [kind, subset] of groups) {
+    if (kind) {
+      const gh = document.createElement('div');
+      gh.className = 'store-group-head';
+      gh.innerHTML = `<span>${STORE_KIND_LABEL[kind] || kind}</span><i></i><em>${subset.length}</em>`;
+      frag.append(gh);
     }
-    const actions = document.createElement('div');
-    actions.className = 'store-actions';
-
-    if (item.kind === 'site-theme' && !item.urlOnly && item.code) {
-      const apply = document.createElement('button');
-      apply.className = 'btn small' + (isFocused(item) ? ' focused' : ' primary');
-      apply.textContent = isFocused(item) ? 'Aplicado' : 'Aplicar no simulador';
-      apply.addEventListener('click', () => applyCatalogItem(item));
-      actions.append(apply);
-      const dl = document.createElement('button');
-      dl.className = 'btn small ghost';
-      dl.textContent = 'Baixar .user.css';
-      dl.addEventListener('click', () => downloadFile(item.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.user.css', item.code));
-      actions.append(dl);
-    } else {
-      const sim = document.createElement('button');
-      sim.className = 'btn small' + (isFocused(item) ? ' focused' : ' primary');
-      sim.textContent = 'Simular';
-      sim.addEventListener('click', () => applyCatalogItem(item));
-      actions.append(sim);
-      const link = document.createElement('a');
-      link.className = 'btn small ghost';
-      link.href = item.source === 'vsthemes' ? item.sourceUrl : `https://github.com/leeszo/Stylus-Themes-Websites/blob/main/${encodeURI(item.sourceUrl)}`;
-      link.target = '_blank'; link.rel = 'noopener';
-      link.textContent = item.source === 'vsthemes' ? 'VThemes' : 'Origem';
-      actions.append(link);
+    for (const item of subset) {
+      frag.append(storeCard(item, index, isFocused(item)));
+      index++;
     }
-
-    thumb.title = 'Ver detalhes';
-    thumb.addEventListener('click', () => openDetail(item));
-    name.title = 'Ver detalhes';
-    name.style.cursor = 'pointer';
-    name.addEventListener('click', () => openDetail(item));
-    info.append(name, tags, actions);
-    card.append(thumb, info);
-    frag.append(card);
-  });
+  }
   list.append(frag);
 }
 
@@ -1158,6 +1234,26 @@ function populateSettings() {
   }
   const motion = $('#motionToggle');
   if (motion) motion.checked = !!state.appearance.reduceMotion;
+
+  const layoutPicks = $('#layoutPicks');
+  if (layoutPicks) {
+    layoutPicks.innerHTML = '';
+    for (const [id, label] of [['deck', 'Deck'], ['compact', 'Compacto'], ['focus', 'Foco']]) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'layout-pick' + (state.appearance.layout === id ? ' active' : '');
+      b.textContent = label;
+      b.title = 'Layout ' + label;
+      b.addEventListener('click', () => {
+        state.appearance.layout = id;
+        saveState();
+        applyAppearance();
+        populateSettings();
+        toast('Layout ' + label + ' aplicado.');
+      });
+      layoutPicks.append(b);
+    }
+  }
 
   document.querySelectorAll('.quick-site').forEach((b) => {
     b.classList.toggle('active', b.dataset.host === hostOf(state.url));
@@ -1670,6 +1766,19 @@ function bindChrome() {
     composePage();
   });
 
+  $('#resetTheme').addEventListener('click', () => {
+    state.appearance = { accent: 'acid', reduceMotion: false, layout: 'deck' };
+    state.wallpaper.overlay = 42;
+    state.wallpaper.blur = 0;
+    state.wallpaper.mode = 'kenburns';
+    saveState();
+    applyAppearance();
+    applyWallpaperLayer();
+    composePage();
+    populateSettings();
+    toast('Tema padrão AMOLED restaurado.');
+  });
+
   $('#modalClose').addEventListener('click', closeDetail);
   $('#detailModal').addEventListener('click', (e) => { if (e.target.id === 'detailModal') closeDetail(); });
   window.addEventListener('keydown', (e) => {
@@ -1703,19 +1812,23 @@ function bindChrome() {
 async function init() {
   loadState();
   bindChrome();
-  try {
-    const res = await fetch('./store.json');
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    state.catalog = await res.json();
-  } catch (e) {
-    console.warn('catálogo', e);
-    toast('Catálogo não carregou — publique a pasta app/ junto com store.json.');
+  if (window.STYLUS_STORE) {
+    state.catalog = window.STYLUS_STORE;
+  } else {
+    try {
+      const res = await fetch('./store.json');
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      state.catalog = await res.json();
+    } catch (e) {
+      console.warn('catálogo', e);
+      toast('Catálogo não carregou — mantenha store.js junto do app.');
+    }
   }
   renderAll();
   setPanel(state.panel || 'loja');
   tickRailClock();
   setInterval(tickRailClock, 20000);
-  if ('serviceWorker' in navigator) {
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http') && location.hostname !== 'stylus.local') {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
   let deferredPrompt = null;

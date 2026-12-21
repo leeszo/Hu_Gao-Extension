@@ -20,7 +20,7 @@
         <div class="tabs" id="tabs"></div>
         <button class="tab-plus" id="tabPlus" title="Nova aba">+</button>
         <div class="drag-space"></div>
-        <span class="sys-chip"><i></i> amoled · local</span>
+        <span class="sys-chip"><i></i> amoled · app</span>
         <button id="installBtn" class="chrome-btn hidden" title="Instalar como app">instalar app</button>
       </div>
       <div class="toolbar">
@@ -78,6 +78,7 @@
         </div>
 
         <div id="panel-loja" class="panel-view">
+          <div id="siteSpotlight" class="site-spotlight"></div>
           <div class="panel-search">
             <span class="search-mark">⌕</span>
             <input id="storeSearch" type="search" placeholder="filtrar por nome, tag, seção…" aria-label="Filtrar loja">
@@ -119,6 +120,15 @@
             <label class="row">Movimento
               <span class="check-line"><input type="checkbox" id="motionToggle"> reduzir animações e zoom</span>
             </label>
+          </div>
+
+          <div class="group">
+            <h3>Tema padrão · AMOLED blur</h3>
+            <div class="row row-top">Layout
+              <div class="layout-picks" id="layoutPicks"></div>
+            </div>
+            <p class="hint">Preto puro com vidro desfocado no painel e nas superfícies. O layout Deck é o padrão; Compacto reduz a densidade e Foco esconde o trilho.</p>
+            <button id="resetTheme" class="btn ghost small">Restaurar tema padrão</button>
           </div>
 
           <div class="group">
@@ -180,6 +190,8 @@
   </div>
 
   <div id="toast" class="toast"></div>
-  <script type="module" src="app.js"></script>
+  <script src="lib/usercss.global.js"></script>
+  <script src="store.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>

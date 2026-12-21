@@ -1,7 +1,7 @@
-// Service worker: network-first para o shell (sempre pega versão nova quando online) com fallback offline.
-const CACHE = 'stylus-themes-app-v4';
+﻿// Service worker: network-first para o shell (sempre pega versão nova quando online) com fallback offline.
+const CACHE = 'stylus-themes-app-v5';
 const SHELL = [
-  './', './index.html', './app.css', './app.js', './store.json', './lib/usercss.js',
+  './', './index.html', './app.css', './app.js', './store.js', './lib/usercss.global.js', './lib/usercss.js', './store.json',
   './manifest.webmanifest', './icons/icon192.png',
 ];
 

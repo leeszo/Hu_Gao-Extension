@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>StylusThemes</AssemblyName>
+    <RootNamespace>StylusThemes</RootNamespace>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <Version>3.0.0</Version>
+    <Product>Stylus Themes</Product>
+    <Description>Visual Deck — app autônomo AMOLED</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
+  </ItemGroup>
+
+  <!-- Todo o conteúdo do repositório vai embutido no .exe. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\app\**\*" LogicalName="wwwroot/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\Backgrounds\**\*" LogicalName="wwwroot/Backgrounds/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\Images\**\*" LogicalName="wwwroot/Images/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\extension\**\*" LogicalName="repo/extension/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\catalog\**\*" LogicalName="repo/catalog/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\Themes-websites\**\*" LogicalName="repo/Themes-websites/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\scripts\**\*" LogicalName="repo/scripts/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\tests\**\*" LogicalName="repo/tests/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\.github\**\*" LogicalName="repo/.github/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\README.md" LogicalName="repo/README.md" />
+    <EmbeddedResource Include="..\package.json" LogicalName="repo/package.json" />
+  </ItemGroup>
+
+</Project>

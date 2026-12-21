@@ -259,4 +259,21 @@ await mkdir(path.join(appData, 'lib'), { recursive: true });
 await writeFile(path.join(appData, 'store.json'), JSON.stringify(catalog, null, 2) + '\n', 'utf8');
 await copyFile(path.join(root, 'extension/lib/usercss.js'), path.join(appData, 'lib/usercss.js'));
 
+// versões em script clássico: o app abre direto do disco (file://) e dentro do .exe,
+// sem servidor e sem depender de import/fetch bloqueados pelo navegador.
+await writeFile(
+  path.join(appData, 'store.js'),
+  '/* gerado por scripts/build-catalog.mjs — não editar */\n' +
+    'window.STYLUS_STORE = ' + JSON.stringify(catalog) + ';\n',
+  'utf8'
+);
+const parserSrc = await readFile(path.join(appData, 'lib/usercss.js'), 'utf8');
+await writeFile(
+  path.join(appData, 'lib/usercss.global.js'),
+  '/* gerado por scripts/build-catalog.mjs — não editar */\n(function () {\n' +
+    parserSrc.replace(/^export /gm, '') +
+    '\nwindow.UserCSS = { parseMetadata, parseBlocks, matchesUrl, applyVars, compileForUrl, normalizeUsercss, cursorCss };\n})();\n',
+  'utf8'
+);
+
 console.log(`catalog/store.json -> ${catalog.counts.total} itens (${catalog.counts.siteThemes} temas de site, ${catalog.counts.vsthemes} VThemes)`);
