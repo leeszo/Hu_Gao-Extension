@@ -824,7 +824,7 @@ function pageStart() {
   <div class="bg-glow"></div>
   <div class="start-inner">
     <div class="topline">
-      <span class="tl-tag"><b>ST</b>// visual deck</span>
+      <span class="tl-tag"><b>ST</b>// volt noir</span>
       <span class="tl-tag dim">amoled · sessão local</span>
       <span class="tl-line"></span>
       <span class="tl-clock">${clock}<i>brt</i></span>
@@ -1679,10 +1679,10 @@ function setPanel(name, opts = {}) {
     if (el) el.classList.toggle('hidden', p !== name);
   }
   const meta = {
-    loja: ['01', 'Loja', '// terminal de temas'],
+    loja: ['01', 'Loja', '// deck volt noir'],
     favoritos: ['02', 'Favoritos', '// atalhos salvos'],
     ajustes: ['03', 'Ajustes', '// aparência e simulação'],
-  }[name] || ['01', 'Loja', '// terminal de temas'];
+  }[name] || ['01', 'Loja', '// deck volt noir'];
   const idxEl = $('#panelIndex');
   if (idxEl) idxEl.textContent = meta[0];
   const titleEl = $('#panelTitle');
@@ -2106,7 +2106,7 @@ function bindChrome() {
     applyWallpaperLayer();
     composePage();
     populateSettings();
-    toast('Tema padrão AMOLED restaurado.');
+    toast('VOLT NOIR restaurado.');
   });
 
   $('#modalClose').addEventListener('click', closeDetail);

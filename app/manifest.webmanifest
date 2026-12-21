@@ -1,12 +1,12 @@
 {
-  "name": "Stylus Themes // Visual Deck",
+  "name": "Stylus Themes // VOLT NOIR",
   "short_name": "Stylus Themes",
-  "description": "Deck visual AMOLED: simulador de navegador + loja gratuita de temas CSS, wallpapers e cursores.",
+  "description": "Deck visual VOLT NOIR: simulador de navegador + loja gratuita de temas CSS, wallpapers e cursores.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#050506",
+  "theme_color": "#050506",
   "icons": [
     { "src": "icons/icon192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
     { "src": "icons/icon512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }

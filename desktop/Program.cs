@@ -28,19 +28,19 @@ internal sealed class MainForm : Form
     private const string Host = "stylus.local";
     private const string Origin = "https://" + Host;
 
-    private readonly WebView2 _view = new() { Dock = DockStyle.Fill, DefaultBackgroundColor = Color.Black };
+    private readonly WebView2 _view = new() { Dock = DockStyle.Fill, DefaultBackgroundColor = Color.FromArgb(5, 5, 6) };
     private readonly Assembly _asm = Assembly.GetExecutingAssembly();
     private readonly Dictionary<string, string> _map = new(StringComparer.OrdinalIgnoreCase);
 
     public MainForm()
     {
-        Text = "Stylus Themes // Visual Deck";
+        Text = "Stylus Themes // VOLT NOIR";
         try { Icon = Icon.ExtractAssociatedIcon(Environment.ProcessPath ?? Application.ExecutablePath); } catch { }
         Width = 1440;
         Height = 920;
         MinimumSize = new Size(920, 620);
         StartPosition = FormStartPosition.CenterScreen;
-        BackColor = Color.Black;
+        BackColor = Color.FromArgb(5, 5, 6);
         KeyPreview = true;
         Controls.Add(_view);
 
