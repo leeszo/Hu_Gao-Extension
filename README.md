@@ -13,7 +13,7 @@ Loja gratuita + app visual (simulador de navegador com PWA) + extensão MV3 para
 | `catalog/` | Catálogo unificado da loja (`store.json`) + fonte editável em `sources/vsthemes.txt`. |
 | `scripts/` | `build-catalog.mjs` (gera o catálogo), `validate.mjs` (valida tudo), `make-icons.mjs` (gera os PNGs), `serve.mjs` (servidor local). |
 | `tests/` | Testes do parser/compilador UserCSS (`node --test`). |
-| `Themes-websites/` | Temas originais do repositório (fonte dos site-themes instaláveis). |
+| `Themes-websites/` | Arquivos originais do repositório — **não entram** no catálogo do app nem da extensão. |
 | `Backgrounds/`, `Images/` | Assets e previews originais usados pelo app visual e README antigo. |
 
 ## Rodando publicado (fora do localhost)
@@ -44,7 +44,7 @@ npm run serve       # opcional: http://localhost:4173/app/
 1. Rode `npm run catalog` (já vem gerado no repo).
 2. Abra `chrome://extensions` → ative **Modo do desenvolvedor** → **Carregar sem compactação** → selecione a pasta `extension/`.
 3. Abra qualquer site `https://`. No popup você ativa/desliga os estilos que casam com a URL atual, ou cria um estilo novo já com o domínio preenchido.
-4. Em **Loja** instale temas de site com 1 clique; em **Editor** escreva/edite UserCSS com variáveis; em **Backup** exporte/importe JSON e `.user.css`.
+4. Em **Loja** veja o catálogo VThemes (links externos para a página original); em **Editor** escreva/edite UserCSS com variáveis; em **Backup** exporte/importe JSON e `.user.css`. A extensão começa sem estilos instalados.
 
 ### App visual
 
@@ -53,25 +53,26 @@ Com `npm run serve`, abra `http://localhost:4173/app/` — ou use a versão publ
 - Abas de verdade: `+` cria aba, `×` fecha, clicar troca de aba, cada aba tem histórico próprio com Voltar/Avançar; `⌂` volta para a página inicial.
 - Página inicial (nova guia): barra de busca grande, atalhos para as 12 páginas simuladas originais (Orbit, StreamTube, GitForge, Chat, Pinboard, Insta, DeepSeek, Zap, TikTak, Tele, Portal do Aluno, Portal — nada de clones dos sites reais) e temas em destaque.
 - Barra de busca/URL (omnibox): digita e recebe sugestões ao vivo de sites simulados e de itens da loja (nome, tag, seção, domínio); aceita URL direta, nome de site ("github", "orbit") ou termo de tema ("anime", "cursor", "neon") e abre o detalhe do melhor resultado. Funciona com mouse ou teclado (↑ ↓ Enter Esc).
-- Loja lateral: filtros por tipo (temas de site, wallpapers, rotativos, skins Discord, cursores), seção e busca. Clicar no card abre o modal de detalhe com ações (aplicar/simular, salvar nos favoritos, baixar `.user.css`, abrir origem/VThemes e prévia do código).
+- Loja lateral: filtros por tipo (wallpapers, rotativos, skins Discord, cursores), seção e busca. Clicar no card abre o modal de detalhe com ações (simular, salvar nos favoritos e abrir no VThemes).
 - **Favoritos**: site atual com estrela ☆ (barra ou painel), sites favoritos para abrir com 1 clique e temas salvos com ações rápidas (aplicar/remover).
 - Wallpapers usam os assets locais de `Backgrounds/` com modos estático, parallax com o mouse, zoom lento (rotativo) e respiração.
-- Temas de site do repo rodam de verdade dentro do iframe simulado (`@-moz-document` é compilado para o domínio atual; `@var`/`@advanced` são resolvidos).
-- **Ajustes**: aparência do app (5 cores de destaque e opção de reduzir animações/zoom), página simulada, tema de site (ou automático), wallpaper, overlay, blur, cursor e resumo do que está ativo.
+- Os itens da loja geram uma prévia abstrata no simulador (gradiente/asset local do repo/cursor SVG equivalente); o arquivo original fica no VThemes.
+- **Ajustes**: aparência do app (5 cores de destaque e opção de reduzir animações/zoom), página simulada, wallpaper, overlay, blur, cursor e resumo do que está ativo.
 - Tudo é salvo em `localStorage` e o app é PWA instalável (service worker network-first com fallback offline).
 
 ## Loja (gratuita)
 
-`catalog/store.json` é gerado a partir de duas fontes:
+`catalog/store.json` é gerado a partir de uma única fonte:
 
-1. **Temas de site do repo** (`Themes-websites/*.txt`): instaláveis na extensão com 1 clique ou download `.user.css`; os marcados como URL (`.user.css` externo) são baixados no momento da instalação. O `Discord [ Customizable ].txt` tem variáveis `@advanced` (inclusive dropdown em bloco) detectadas pelo editor.
-2. **VThemes** (`catalog/sources/vsthemes.txt`): 58 itens entre wallpapers, rotativos com interação, skins Discord e cursores — seções `principais`, `loja`, `rotativos`, `cursors-principais`, `cursors-loja`.
+- **VThemes** (`catalog/sources/vsthemes.txt`): 58 itens entre wallpapers, rotativos com interação, skins Discord e cursores — seções `principais`, `loja`, `rotativos`, `cursors-principais`, `cursors-loja`.
+
+O catálogo contém **somente** os itens listados em `catalog/sources/vsthemes.txt`. Os arquivos de `Themes-websites/` não são migrados para o app nem para a extensão, e a extensão não instala temas automaticamente.
 
 Os itens VThemes são **catálogo com link direto para a página original**: os assets (wallpapers, cursores, skins) pertencem ao VThemes e não são copiados para o repositório. No app visual eles geram uma **prévia abstrata** (gradiente/asset local do repo/cursor SVG equivalente) e o botão **VThemes** abre a página original. Para adicionar/remover itens, edite `catalog/sources/vsthemes.txt` e rode `npm run catalog`.
 
 ## O que a extensão tem a mais que o Stylus/Stylish
 
-- Loja embutida e gratuita (site-themes do repo + catálogo VThemes) com instalação em 1 clique.
+- Loja embutida e gratuita com o catálogo VThemes (links diretos para a página original).
 - Variáveis `@var` / `@advanced` renderizadas como controles visuais (cor, checkbox, texto, número, select/dropdown) e salvas por estilo.
 - Editor com detecção automática de variáveis e escopo (`domain`, `url-prefix`, `url`, `regexp`, fallback global).
 - Cursor packs aplicáveis a todos os sites.
@@ -105,11 +106,11 @@ Os itens VThemes são **catálogo com link direto para a página original**: os 
 npm run catalog && npm test && npm run validate
 ```
 
-- `npm test`: 9 testes do parser/compilador (metadados, dropdown em bloco, domínio/url-prefix, variáveis, fallback global, cursor CSS) + verificação de que todo site-theme compila no menos em um domínio.
-- `npm run validate`: arquivos obrigatórios, manifest MV3, ícones PNG, sintaxe de todos os JS, referências locais dos HTMLs e consistência catálogo ↔ fonte (58 URLs VThemes, 15 site-themes, total 73 itens).
+- `npm test`: 9 testes do parser/compilador (metadados, dropdown em bloco, domínio/url-prefix, variáveis, fallback global, cursor CSS) + verificação de que o catálogo contém somente os 58 itens VThemes listados.
+- `npm run validate`: arquivos obrigatórios, manifest MV3, ícones PNG, sintaxe de todos os JS, referências locais dos HTMLs e consistência catálogo ↔ fonte (58 URLs VThemes, 0 site-themes, total 58 itens).
 
 ## Créditos
 
-- Temas originais de sites: autorias indicadas nos próprios arquivos (`Themes-websites/`).
+- Arquivos de `Themes-websites/`: autorias indicadas nos próprios arquivos; não fazem parte do catálogo do app nem da extensão.
 - Modelo de formato: UserCSS / Stylus / Stilus.
 - Itens externos: [vsthemes.org](https://vsthemes.org) — cada card aponta para a página original.

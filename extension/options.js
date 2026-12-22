@@ -16,7 +16,7 @@ const state = {
 
 const VIEW_META = {
   styles: ['Estilos', 'Ative, edite e gerencie seus temas por site.'],
-  store: ['Loja', 'Catálogo gratuito de temas de site, wallpapers, skins e cursores.'],
+  store: ['Loja', 'Catálogo gratuito de wallpapers, skins e cursores do VThemes.'],
   editor: ['Editor', 'Escreva UserCSS com variáveis, salve e teste no site.'],
   backup: ['Backup & dados', 'Exporte, importe ou restaure seus estilos.'],
 };
@@ -162,7 +162,7 @@ function renderStyles() {
       h('div', { class: 'info' },
         h('div', { class: 'title' }, s.name || 'Sem nome',
           h('span', { class: 'pill' }, s.category === 'cursor' ? 'cursor' : 'site'),
-          s.sourceUrl ? h('span', { class: 'pill' }, 'repo/loja') : null),
+          s.sourceUrl ? h('span', { class: 'pill' }, 'loja') : null),
         h('div', { class: 'desc', title: domainSummary(s) }, domainSummary(s))),
       sw,
       h('div', { class: 'actions' },
@@ -287,7 +287,6 @@ function saveEditor(activate = false) {
 
 const KIND_CHIPS = [
   ['all', 'Tudo'],
-  ['site-theme', 'Temas de site'],
   ['wallpaper', 'Wallpapers'],
   ['live-wallpaper', 'Rotativos'],
   ['discord-skin', 'Skins Discord'],
@@ -322,90 +321,26 @@ function renderStore() {
     return;
   }
 
-  const installedIds = new Set(state.styles.map((s) => s.sourceId).filter(Boolean));
   const frag = document.createDocumentFragment();
   for (const item of items) {
-    const installed = installedIds.has(item.id);
-    const actions = [];
-    if (item.kind === 'site-theme') {
-      actions.push(h('button', {
-        class: 'btn small' + (installed ? '' : ' primary'),
-        disabled: installed,
-        onclick: (e) => installCatalogItem(item, e.currentTarget),
-      }, installed ? 'Instalado' : 'Instalar'));
-    }
-    actions.push(h('a', { class: 'btn small ghost', href: item.source === 'vsthemes' ? item.sourceUrl : `https://github.com/leeszo/Stylus-Themes-Websites/blob/main/${encodeURI(item.sourceUrl)}`, target: '_blank', rel: 'noopener' },
-      item.source === 'vsthemes' ? 'Ver no VThemes' : 'Ver no repo'));
+    const actions = [
+      h('a', { class: 'btn small ghost', href: item.sourceUrl, target: '_blank', rel: 'noopener' }, 'Ver no VThemes'),
+    ];
 
     const metaBits = [item.kindLabel, item.section, ...(item.tags || []).slice(0, 2)];
-    const isSiteTheme = item.kind === 'site-theme';
-    const host = isSiteTheme ? siteHostForItem(item) : '';
-    const thumb = h('div', { class: 'theme-thumb' + (isSiteTheme ? ' has-ico' : ''), style: `--c1:${item.accents?.[0] || '#6366f1'};--c2:${item.accents?.[1] || '#a855f7'}` },
-      isSiteTheme ? siteIconEl(host, item.name, 'store-ico', { c1: item.accents?.[0], c2: item.accents?.[1] }) : null,
+    const thumb = h('div', { class: 'theme-thumb', style: `--c1:${item.accents?.[0] || '#d4ff3f'};--c2:${item.accents?.[1] || '#39f0ff'}` },
       h('span', { class: 'kind' }, item.kindLabel));
     frag.append(h('article', { class: 'theme-card' },
       thumb,
       h('div', { class: 'theme-body' },
         h('div', { class: 'theme-name' }, item.name),
         h('div', { class: 'theme-meta' }, metaBits.map((m) => h('span', {}, m))),
-        item.domains?.length ? h('div', { class: 'theme-meta' }, h('span', {}, item.domains.join(', '))) : null,
         h('div', { class: 'theme-actions' }, actions))));
   }
   grid.append(frag);
 }
 
-async function installCatalogItem(item, btn) {
-  if (state.styles.some((s) => s.sourceId === item.id)) { toast('Já instalado.'); return; }
-  let code = item.code;
-  try {
-    if (!code && item.urlOnly) {
-      btn.disabled = true;
-      btn.textContent = 'Baixando…';
-      const res = await fetch(item.sourceUrl);
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      code = await res.text();
-    }
-  } catch (e) {
-    toast('Falha ao baixar o .user.css: ' + e.message);
-    btn.disabled = false;
-    btn.textContent = 'Instalar';
-    return;
-  }
-  const style = {
-    id: uid(), name: item.name, category: 'site', code: code || '', enabled: true,
-    host: item.kind === 'site-theme' ? siteHostForItem(item) : '',
-    sourceId: item.id, sourceUrl: item.sourceUrl, values: {}, createdAt: Date.now(), updatedAt: Date.now(),
-  };
-  state.styles.unshift(style);
-  await persist();
-  renderStyles();
-  renderStore();
-  toast(`"${item.name}" instalado e ativado.`);
-}
-
 /* ---------- backup / dados ---------- */
-
-function seedFromCatalog() {
-  if (!state.catalog) return [];
-  const existing = new Set(state.styles.map((s) => s.sourceId).filter(Boolean));
-  return state.catalog.items
-    .filter((i) => i.kind === 'site-theme' && !i.urlOnly && i.code && (i.section === 'principais' || i.section === 'loja') && !existing.has(i.id))
-    .map((i) => ({
-      id: uid(), name: i.name, category: 'site', code: i.code, enabled: true,
-      host: siteHostForItem(i),
-      sourceId: i.id, sourceUrl: i.sourceUrl, values: {}, createdAt: Date.now(), updatedAt: Date.now(),
-    }));
-}
-
-async function restoreSeeds() {
-  const seeds = seedFromCatalog();
-  if (!seeds.length) { toast('Os exemplos já estão instalados.'); return; }
-  state.styles.push(...seeds);
-  await persist();
-  renderStyles();
-  renderStore();
-  toast(`${seeds.length} exemplos restaurados e ativados.`);
-}
 
 /* ---------- add URL / add website ---------- */
 
@@ -423,71 +358,10 @@ function parseSiteUrl(raw) {
   }
 }
 
-let catalogPromise = null;
-async function ensureCatalog() {
-  if (state.catalog) return state.catalog;
-  if (!catalogPromise) {
-    catalogPromise = fetch(chrome.runtime.getURL('data/catalog.json'))
-      .then((res) => res.json())
-      .then((cat) => { state.catalog = cat; renderStore(); return cat; })
-      .catch(() => null)
-      .finally(() => { catalogPromise = null; });
-  }
-  return catalogPromise;
-}
-
 async function addSiteByUrl(rawUrl) {
   const parsed = parseSiteUrl(rawUrl);
   if (!parsed) { toast('URL inválida. Ex.: exemplo.com'); return; }
-  const { host, href } = parsed;
-  const catalog = await ensureCatalog();
-  const item = (catalog?.items || []).find((i) => {
-    if (i.kind !== 'site-theme') return false;
-    const byDomain = (i.domains || []).some((d) => {
-      const dh = normalizeHost(d);
-      return dh.includes('.') && (host === dh || host.endsWith('.' + dh));
-    });
-    return byDomain || (i.code && matchesUrl(i.code, href));
-  });
-
-  if (item) {
-    const existing = state.styles.find((s) => s.sourceId === item.id);
-    if (existing) {
-      if (!existing.enabled) {
-        existing.enabled = true;
-        existing.updatedAt = Date.now();
-        await persist();
-        renderStyles();
-        renderStore();
-        toast(`"${item.name}" ativado para ${host}.`);
-      } else {
-        toast(`"${item.name}" já está ativo para ${host}.`);
-      }
-      return;
-    }
-    let code = item.code;
-    if (!code && item.urlOnly) {
-      try {
-        const res = await fetch(item.sourceUrl);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        code = await res.text();
-      } catch (e) {
-        toast(`Falha ao baixar "${item.name}": ${e.message}`);
-        return;
-      }
-    }
-    if (!code) code = templateForHost(host);
-    state.styles.unshift({
-      id: uid(), name: item.name, category: 'site', code, enabled: true,
-      host: siteHostForItem(item) || host,
-      sourceId: item.id, sourceUrl: item.sourceUrl, values: {}, createdAt: Date.now(), updatedAt: Date.now(),
-    });
-    await persist();
-    renderStyles();
-    renderStore();
-    toast(`"${item.name}" instalado e ativado para ${host}.`);
-    return;
-  }
+  const { host } = parsed;
 
   const existing = state.styles.find((s) => s.category !== 'cursor' && hostFromStyle(s) === host);
   if (existing) {
@@ -608,7 +482,6 @@ async function init() {
     if (file) await importBackupFile(file);
     e.target.value = '';
   });
-  $('#bkSeeds').addEventListener('click', restoreSeeds);
   $('#bkClear').addEventListener('click', async () => {
     if (!confirm('Apagar TODOS os estilos locais?')) return;
     state.styles = [];

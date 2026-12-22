@@ -100,16 +100,17 @@ test('cursorCss gera regra com hotspot', () => {
   assert.match(css, /cursor: url\("data:image\/svg\+xml,abc"\) 4 6, auto !important;/);
 });
 
-test('todos os site-themes com código compilam em pelo menos um domínio', async () => {
+test('catálogo contém somente os 58 itens VThemes listados (sem temas do repositório)', async () => {
   const catalog = JSON.parse(await readFile(path.join(root, 'catalog/store.json'), 'utf8'));
-  const themes = catalog.items.filter((i) => i.kind === 'site-theme' && !i.urlOnly);
-  assert.ok(themes.length >= 8, 'esperado pelo menos 8 temas com código');
-  for (const t of themes) {
-    const host = (t.domains || []).find((d) => d !== '(via URL)');
-    if (!host) continue;
-    const r = compileForUrl(t.code, 'https://' + host + '/');
-    assert.equal(r.matched, true, `${t.name} não casou com ${host}`);
-    assert.ok(r.css.trim().length > 20, `${t.name} compilou vazio`);
-    assert.doesNotMatch(r.css, /@-moz-document/);
+  const lines = (await readFile(path.join(root, 'catalog/sources/vsthemes.txt'), 'utf8'))
+    .split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
+  const urls = new Set(lines.map((l) => l.split(';').map((s) => s.trim())[2]));
+  assert.equal(urls.size, 58);
+  assert.equal(catalog.items.length, urls.size);
+  assert.equal(catalog.items.filter((i) => i.kind === 'site-theme').length, 0);
+  for (const item of catalog.items) {
+    assert.equal(item.source, 'vsthemes');
+    assert.equal(item.installable, false);
+    assert.ok(urls.has(item.sourceUrl), `URL fora da lista: ${item.sourceUrl}`);
   }
 });

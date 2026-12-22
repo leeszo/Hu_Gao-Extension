@@ -1,15 +1,13 @@
 #!/usr/bin/env node
 // Gera catalog/store.json (loja unificada) a partir das fontes locais.
 // - catalog/sources/vsthemes.txt  -> wallpapers, skins, cursores (link externo)
-// - Themes-websites/*.txt         -> estilos de site prontos para instalar
-import { readFile, writeFile, readdir, mkdir, copyFile } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, copyFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const sourcesFile = path.join(root, 'catalog/sources/vsthemes.txt');
-const themesDir = path.join(root, 'Themes-websites');
 const outFile = path.join(root, 'catalog/store.json');
 
 const TITLE_OVERRIDES = {
@@ -74,21 +72,21 @@ const TITLE_OVERRIDES = {
 
 // cor de destaque por tag para os cards da loja (sem depender de thumb externa)
 const TAG_ACCENTS = {
-  anime: ['#ff4d8d', '#7c3aed'],
-  games: ['#f59e0b', '#ef4444'],
-  nature: ['#22c55e', '#0ea5e9'],
-  space: ['#6366f1', '#06b6d4'],
-  minimal: ['#e5e7eb', '#64748b'],
-  memes: ['#facc15', '#f97316'],
-  cartoons: ['#fb7185', '#f472b6'],
-  static: ['#94a3b8', '#475569'],
-  animated: ['#ef4444', '#f97316'],
-  black: ['#111827', '#4b5563'],
-  white: ['#f8fafc', '#cbd5e1'],
-  colored: ['#a855f7', '#ec4899'],
-  computer: ['#10b981', '#3b82f6'],
-  animals: ['#fdba74', '#fb923c'],
-  default: ['#6366f1', '#a855f7'],
+  anime: ['#d4ff3f', '#39f0ff'],
+  games: ['#ffb020', '#ff4d6d'],
+  nature: ['#6dff9e', '#39f0ff'],
+  space: ['#39f0ff', '#8b8cff'],
+  minimal: ['#f4f2e9', '#9a9a8f'],
+  memes: ['#ffe066', '#ffb020'],
+  cartoons: ['#ff7aa2', '#ffb020'],
+  static: ['#b9b9ad', '#6f6f68'],
+  animated: ['#ff4d6d', '#ffb020'],
+  black: ['#d4ff3f', '#5a5a52'],
+  white: ['#f4f2e9', '#c9c7bd'],
+  colored: ['#39f0ff', '#d4ff3f'],
+  computer: ['#6dff9e', '#39f0ff'],
+  animals: ['#ffb020', '#ff7aa2'],
+  default: ['#d4ff3f', '#39f0ff'],
 };
 
 const KIND_LABEL = {
@@ -110,9 +108,9 @@ function slugToTitle(slug) {
 
 function accentFor(tags, kind) {
   for (const t of tags) if (TAG_ACCENTS[t]) return TAG_ACCENTS[t];
-  if (kind === 'cursor') return ['#f472b6', '#8b5cf6'];
-  if (kind === 'discord-skin') return ['#5865f2', '#a855f7'];
-  if (kind === 'live-wallpaper') return ['#14b8a6', '#6366f1'];
+  if (kind === 'cursor') return ['#39f0ff', '#d4ff3f'];
+  if (kind === 'discord-skin') return ['#d4ff3f', '#39f0ff'];
+  if (kind === 'live-wallpaper') return ['#6dff9e', '#39f0ff'];
   return TAG_ACCENTS.default;
 }
 
@@ -157,83 +155,15 @@ async function buildVsthemes() {
   return items;
 }
 
-async function buildSiteThemes() {
-  const entries = await readdir(themesDir);
-  const items = [];
-  for (const file of entries.filter((f) => f.toLowerCase().endsWith('.txt')).sort()) {
-    const full = path.join(themesDir, file);
-    const code = (await readFile(full, 'utf8')).replace(/^\uFEFF/, '');
-    const base = file.replace(/\.txt$/i, '');
-    const urlOnly = /^\s*https?:\/\/\S+\s*$/.test(code);
-
-    let name = base.replace(/\s*\[.*?\]\s*/g, ' ').replace(/\s+/g, ' ').trim();
-    let domains = [];
-    let description = '';
-    let author = '';
-    let version = '';
-    if (!urlOnly) {
-      const meta = code.match(/\/\*\s*==UserStyle==([\s\S]*?)==\/UserStyle==\s*\*\//);
-      if (meta) {
-        const get = (k) => meta[1].match(new RegExp(`@${k}\\s+([^\\r\\n]+)`))?.[1]?.trim() || '';
-        name = get('name') || name;
-        description = get('description');
-        author = get('author') || get('namespace');
-        version = get('version');
-      }
-      const domRe = /@-moz-document[^{]*(?:domain|url-prefix|url)\(\s*["']?([^"')]+)["']?\s*\)/g;
-      let d;
-      while ((d = domRe.exec(code))) {
-        try {
-          domains.push(new URL('https://' + d[1].replace(/^https?:\/\//, '')).hostname.replace(/^www\./, ''));
-        } catch { /* ignora */ }
-      }
-      domains = [...new Set(domains)];
-    } else {
-      const link = code.trim();
-      const host = link.match(/usercss\/(\d+)/)?.[1] || '';
-      description = `Importável por URL (${host ? 'user.css #' + host : 'fonte externa'})`;
-      domains = ['(via URL)'];
-    }
-
-    const id = 'site-theme:' + base.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    const section = ['Chatgpt', 'Deepseek', 'Discord', 'Github', 'Instagram', 'Pinterest', 'Whatsapp', 'Youtube'].some((k) => base.toLowerCase().startsWith(k.toLowerCase()))
-      ? 'principais' : 'loja';
-
-    items.push({
-      id,
-      kind: 'site-theme',
-      kindLabel: KIND_LABEL['site-theme'],
-      name,
-      slug: name.toLowerCase().replace(/\s+/g, '-'),
-      tag: domains[0] && domains[0] !== '(via URL)' ? domains[0].replace(/\..+/, '') : 'externo',
-      tags: ['css', 'usercss', section === 'principais' ? 'destaque' : 'comunidade'],
-      section,
-      accents: ['#22d3ee', '#8b5cf6'],
-      source: 'repo',
-      description,
-      author,
-      version,
-      domains,
-      urlOnly,
-      code: urlOnly ? undefined : code,
-      sourceUrl: urlOnly ? code.trim() : `Themes-websites/${file}`,
-      installable: true,
-      license: 'Uso livre no repositório',
-    });
-  }
-  return items;
-}
-
 const vsthemes = await buildVsthemes();
-const siteThemes = await buildSiteThemes();
 const catalog = {
   name: 'Stylus Themes Store',
-  version: 1,
+  version: 2,
   generatedAt: new Date().toISOString(),
   counts: {
-    total: vsthemes.length + siteThemes.length,
+    total: vsthemes.length,
     vsthemes: vsthemes.length,
-    siteThemes: siteThemes.length,
+    siteThemes: 0,
   },
   sections: {
     principais: 'Principais',
@@ -242,7 +172,7 @@ const catalog = {
     'cursors-principais': 'Cursores principais',
     'cursors-loja': 'Cursores da loja',
   },
-  items: [...siteThemes, ...vsthemes],
+  items: vsthemes,
 };
 
 if (!existsSync(path.join(root, 'catalog'))) throw new Error('pasta catalog ausente');
@@ -276,4 +206,4 @@ await writeFile(
   'utf8'
 );
 
-console.log(`catalog/store.json -> ${catalog.counts.total} itens (${catalog.counts.siteThemes} temas de site, ${catalog.counts.vsthemes} VThemes)`);
+console.log(`catalog/store.json -> ${catalog.counts.total} itens VThemes (somente os listados em catalog/sources/vsthemes.txt)`);

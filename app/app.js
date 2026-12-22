@@ -127,7 +127,7 @@ function themeHostFor(item) {
   return '';
 }
 
-function makeIconEl(className, { host = '', letter = '', c1 = '#6366f1', c2 = '#a855f7' } = {}) {
+function makeIconEl(className, { host = '', letter = '', c1 = '#d4ff3f', c2 = '#39f0ff' } = {}) {
   const el = document.createElement('span');
   el.className = className + ' site-ico';
   el.style.setProperty('--c1', c1);
@@ -150,7 +150,7 @@ function makeIconEl(className, { host = '', letter = '', c1 = '#6366f1', c2 = '#
   return el;
 }
 
-function iconMarkup(className, { host = '', letter = '', c1 = '#6366f1', c2 = '#a855f7' } = {}) {
+function iconMarkup(className, { host = '', letter = '', c1 = '#d4ff3f', c2 = '#39f0ff' } = {}) {
   const src = siteIconSrc(host);
   const ch = esc(String(letter || normalizeHost(host)[0] || '?').trim().slice(0, 1).toUpperCase() || '?');
   const img = src ? `<img src="${esc(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.previousElementSibling&&(this.previousElementSibling.style.visibility='hidden')" onerror="this.remove()">` : '';
@@ -207,7 +207,7 @@ const state = {
   store: { kind: 'all', section: 'all', q: '' },
 };
 
-const STORAGE_KEY = 'stylus-themes-app-state-v5';
+const STORAGE_KEY = 'stylus-themes-app-state-v6';
 
 const ADD_SITE_COLORS = [
   ['#c8ff2e', '#3df5ff'],
@@ -267,12 +267,12 @@ function removeCustomSite(host) {
   saveState();
 }
 
-function themeMatchingUrl(href) {
-  return (state.catalog?.items || []).find((i) => i.kind === 'site-theme' && !i.urlOnly && i.code && matchesUrl(i.code, href)) || null;
+function themeMatchingUrl() {
+  return null;
 }
 
 const ACCENTS = [
-  ['acid', 'Ácido', '#c8ff2e', '#3df5ff'],
+  ['acid', 'Ácido', '#d4ff3f', '#39f0ff'],
   ['mint', 'Menta', '#00ffa3', '#3df5ff'],
   ['magenta', 'Magenta', '#ff2e88', '#b18cff'],
   ['ice', 'Gelo', '#3df5ff', '#8b8cff'],
@@ -715,7 +715,7 @@ function pageTelegram(host) {
   <aside class="tg-side"><div class="brand"><i></i> Tele</div><div class="input-demo">Pesquisar</div><div class="nav on">Stylus Themes</div><div class="nav">Canal de novidades</div><div class="nav">Arte & CSS</div><div class="nav">Off-topic</div></aside>
   <main class="tg-chat"><header class="tg-head"><b>Stylus Themes</b><span class="muted">1 234 inscritos</span></header><div class="tg-msgs">
     <div class="card">Novo tema instalado em ${host}: painéis com fundo personalizado e fonte customizada.</div>
-    <div class="card">A loja está toda gratuita — temas de site, wallpapers, skins e cursores.</div>
+    <div class="card">A loja está toda gratuita — wallpapers, rotativos, skins e cursores do VThemes.</div>
     <div class="card">Teste o simulador do app visual para ver o tema antes de instalar.</div>
   </div><div class="tg-input"><div class="input-demo grow">Escreva uma mensagem…</div><span class="pill">Enviar</span></div></main>
 </div>
@@ -755,7 +755,7 @@ function pageDefault(host) {
     <div class="muted" style="margin-bottom:18px">${host} — use um dos sites prontos ou digite outro domínio</div>
     <div class="grid3">
       <div class="card"><div class="thumb" style="--a:#8b5cf6;--b:#22d3ee"></div><div class="h2">Card 1</div><p class="muted" style="margin:0">Conteúdo de demonstração para testar cores, fontes e fundos.</p></div>
-      <div class="card"><div class="thumb" style="--a:#f472b6;--b:#8b5cf6"></div><div class="h2">Card 2</div><p class="muted" style="margin:0">Os temas de site do catálogo são aplicados por domínio neste simulador.</p></div>
+      <div class="card"><div class="thumb" style="--a:#f472b6;--b:#8b5cf6"></div><div class="h2">Card 2</div><p class="muted" style="margin:0">Wallpapers, skins e cursores da loja viram prévia neste simulador.</p></div>
       <div class="card"><div class="thumb" style="--a:#f59e0b;--b:#ef4444"></div><div class="h2">Card 3</div><p class="muted" style="margin:0">Troque o wallpaper e o cursor no painel de ajustes.</p></div>
     </div>
     <div class="card" style="margin-top:16px"><div class="h2">Bloco de texto</div><p style="margin:0;color:#c9c9e2">Quando um tema global usa <code>* { color: ... }</code> e <code>background: transparent</code>, todo o conteúdo do site passa a mostrar o fundo personalizado.</p></div>
@@ -801,22 +801,19 @@ function pageStart() {
     </button>`).join('');
 
   const items = state.catalog?.items || [];
-  const featured = [
-    ...items.filter((i) => i.kind === 'site-theme' && !i.urlOnly && i.code && i.section === 'principais'),
-    ...items.filter((i) => i.source === 'vsthemes' && i.section === 'principais'),
-  ].slice(0, 9);
+  const featured = items.filter((i) => i.source === 'vsthemes' && i.section === 'principais');
   const feat = featured.map((i, n) => `
     <button class="feat" type="button" data-theme="${esc(i.id)}" title="Ver detalhes de ${esc(i.name)}">
       <span class="feat-num">${String(n + 1).padStart(2, '0')}</span>
-      ${iconMarkup('feat-sw', { host: themeHostFor(i), letter: i.name, c1: i.accents?.[0] || '#6366f1', c2: i.accents?.[1] || '#a855f7' })}
+      ${iconMarkup('feat-sw', { host: '', letter: i.name, c1: i.accents?.[0] || '#d4ff3f', c2: i.accents?.[1] || '#39f0ff' })}
       <span class="feat-body">
         <b>${esc(i.name)}</b>
-        <span>${esc(i.kindLabel)} · ${i.source === 'vsthemes' ? 'vthemes' : 'repo'}</span>
+        <span>${esc(i.kindLabel)} · vthemes</span>
       </span>
       <span class="feat-arrow">→</span>
     </button>`).join('');
 
-  const siteThemes = items.filter((i) => i.kind === 'site-theme').length;
+  const principais = items.filter((i) => i.section === 'principais').length;
 
   return `
 <div class="start${reduce}" style="--acid:${acid};--acid2:${acid2}">
@@ -849,7 +846,7 @@ function pageStart() {
         </div>
         <div class="stats">
           <div><b>${items.length}</b><span>itens na loja</span></div>
-          <div><b>${siteThemes}</b><span>temas instaláveis</span></div>
+          <div><b>${principais}</b><span>principais VThemes</span></div>
           <div><b>${all.length}</b><span>nós simulados</span></div>
           <div><b>100%</b><span>gratuito</span></div>
         </div>
@@ -1028,18 +1025,8 @@ function parseInputUrl(raw) {
    Aplicação de tema no iframe
    ===================================================================== */
 
-function currentThemeForUrl(href) {
-  if (state.siteThemeId === 'none' || !state.catalog) return null;
-  const siteThemes = state.catalog.items.filter((i) => i.kind === 'site-theme' && i.code);
-  let item = null;
-  if (state.siteThemeId !== 'auto') {
-    item = siteThemes.find((i) => i.id === state.siteThemeId) || null;
-  } else {
-    item = siteThemes.find((i) => matchesUrl(i.code, href)) || null;
-  }
-  if (!item) return null;
-  const compiled = compileForUrl(item.code, href, {});
-  return compiled.matched && compiled.css.trim() ? { item, css: compiled.css } : null;
+function currentThemeForUrl() {
+  return null;
 }
 
 function discordSkinCss(item) {
@@ -1152,7 +1139,6 @@ function applyWallpaperLayer() {
 
 const KIND_CHIPS = [
   ['all', 'Tudo'],
-  ['site-theme', 'Temas de site'],
   ['wallpaper', 'Wallpapers'],
   ['live-wallpaper', 'Rotativos'],
   ['discord-skin', 'Skins Discord'],
@@ -1186,19 +1172,7 @@ function toast(msg) {
 
 function applyCatalogItem(item) {
   state.focus = item;
-  if (item.kind === 'site-theme') {
-    state.siteThemeId = item.id;
-    const host = (item.domains || []).find((d) => /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(d));
-    if (host) navigate('https://' + host + '/');
-    else if (item.code) {
-      const blocks = parseBlocks(item.code);
-      const cond = blocks.flatMap((b) => b.conditions).find((c) => /domain|url-prefix/.test(c));
-      const m = cond?.match(/\(["']?([^"')]+)["']?\)/);
-      if (m) navigate(m[1].startsWith('http') ? m[1] : 'https://' + m[1] + '/');
-    }
-    if (item.urlOnly) toast('Tema por URL — abra a origem para instalar na extensão.');
-    else toast(`"${item.name}" aplicado no simulador.`);
-  } else if (item.kind === 'wallpaper' || item.kind === 'live-wallpaper') {
+  if (item.kind === 'wallpaper' || item.kind === 'live-wallpaper') {
     state.wallpaper.simulated = item;
     state.wallpaper.mode = item.kind === 'live-wallpaper' ? 'parallax' : 'kenburns';
     toast(`Prévia abstrata de "${item.name}". O asset original está no VThemes.`);
@@ -1226,9 +1200,8 @@ function clearFocus() {
   renderAll();
 }
 
-const STORE_KIND_ORDER = ['site-theme', 'wallpaper', 'live-wallpaper', 'discord-skin', 'cursor'];
+const STORE_KIND_ORDER = ['wallpaper', 'live-wallpaper', 'discord-skin', 'cursor'];
 const STORE_KIND_LABEL = {
-  'site-theme': 'Sites',
   'wallpaper': 'Wallpapers',
   'live-wallpaper': 'Rotativos',
   'discord-skin': 'Skins Discord',
@@ -1243,14 +1216,6 @@ function storeCard(item, index, focused) {
   thumb.dataset.idx = String(index + 1).padStart(3, '0');
   thumb.style.setProperty('--c1', item.accents?.[0] || '#6366f1');
   thumb.style.setProperty('--c2', item.accents?.[1] || '#a855f7');
-  if (item.kind === 'site-theme') {
-    const siteHost = themeHostFor(item);
-    if (siteHost) {
-      thumb.classList.add('has-ico');
-      thumb.append(makeIconEl('store-ico', { host: siteHost, letter: item.name, c1: item.accents?.[0] || '#6366f1', c2: item.accents?.[1] || '#a855f7' }));
-    }
-  }
-
   const info = document.createElement('div');
   info.className = 'store-info';
   const name = document.createElement('div');
@@ -1264,19 +1229,7 @@ function storeCard(item, index, focused) {
 
   const actions = document.createElement('div');
   actions.className = 'store-actions';
-  if (item.kind === 'site-theme' && !item.urlOnly && item.code) {
-    const apply = document.createElement('button');
-    apply.className = 'btn small' + (focused ? ' focused' : ' primary');
-    apply.textContent = focused ? 'aplicado' : 'aplicar';
-    apply.title = 'Aplicar no simulador';
-    apply.addEventListener('click', () => applyCatalogItem(item));
-    const dl = document.createElement('button');
-    dl.className = 'btn small ghost';
-    dl.textContent = 'baixar';
-    dl.title = 'Baixar .user.css';
-    dl.addEventListener('click', () => downloadFile(item.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.user.css', item.code));
-    actions.append(apply, dl);
-  } else {
+  {
     const sim = document.createElement('button');
     sim.className = 'btn small' + (focused ? ' focused' : ' primary');
     sim.textContent = 'simular';
@@ -1284,10 +1237,10 @@ function storeCard(item, index, focused) {
     sim.addEventListener('click', () => applyCatalogItem(item));
     const link = document.createElement('a');
     link.className = 'btn small ghost';
-    link.href = item.source === 'vsthemes' ? item.sourceUrl : `https://github.com/leeszo/Stylus-Themes-Websites/blob/main/${encodeURI(item.sourceUrl)}`;
+    link.href = item.sourceUrl;
     link.target = '_blank'; link.rel = 'noopener';
-    link.textContent = item.source === 'vsthemes' ? 'vthemes' : 'origem';
-    link.title = 'Abrir origem';
+    link.textContent = 'vthemes';
+    link.title = 'Abrir no VThemes';
     actions.append(sim, link);
   }
 
@@ -1300,37 +1253,7 @@ function storeCard(item, index, focused) {
 
 function renderSiteSpotlight() {
   const box = $('#siteSpotlight');
-  if (!box) return;
-  const q = state.store.q.trim();
-  const show = state.store.kind === 'all' && state.store.section === 'all' && !q;
-  box.classList.toggle('hidden', !show);
-  if (!show) { box.innerHTML = ''; return; }
-  const sites = state.catalog.items.filter((i) => i.kind === 'site-theme');
-  box.innerHTML = '';
-  const head = document.createElement('div');
-  head.className = 'spot-head';
-  head.innerHTML = `<span>// sites em destaque</span><span>${sites.length} temas</span>`;
-  const grid = document.createElement('div');
-  grid.className = 'spot-grid';
-  for (const item of sites) {
-    const host = themeHostFor(item);
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'spot';
-    b.title = `${item.name}${host ? ' · ' + host : ''}`;
-    const dot = makeIconEl('spot-dot', { host, letter: item.name, c1: item.accents?.[0] || '#6366f1', c2: item.accents?.[1] || '#a855f7' });
-    const body = document.createElement('span');
-    body.className = 'spot-body';
-    const nm = document.createElement('b');
-    nm.textContent = item.name;
-    const hs = document.createElement('span');
-    hs.textContent = host || item.kindLabel;
-    body.append(nm, hs);
-    b.append(dot, body);
-    b.addEventListener('click', () => openDetail(item));
-    grid.append(b);
-  }
-  box.append(head, grid);
+  if (box) { box.classList.add('hidden'); box.innerHTML = ''; }
 }
 
 function renderStorePanel() {
@@ -1382,7 +1305,7 @@ function renderStorePanel() {
     groups.push([null, items]);
   }
 
-  const isFocused = (i) => state.focus?.id === i.id || (i.kind === 'site-theme' && state.siteThemeId === i.id);
+  const isFocused = (i) => state.focus?.id === i.id;
   const frag = document.createDocumentFragment();
   let index = 0;
   for (const [kind, subset] of groups) {
@@ -1488,26 +1411,6 @@ function populateSettings() {
     b.classList.toggle('active', b.dataset.host === hostOf(state.url));
   });
 
-  const themeSel = $('#siteThemeSelect');
-  const prevTheme = state.siteThemeId;
-  themeSel.innerHTML = '';
-  if (state.url === NEWTAB) {
-    themeSel.append(new Option('Escolha um site para aplicar um tema', 'auto'));
-    themeSel.disabled = true;
-  } else {
-    themeSel.disabled = false;
-    const opts = [['auto', 'Automático (primeiro tema que combina)'], ['none', 'Nenhum']];
-    for (const i of state.catalog?.items.filter((x) => x.kind === 'site-theme') || []) opts.push([i.id, i.name + (i.urlOnly ? ' (via URL)' : '')]);
-    for (const [v, label] of opts) {
-      const o = document.createElement('option');
-      o.value = v; o.textContent = label;
-      themeSel.append(o);
-    }
-    themeSel.value = [...themeSel.options].some((o) => o.value === prevTheme) ? prevTheme : 'auto';
-    if (themeSel.value !== prevTheme) state.siteThemeId = themeSel.value;
-  }
-  themeSel.onchange = () => { state.siteThemeId = themeSel.value; if (themeSel.value !== 'auto' && themeSel.value !== 'none') state.focus = state.catalog.items.find((i) => i.id === themeSel.value) || null; saveState(); renderAll(); };
-
   const wpSel = $('#wallpaperSelect');
   if (!wpSel.options.length) {
     wpSel.append(new Option('Nenhum (só o tema do site)', ''));
@@ -1535,7 +1438,7 @@ function populateSettings() {
 
   const active = $('#activeCatalogCard');
   if (state.focus) {
-    active.textContent = `${state.focus.name} — ${state.focus.kindLabel} (${state.focus.source === 'vsthemes' ? 'VThemes, link externo' : 'repositório'})`;
+    active.textContent = `${state.focus.name} — ${state.focus.kindLabel} (VThemes, link externo)`;
   } else if (state.wallpaper.simulated) {
     active.textContent = `Wallpaper em foco: ${state.wallpaper.simulated.name}`;
   } else active.textContent = 'Nenhum item da loja em foco.';
@@ -1553,11 +1456,10 @@ function updateSummary(theme, parsed, site) {
   const rows = [
     ['Site', parsed?.host || '-'],
     ['Template', site || '-'],
-    ['Tema de site', theme ? theme.item.name : 'nenhum'],
     ['Wallpaper', wall],
     ['Cursor', cursor],
   ];
-  if (focus && !['site-theme', 'wallpaper', 'live-wallpaper'].includes(focus.kind)) rows.push(['Foco da loja', `${focus.name} (${focus.kindLabel})`]);
+  if (focus && !['wallpaper', 'live-wallpaper'].includes(focus.kind)) rows.push(['Foco da loja', `${focus.name} (${focus.kindLabel})`]);
   for (const [k, v] of rows) {
     const d = document.createElement('div');
     d.innerHTML = `<b>${k}:</b> `;
@@ -1584,7 +1486,6 @@ const KIND_DESC = {
   'live-wallpaper': 'Wallpaper rotativo com interação do VThemes. O simulador ativa o modo parallax/zoom como prévia abstrata; o original fica na página do VThemes.',
   'discord-skin': 'Skin de Discord do catálogo VThemes. O simulador aplica uma prévia abstrata com as cores do pack na página do Discord; o original fica na página do VThemes.',
   'cursor': 'Pacote de cursor do VThemes. O simulador aplica um cursor SVG equivalente como prévia; o pack original fica na página do VThemes.',
-  'site-theme': 'Tema UserCSS instalável: funciona na extensão e roda de verdade dentro do simulador.',
 };
 
 function openDetail(item) {
@@ -1620,7 +1521,7 @@ function openDetail(item) {
 
   const applyBtn = document.createElement('button');
   applyBtn.className = 'btn primary';
-  applyBtn.textContent = item.kind === 'site-theme' && !item.urlOnly ? 'Aplicar no simulador' : 'Simular';
+  applyBtn.textContent = 'Simular';
   applyBtn.addEventListener('click', () => applyCatalogItem(item));
   actions.append(applyBtn);
 
@@ -1634,31 +1535,14 @@ function openDetail(item) {
   });
   actions.append(saveBtn);
 
-  if (item.kind === 'site-theme' && !item.urlOnly && item.code) {
-    const dl = document.createElement('button');
-    dl.className = 'btn';
-    dl.textContent = 'Baixar .user.css';
-    dl.addEventListener('click', () => downloadFile(item.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.user.css', item.code));
-    actions.append(dl);
-  }
-
   const link = document.createElement('a');
   link.className = 'btn ghost';
   link.target = '_blank'; link.rel = 'noopener';
-  link.href = item.source === 'vsthemes'
-    ? item.sourceUrl
-    : (item.urlOnly ? item.sourceUrl : `https://github.com/leeszo/Stylus-Themes-Websites/blob/main/${encodeURI(item.sourceUrl)}`);
-  link.textContent = item.source === 'vsthemes' ? 'Abrir no VThemes' : 'Ver origem';
+  link.href = item.sourceUrl;
+  link.textContent = 'Abrir no VThemes';
   actions.append(link);
 
   body.append(hero, title, tags, desc, actions);
-
-  if (item.kind === 'site-theme' && item.code) {
-    const pre = document.createElement('pre');
-    pre.className = 'modal-code';
-    pre.textContent = item.code.length > 3500 ? item.code.slice(0, 3500) + '\n/* … */' : item.code;
-    body.append(pre);
-  }
 
   $('#detailModal').classList.remove('hidden');
 }
@@ -1747,7 +1631,7 @@ function handleOmniboxSubmit(raw) {
 
   const results = searchCatalog(q);
   if (results.length) {
-    const best = results.find((i) => i.kind === 'site-theme') || results[0];
+    const best = results[0];
     $('#urlInput').value = state.url === NEWTAB ? '' : state.url;
     $('#urlInput').blur();
     openDetail(best);
@@ -1773,7 +1657,7 @@ function buildSuggestions(q) {
       const host = themeHostFor(i);
       out.push({
         kind: 'theme', label: i.name,
-        sub: `${i.kindLabel} · ${i.source === 'vsthemes' ? 'VThemes' : 'repositório'}`,
+        sub: `${i.kindLabel} · VThemes`,
         icon: (i.name.trim()[0] || '?').toUpperCase(),
         host,
         c1: i.accents?.[0] || '#6366f1', c2: i.accents?.[1] || '#a855f7',
@@ -2013,7 +1897,7 @@ function renderFavPanel() {
     const ico = themeIconEl(item, 'fav-ico');
     const main = document.createElement('button'); main.className = 'fav-main'; main.type = 'button';
     const b = document.createElement('b'); b.textContent = item.name;
-    const sp = document.createElement('span'); sp.textContent = `${item.kindLabel} · ${item.source === 'vsthemes' ? 'VThemes' : 'repositório'}`;
+    const sp = document.createElement('span'); sp.textContent = `${item.kindLabel} · VThemes`;
     main.append(b, sp);
     main.addEventListener('click', () => openDetail(item));
     const apply = document.createElement('button'); apply.className = 'icon-btn'; apply.textContent = '▶'; apply.title = 'Aplicar / simular';
@@ -2158,6 +2042,11 @@ async function init() {
       toast('Catálogo não carregou — mantenha store.js junto do app.');
     }
   }
+  const ids = new Set((state.catalog?.items || []).map((i) => i.id));
+  if (state.focus && !ids.has(state.focus.id)) state.focus = null;
+  if (state.wallpaper?.simulated && !ids.has(state.wallpaper.simulated.id)) { state.wallpaper.simulated = null; state.wallpaper.mode = 'kenburns'; }
+  state.favorites.themes = (state.favorites.themes || []).filter((id) => ids.has(id));
+  state.siteThemeId = 'auto';
   renderAll();
   setPanel(state.panel || 'loja');
   tickRailClock();

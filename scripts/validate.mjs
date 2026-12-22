@@ -55,6 +55,7 @@ for (const item of catalog.items) {
   if (item.kind === 'site-theme' && !item.urlOnly) ok(typeof item.code === 'string' && item.code.length > 0, `site-theme sem código: ${item.id}`);
 }
 ok(catalog.counts.total === catalog.items.length, 'counts.total divergente');
+ok(catalog.items.every((i) => i.kind !== 'site-theme' && i.source === 'vsthemes'), 'catálogo deve conter somente os itens VThemes listados (sem temas do repositório)');
 ok(catalog.counts.siteThemes + catalog.counts.vsthemes === catalog.items.length, 'counts parciais divergentes');
 
 const sourceLines = (await readFile(path.join(root, 'catalog/sources/vsthemes.txt'), 'utf8'))

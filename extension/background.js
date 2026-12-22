@@ -3,8 +3,7 @@ import { compileForUrl } from './lib/usercss.js';
 
 const KEY = 'styles';
 const SEED_VERSION_KEY = 'seedVersion';
-const SEED_VERSION = 2;
-const SEED_SECTIONS = new Set(['principais', 'loja']);
+const SEED_VERSION = 3;
 const applied = new Map(); // tabId -> { key, css }
 const pending = new Map();
 
@@ -50,55 +49,6 @@ function normalizeHost(value) {
   }
 }
 
-function siteHostFor(item) {
-  for (const raw of item?.domains || []) {
-    const d = String(raw || '').trim().toLowerCase()
-      .replace(/^\*\./, '').replace(/^[a-z][a-z0-9+.-]*:\/\//, '')
-      .replace(/^www\./, '').replace(/[/:?#].*$/, '');
-    if (/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(d)) return d;
-  }
-  return '';
-}
-
-function isSeedable(item) {
-  return item?.kind === 'site-theme' && !item.urlOnly && !!item.code && SEED_SECTIONS.has(item.section);
-}
-
-function buildSeed(item) {
-  const now = Date.now();
-  return {
-    id: crypto.randomUUID(),
-    name: item.name,
-    enabled: true,
-    category: 'site',
-    code: item.code,
-    host: siteHostFor(item),
-    sourceId: item.id,
-    sourceUrl: item.sourceUrl,
-    values: {},
-    createdAt: now,
-    updatedAt: now,
-  };
-}
-
-function buildCursorSeed() {
-  return {
-    id: crypto.randomUUID(),
-    name: 'Cursor — Neon Pointer',
-    enabled: false,
-    category: 'cursor',
-    code: `*, *::before, *::after {\n  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M3 2l7 19 3-8 8-3z' fill='%230f0f1a' stroke='%23c084fc' stroke-width='2'/%3E%3C/svg%3E") 3 2, auto !important;\n}`,
-    values: {},
-    createdAt: Date.now(),
-    updatedAt: Date.now(),
-  };
-}
-
-async function loadCatalog() {
-  const res = await fetch(chrome.runtime.getURL('data/catalog.json'));
-  return res.json();
-}
-
 function hash(str) {
   let h = 5381;
   for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0;
@@ -110,52 +60,25 @@ async function getStyles() {
   return Array.isArray(data[KEY]) ? data[KEY] : [];
 }
 
-// Instala os seeds na primeira execução; em instalações antigas ativa os
-// seeds do catálogo que ainda estão desativados, sem sobrescrever escolhas.
+// Não instala temas automaticamente: a extensão começa vazia e o catálogo
+// tem somente os itens VThemes listados (links externos).
+// A migração remove os seeds antigos de temas do repositório que versões
+// anteriores gravavam no storage, preservando estilos criados pelo usuário.
+function isLegacySeed(style) {
+  if (!style) return false;
+  if (typeof style.sourceId === 'string' && style.sourceId.startsWith('site-theme:')) return true;
+  if (typeof style.sourceUrl === 'string' && /Themes-websites|leeszo\/Stylus-Themes-Websites/i.test(style.sourceUrl)) return true;
+  if (style.category === 'cursor' && style.name === 'Cursor — Neon Pointer') return true;
+  return false;
+}
+
 async function seedIfEmpty() {
   const data = await chrome.storage.local.get([KEY, SEED_VERSION_KEY]);
   const existing = Array.isArray(data[KEY]) ? data[KEY] : null;
   const version = Number(data[SEED_VERSION_KEY] || 0);
   if (existing && version >= SEED_VERSION) return;
-
-  let catalog = null;
-  try {
-    catalog = await loadCatalog();
-  } catch (e) {
-    console.warn('seed: catálogo indisponível', e);
-  }
-  const items = (catalog?.items || []).filter(isSeedable);
-
-  if (!existing) {
-    const seeds = items.map(buildSeed);
-    seeds.push(buildCursorSeed());
-    await chrome.storage.local.set({ [KEY]: seeds, [SEED_VERSION_KEY]: SEED_VERSION });
-    return;
-  }
-
-  // Migração: ativa apenas seeds existentes (identificados por sourceId),
-  // preservando estilos criados/editados pelo usuário.
-  const seedIds = new Set(items.map((i) => i.id));
-  let changed = false;
-  const next = existing.map((s) => {
-    if (!s || !s.sourceId || !seedIds.has(s.sourceId)) return s;
-    if (s.enabled) return s;
-    changed = true;
-    return { ...s, enabled: true, updatedAt: Date.now() };
-  });
-
-  // Acrescenta seeds do catálogo que ainda não existem (ex.: seção loja).
-  const present = new Set(next.map((s) => s.sourceId).filter(Boolean));
-  for (const item of items) {
-    if (present.has(item.id)) continue;
-    next.push(buildSeed(item));
-    changed = true;
-  }
-  if (!next.some((s) => s.category === 'cursor')) {
-    next.push(buildCursorSeed());
-    changed = true;
-  }
-
+  const next = (existing || []).filter((s) => !isLegacySeed(s));
+  const changed = !existing || next.length !== existing.length;
   const patch = { [SEED_VERSION_KEY]: SEED_VERSION };
   if (changed) patch[KEY] = next;
   await chrome.storage.local.set(patch);
@@ -207,7 +130,7 @@ async function refreshTab(tabId, url) {
     }
   } else applied.delete(tabId);
   chrome.action.setBadgeText({ tabId, text: matchedNames.length ? String(matchedNames.length) : '' }).catch(() => {});
-  chrome.action.setBadgeBackgroundColor({ tabId, color: '#7c3aed' }).catch(() => {});
+  chrome.action.setBadgeBackgroundColor({ tabId, color: '#d4ff3f' }).catch(() => {});
 }
 
 function scheduleRefresh(tabId, url) {
