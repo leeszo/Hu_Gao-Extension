@@ -5,9 +5,24 @@ const KEY = 'styles';
 const SETTINGS_KEY = 'settings';
 const SEED_VERSION_KEY = 'seedVersion';
 const SEED_FLAGS_KEY = 'seedFlags';
-const SEED_VERSION = 4;
+const SEED_VERSION = 5;
 const XIBATA_THEME_ID = 'site-theme:discord-xibata';
 const XIBATA_SEED_SOURCE = 'tema:' + XIBATA_THEME_ID;
+
+// Hu Tao como padrão da extensão (o CSS do catálogo continua intacto).
+function xibataSeedValues() {
+  const bg = chrome.runtime.getURL('Backgrounds/Videos/hu-tao.svg');
+  const icon = chrome.runtime.getURL('assets/hutao-icon.png');
+  return {
+    bg,
+    'bg-custom': bg,
+    icon,
+    'icon-custom': icon,
+    themecolor: '#e2533f',
+    popupcolor: 'rgba(26, 10, 12, .86)',
+    'bg-overlay': '#14060a59',
+  };
+}
 const applied = new Map(); // tabId -> { key, css }
 const pending = new Map();
 
@@ -125,7 +140,7 @@ async function discordXibataSeed() {
       sourceId: XIBATA_SEED_SOURCE,
       sourceUrl: 'catalog/themes/discord-xibata.user.css',
       host: '',
-      values: {},
+      values: xibataSeedValues(),
       enabled: true,
       createdAt: Date.now(),
       updatedAt: Date.now(),
@@ -143,15 +158,25 @@ async function seedIfEmpty() {
   if (existing && version >= SEED_VERSION) return;
   const next = (existing || []).filter((s) => !isLegacySeed(s));
   const flags = { ...(data[SEED_FLAGS_KEY] && typeof data[SEED_FLAGS_KEY] === 'object' ? data[SEED_FLAGS_KEY] : {}) };
-  if (!flags.discordXibata) {
-    if (next.some((s) => s.sourceId === XIBATA_SEED_SOURCE)) {
+  const seedIdx = next.findIndex((s) => s.sourceId === XIBATA_SEED_SOURCE);
+  if (seedIdx >= 0) {
+    // Atualiza o seed existente (código novo); preserva valores que o usuário mudou.
+    const fresh = await discordXibataSeed();
+    if (fresh) {
+      const prev = next[seedIdx];
+      next[seedIdx] = {
+        ...prev,
+        name: fresh.name,
+        code: fresh.code,
+        values: Object.keys(prev.values || {}).length ? prev.values : fresh.values,
+        updatedAt: Date.now(),
+      };
+    }
+  } else if (!flags.discordXibata) {
+    const seed = await discordXibataSeed();
+    if (seed) {
+      next.unshift(seed);
       flags.discordXibata = true;
-    } else {
-      const seed = await discordXibataSeed();
-      if (seed) {
-        next.unshift(seed);
-        flags.discordXibata = true;
-      }
     }
   }
   await chrome.storage.local.set({ [SEED_VERSION_KEY]: SEED_VERSION, [SEED_FLAGS_KEY]: flags, [KEY]: next });

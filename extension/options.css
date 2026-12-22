@@ -424,20 +424,20 @@ html[data-look="amoled"] {
   --line: #2a151b;
   --text: #f6f0f1;
   --muted: #a8959a;
-  --accent: #ff4d6d;
-  --accent-2: #ffb3c1;
+  --accent: #e2533f;
+  --accent-2: #f6a13a;
   --danger: #ff2e4d;
 }
 html[data-look="amoled"] body {
   background:
-    radial-gradient(70% 55% at 100% 0%, rgba(255, 77, 109, .10), transparent 55%),
-    radial-gradient(60% 50% at 0% 100%, rgba(160, 40, 70, .08), transparent 60%),
+    radial-gradient(70% 55% at 100% 0%, rgba(226, 83, 63, .10), transparent 55%),
+    radial-gradient(60% 50% at 0% 100%, rgba(246, 161, 58, .06), transparent 60%),
     #000000;
 }
 html[data-look="amoled"] .side { background: #000; border-right-color: var(--line); }
 html[data-look="amoled"] .logo { background: var(--accent); color: #160308; }
 html[data-look="amoled"] #nav button.active {
-  color: var(--accent); background: rgba(255, 77, 109, .09); border-color: rgba(255, 77, 109, .38);
+  color: var(--accent); background: rgba(226, 83, 63, .09); border-color: rgba(226, 83, 63, .38);
 }
 html[data-look="amoled"] .btn.primary {
   background: var(--accent); border-color: var(--accent); color: #160308;
@@ -445,14 +445,14 @@ html[data-look="amoled"] .btn.primary {
 }
 html[data-look="amoled"] .btn.primary:hover { background: #ff7189; }
 html[data-look="amoled"] .chip.active { background: var(--accent); border-color: var(--accent); color: #160308; }
-html[data-look="amoled"] .store-hero { border-color: rgba(255, 77, 109, .28); background: #050405; }
+html[data-look="amoled"] .store-hero { border-color: rgba(226, 83, 63, .28); background: #050405; }
 html[data-look="amoled"] .post-badge.is-default { background: var(--accent); border-color: var(--accent); color: #160308; }
-html[data-look="amoled"] .post-badge.is-verified { color: var(--accent-2); border-color: rgba(255, 179, 193, .35); background: rgba(255, 179, 193, .06); }
+html[data-look="amoled"] .post-badge.is-verified { color: var(--accent-2); border-color: rgba(246, 161, 58, .35); background: rgba(246, 161, 58, .06); }
 html[data-look="amoled"] .font-card.active,
 html[data-look="amoled"] .scope-opt:has(input:checked) {
-  border-color: rgba(255, 77, 109, .65); background: #0b0608; box-shadow: inset 2px 0 0 var(--accent);
+  border-color: rgba(226, 83, 63, .65); background: #0b0608; box-shadow: inset 2px 0 0 var(--accent);
 }
 html[data-look="amoled"] .font-now { border-left-color: var(--accent); }
-html[data-look="amoled"] .theme-card:hover { border-color: rgba(255, 77, 109, .4); }
+html[data-look="amoled"] .theme-card:hover { border-color: rgba(226, 83, 63, .4); }
 html[data-look="amoled"] .post-cover { filter: saturate(.95); }
 html[data-look="amoled"] ::selection { background: var(--accent); color: #160308; }

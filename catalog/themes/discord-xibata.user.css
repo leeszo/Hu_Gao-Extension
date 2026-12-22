@@ -15,43 +15,19 @@
 @advanced color  bg-overlay  "Background Overlay (Filtro)" #00000040
 @advanced dropdown bg-blur "Background Blur" {
 	blur-off  "Sem Blur*"    <<<EOT EOT;
-	blur-2    "Leve (2px)"   <<<EOT backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); EOT;
-	blur-4    "Médio (4px)"  <<<EOT backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); EOT;
-	blur-8    "Forte (8px)"  <<<EOT backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); EOT;
 }
 @advanced dropdown bg-bright "Brilho da Imagem" {
 	bright-110 "Melhorado*"   <<<EOT filter: brightness(110%) saturate(1.06) contrast(1.04); EOT;
-	bright-100 "Normal"       <<<EOT filter: brightness(100%); EOT;
-	bright-80  "Escuro"       <<<EOT filter: brightness(80%); EOT;
-	bright-60  "Mais Escuro"  <<<EOT filter: brightness(60%); EOT;
-	bright-130 "Mais Claro"   <<<EOT filter: brightness(130%); EOT;
 }
 @advanced color  popupcolor "Pop-up Color"  rgba(30, 30, 30, .8)
 @advanced color  themecolor "Theme Color"   #487572
 @advanced dropdown icon "Discord Icon" {
 	i-default   "Default*"        <<<EOT https://i.imgur.com/Xyd0svE.png EOT;
-	i-sakura    "Sakura"          <<<EOT https://i.imgur.com/FcgzZ4Z.png EOT;
-	i-wham      "Wham"            <<<EOT https://i.imgur.com/C0r1hTL.png EOT;
-	i-fuming    "Fuming"          <<<EOT https://i.imgur.com/OmiWDzy.png EOT;
-	i-holo      "Holo"            <<<EOT https://i.imgur.com/PcnaSTQ.png EOT;
-	i-sunset    "Sunset Ave"      <<<EOT https://i.imgur.com/2PVWG77.png EOT;
-	i-galactic  "Galactic Chrome" <<<EOT https://i.imgur.com/OATcKyt.png EOT;
-	i-pastel    "Pastel"          <<<EOT https://i.imgur.com/uNyNp0v.png EOT;
-	i-uwu       "UwU"             <<<EOT https://i.imgur.com/TAZX1mo.png EOT;
-	i-prismatic "Prismatic Waves" <<<EOT https://i.imgur.com/V65Erca.png EOT;
-	i-d64       "D64"             <<<EOT https://i.imgur.com/6zjlbQu.png EOT;
-	i-wonderhoy "wonderhoy"       <<<EOT https://i.imgur.com/SuNQymM.png EOT;
 	i-custom    "Custom 🖼️"       <<<EOT /*[[icon-custom]]*\/ EOT;
 }
 @advanced text   icon-custom "Custom Icon" "https://i.imgur.com/example.jpg"
 @advanced dropdown top-bar "Hide Top Bar" {
 	hide-top-bar "No*"  <<<EOT EOT;
-	show-top-bar "Yes"  <<<EOT
-		:root { --custom-app-top-bar-height: 0 !important; }
-		div[class^="base_"] > div[class^="bar_"] { display: none !important; }
-		nav[aria-label="Servers sidebar"] { top: 5px !important; }
-		.d-header { display: none !important; }
-		EOT;
 }
 @advanced dropdown font "Font" {
 	ggsans   "Default*"  <<<EOT gg sans EOT;

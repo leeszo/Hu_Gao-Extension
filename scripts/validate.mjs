@@ -24,6 +24,7 @@ const required = [
   'extension/icons/icon16.png', 'extension/icons/icon48.png', 'extension/icons/icon128.png',
   'extension/app/index.html', 'extension/app/app.js', 'extension/app/app.css', 'extension/app/manifest.webmanifest', 'extension/app/sw.js',
   'extension/app/store.json', 'extension/app/lib/usercss.js', '.github/workflows/pages.yml',
+  'extension/Backgrounds/Videos/hu-tao.svg', 'extension/assets/hutao-icon.png',
   'extension/app/icons/icon192.png', 'extension/app/icons/icon512.png',
   'catalog/store.json', 'catalog/sources/vsthemes.txt', 'catalog/themes/manifest.json',
   'scripts/build-catalog.mjs', 'scripts/cursor-visuals.mjs', 'scripts/serve.mjs',
@@ -207,7 +208,7 @@ ok(appCss.includes('.post-card') && appCss.includes('repeat(4, minmax(0, 1fr))')
 const extBg = await readFile(path.join(root, 'extension/background.js'), 'utf8');
 const extJs = await readFile(path.join(root, 'extension/options.js'), 'utf8');
 const extHtml = await readFile(path.join(root, 'extension/options.html'), 'utf8');
-ok(/SEED_VERSION\s*=\s*4/.test(extBg), 'extension/background.js deve usar SEED_VERSION 4');
+ok(/SEED_VERSION\s*=\s*5/.test(extBg), 'extension/background.js deve usar SEED_VERSION 5');
 ok(extBg.includes("XIBATA_THEME_ID = 'site-theme:discord-xibata'") && extBg.includes('function scopeUsercssToDiscord') && extBg.includes('function discordXibataSeed'), 'seed do Discord do xibata ausente no background');
 ok(extBg.includes('domain("discord.com")'), 'seed do Discord do xibata deve ser escopado para discord.com');
 ok(extHtml.includes('id="view-publicos"') && extHtml.includes('data-view="publicos"'), 'extensão sem view Temas públicos');
@@ -229,7 +230,7 @@ ok(manifest.name === 'Looni Extension' && manifest.short_name === 'Looni', 'mani
 ok(existsSync(path.join(root, 'extension/app/index.html')), 'app migrado ausente em extension/app');
 ok(existsSync(path.join(root, 'extension/Backgrounds')), 'Backgrounds migrado ausente em extension/Backgrounds');
 ok(extHtml.includes('data-view="app"'), 'nav da extensão sem o App');
-ok(manifest.version === '2.4.0', `manifest da extensão deve estar em 2.4.0 (achou ${manifest.version})`);
+ok(manifest.version === '2.5.0', `manifest da extensão deve estar em 2.5.0 (achou ${manifest.version})`);
 ok(extHtml.includes('Looni Extension') && extHtml.includes('id="view-css"'), 'extensão sem o nome Looni Extension ou a view CSS');
 ok(extHtml.includes('id="cssStyleSelect"') && extHtml.includes('id="cssVars"') && extHtml.includes('id="cssExtra"'), 'view CSS sem seletor de estilo, variáveis ou CSS extra');
 ok(extHtml.includes('id="migrateCode"') && extHtml.includes('id="migrateSite"') && extHtml.includes('id="migrateBase"'), 'view CSS sem a área de migração do VThemes');
@@ -238,6 +239,9 @@ ok(extJs.includes('function renderCssView') && extJs.includes('function saveCssV
 ok(extJs.includes('function migrateCss') && extJs.includes('function downloadMigratedCss') && extJs.includes('originalCode'), 'extensão sem a migração de CSS preservando o original');
 ok(extJs.includes('function applyLook') && extJs.includes('function toggleLook'), 'extensão sem a aparência AMOLED · Hu Tao');
 ok(extBg.includes('settings.extraCss'), 'background não injeta o CSS extra global');
+ok(extBg.includes('xibataSeedValues') && extBg.includes('#e2533f') && extBg.includes('hu-tao.svg'), 'seed do Discord sem os valores Hu Tao padrão');
+ok(Array.isArray(manifest.web_accessible_resources) && JSON.stringify(manifest.web_accessible_resources).includes('hu-tao.svg'), 'manifest sem web_accessible_resources do wallpaper Hu Tao');
+ok(extJs.includes("look: 'amoled'"), 'aparência AMOLED · Hu Tao deve ser o padrão');
 
 // 8. README e serve
 ok(existsSync(path.join(root, 'README.md')), 'README ausente');

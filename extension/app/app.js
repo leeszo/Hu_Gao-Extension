@@ -51,6 +51,7 @@ const WALLPAPER_ASSETS = [
 ];
 
 const wallpaperUrl = (rel) => new URL('../Backgrounds/' + rel.split('/').map(encodeURIComponent).join('/'), location.href).href;
+const HUTAO_ICON_URL = new URL('../assets/hutao-icon.png', location.href).href;
 
 /* =====================================================================
    Tema / Background / Cores / Ícone / Interface / Fonte
@@ -61,7 +62,8 @@ const wallpaperUrl = (rel) => new URL('../Backgrounds/' + rel.split('/').map(enc
 // Stylus) têm siteThemeId e valem para todos os sites. O padrão "Sailing
 // Dreams" aponta para o CSS do Discord do xibata.
 const THEME_PRESETS = [
-  { id: 'sailing-dreams', name: 'Sailing Dreams (Padrão)', siteThemeId: 'site-theme:discord-xibata', asset: 'Videos/Sailing Through Starlit Dreams.webp', swatch: ['#071a2f', '#2f7fd1', '#f3d58c'] },
+  { id: 'hu-tao', name: 'Hu Tao (Padrão)', siteThemeId: 'site-theme:discord-xibata', asset: 'Videos/hu-tao.svg', swatch: ['#1a070b', '#e2533f', '#f6a13a'] },
+  { id: 'sailing-dreams', name: 'Sailing Dreams', siteThemeId: 'site-theme:discord-xibata', asset: 'Videos/Sailing Through Starlit Dreams.webp', swatch: ['#071a2f', '#2f7fd1', '#f3d58c'] },
   { id: 'chatgpt', name: 'ChatGPT', siteThemeId: 'site-theme:chatgpt', asset: 'Videos/Love You.webp', swatch: ['#07231c', '#10a37f', '#8be9c4'] },
   { id: 'deepseek', name: 'DeepSeek', siteThemeId: 'site-theme:deepseek', asset: 'Videos/Finding Warmth in Silence.webp', swatch: ['#091a3a', '#2563eb', '#93c5fd'] },
   { id: 'discord', name: 'Discord', siteThemeId: 'site-theme:discord', asset: 'Videos/Jinx_and_Silco_Arcane.webp', swatch: ['#1e1f22', '#5865f2', '#a855f7'] },
@@ -126,17 +128,17 @@ const FONTS = [
 ];
 
 const DEFAULT_THEME_CONFIG = {
-  theme: 'sailing-dreams',
+  theme: 'hu-tao',
   customBackground: 'https://i.imgur.com/example.jpg',
   useCustomBackground: false,
-  overlay: { enabled: true, color: '#000000', opacity: 45 },
+  overlay: { enabled: true, color: '#14060a', opacity: 35 },
   blur: 'none',
   brightness: 'enhanced',
-  popupColor: '#1e1e1e',
-  popupOpacity: 80,
-  themeColor: '#487572',
-  discordIcon: 'default',
-  customIcon: 'https://i.imgur.com/example.jpg',
+  popupColor: '#1a0a0c',
+  popupOpacity: 86,
+  themeColor: '#e2533f',
+  discordIcon: 'custom',
+  customIcon: HUTAO_ICON_URL,
   hideTopBar: false,
   font: 'default',
 };
@@ -187,7 +189,7 @@ const discordIconDef = (id) => DISCORD_ICONS.find(([iid]) => iid === id) || DISC
 function safeImageUrl(raw) {
   const v = String(raw ?? '').trim();
   if (!v) return '';
-  if (/^(https?:\/\/|data:image\/|blob:)/i.test(v)) return v;
+  if (/^(https?:\/\/|chrome-extension:\/\/|data:image\/|blob:)/i.test(v)) return v;
   return '';
 }
 
@@ -572,14 +574,14 @@ function loadState() {
     if (BLUR_OPTIONS.some(([id]) => id === oldBlur)) migrated.blur = oldBlur;
     state.themeConfig = migrated;
   }
-  // Padrão antigo (pop-up #000000 a 70%) migra para o padrão do Discord do xibata (#1e1e1e a 80%).
+  // Padrão antigo (pop-up #000000 a 70% / #1e1e1e a 80%) migra para o padrão Hu Tao (#1a0a0c a 86%).
   if (state.themeConfig && typeof state.themeConfig === 'object') {
-    const legacyPopup = String(state.themeConfig.popupColor || '').toLowerCase() === '#000000'
-      && Number(state.themeConfig.popupOpacity) === 70;
-    const customPopup = raw?.themeConfig?.popupColor !== undefined && raw.themeConfig.popupColor !== '#000000';
+    const legacyPopup = (String(state.themeConfig.popupColor || '').toLowerCase() === '#000000' && Number(state.themeConfig.popupOpacity) === 70)
+      || (String(state.themeConfig.popupColor || '').toLowerCase() === '#1e1e1e' && Number(state.themeConfig.popupOpacity) === 80);
+    const customPopup = raw?.themeConfig?.popupColor !== undefined && !['#000000', '#1e1e1e'].includes(raw.themeConfig.popupColor);
     if (legacyPopup || (!customPopup && !raw?.themeConfig)) {
-      state.themeConfig.popupColor = '#1e1e1e';
-      state.themeConfig.popupOpacity = 80;
+      state.themeConfig.popupColor = '#1a0a0c';
+      state.themeConfig.popupOpacity = 86;
     }
   }
   state.themeConfig = normalizeThemeConfig(state.themeConfig);
@@ -1406,7 +1408,7 @@ function hexWithAlpha(hex, opacityPct) {
 function xibataThemeValues(cfg = state.themeConfig) {
   const customBg = cfg.useCustomBackground && safeImageUrl(cfg.customBackground) && bgProbe.ok ? cfg.customBackground : '';
   // No app, o background padrão usa o asset local do palco (funciona offline e no .exe).
-  const defaultBg = themePreset('sailing-dreams').asset ? wallpaperUrl(themePreset('sailing-dreams').asset) : XIBATA_DEFAULT_BG;
+  const defaultBg = themePreset(cfg.theme).asset ? wallpaperUrl(themePreset(cfg.theme).asset) : XIBATA_DEFAULT_BG;
   const customIcon = safeImageUrl(cfg.customIcon);
   const iconUrl = cfg.discordIcon === 'custom'
     ? (customIcon || XIBATA_DEFAULT_ICON)

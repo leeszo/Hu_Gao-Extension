@@ -26,7 +26,7 @@ const state = {
   view: 'styles',
   editingId: null,
   editorValues: {},
-  settings: { font: 'default', cursorScope: 'all', cursorHost: '', extraCss: '', look: 'volt' },
+  settings: { font: 'default', cursorScope: 'all', cursorHost: '', extraCss: '', look: 'amoled' },
   storeKind: 'all',
   storeQuery: '',
   publicLikes: [],
@@ -1009,7 +1009,7 @@ async function init() {
   const data = await chrome.storage.local.get([KEY, SETTINGS_KEY, PUBLIC_LIKES_KEY]);
   state.styles = Array.isArray(data[KEY]) ? data[KEY] : [];
   state.publicLikes = Array.isArray(data[PUBLIC_LIKES_KEY]) ? data[PUBLIC_LIKES_KEY] : [];
-  state.settings = { font: 'default', cursorScope: 'all', cursorHost: '', extraCss: '', look: 'volt', ...(data[SETTINGS_KEY] && typeof data[SETTINGS_KEY] === 'object' ? data[SETTINGS_KEY] : {}) };
+  state.settings = { font: 'default', cursorScope: 'all', cursorHost: '', extraCss: '', look: 'amoled', ...(data[SETTINGS_KEY] && typeof data[SETTINGS_KEY] === 'object' ? data[SETTINGS_KEY] : {}) };
   if (!FONTS.some(([id]) => id === state.settings.font)) state.settings.font = 'default';
   $('#styleCount').textContent = `${state.styles.length} estilo${state.styles.length === 1 ? '' : 's'}`;
 
