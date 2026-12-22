@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name         Hu Tao × Discord
 @namespace    hugao-extension
-@author       Hu Tao CSS: maykotto (VThemes) · adaptação: Hu Gao Extension
+@author       Hu Tao CSS: maykotto + TereruNaYo (VThemes) · adaptação: Hu Gao Extension
 @version      5.0.0
 @description  Tema Hu Tao para Discord (v5 do VThemes, por TereruNaYo): fundo em alta resolução, janela flutuante arredondada, painéis de vidro quente com detalhes dourados, pop-ups, ícone do home, top bar e fonte configuráveis. Base do CSS padrão da Hu Gao Extension.
 @license      Hu Tao CSS original: VThemes (maykotto). Adaptação: uso livre no repositório.
@@ -43,7 +43,7 @@
 
 /* =====================================================================
    Hu Gao Extension // Hu Tao × Discord
-   Base: CSS "Hu Tao" do VThemes (https://vsthemes.org/en/skins/discord/67117-css-hu-tao.html)
+   Base: CSS "Hu Tao" do VThemes (67117) + "Hu Tao v.5" (43859)
    por maykotto, que usa Frosted Glass + Radial Status + Horizontal Server List.
    Migrado para UserCSS com variáveis e melhorado:
    - wallpaper em camadas (html::before) + gradiente/tinta do tema (html::after);
