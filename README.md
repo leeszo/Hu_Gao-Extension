@@ -8,24 +8,24 @@
 
 | Pasta | O que é |
 |---|---|
-| `extension/` | Extensão MV3 (Chrome/Edge/Brave). Gerencia estilos UserCSS/Stilus por domínio, injeta o CSS certo em cada aba, tem editor com variáveis visuais (`@var`/`@advanced`), loja embutida, importação por URL, backup e cursor packs. |
-| `app/` | App visual instalável (PWA) do **Lunys Themes**: navegador simulado com abas, busca de sites/temas, 12 sites mock originais, loja lateral, favoritos e Ajustes em layouts separados (Tema, Background, Cores, Ícone, Interface, Fonte, Simulação), com wallpapers dos temas funcionando via assets locais de `Backgrounds/`. |
+| `extension/` | Extensão MV3 (Chrome/Edge/Brave). Gerencia estilos UserCSS/Stilus por domínio, injeta o CSS certo em cada aba, tem editor com variáveis visuais (`@var`/`@advanced`), loja embutida, importação por URL, backup e cursor packs. Inclui o **app visual completo** em `extension/app/` (aberto na aba **App** ou em `options.html#app`), então não existe mais app separado. |
+| `extension/app/` | App visual do **Lunys Themes** (agora dentro da extensão): navegador simulado com abas, busca de sites/temas, 12 sites mock originais, loja lateral, favoritos e Ajustes em layouts separados (Tema, Background, Cores, Ícone, Interface, Fonte, Simulação), com wallpapers dos temas funcionando via assets locais de `extension/Backgrounds/`. |
 | `desktop/` | Casca desktop WinForms + WebView2 (`LunysThemes.csproj` → `Lunys.exe`): janela borderless VOLT NOIR, barra de título escura customizada, host interno `lunys.local` e assets embutidos. |
 | `catalog/` | Catálogo unificado da loja (`store.json`) + fonte editável em `sources/vsthemes.txt` + `themes/` com os 16 Temas públicos (UserCSS global, `manifest.json` + `.user.css`), incluindo o CSS padrão **Discord do xibata**. |
 | `scripts/` | `build-catalog.mjs` (gera o catálogo), `validate.mjs` (valida tudo), `make-icons.mjs` (gera os PNGs), `serve.mjs` (servidor local). |
 | `tests/` | Testes do parser/compilador UserCSS (`node --test`). |
 | `Themes-websites/` | Arquivos originais enviados (15 temas). Servem de base para `catalog/themes/*.user.css` (UserCSS global) — 9 foram reescritos/melhorados com variáveis e o CSS padrão **Discord do xibata** foi criado como `discord-xibata.user.css`; todos entram no catálogo como **Temas públicos**, válidos para todos os sites. |
-| `Backgrounds/`, `Images/` | Assets e previews originais usados pelo app visual e README antigo. |
+| `extension/Backgrounds/`, `Images/` | Assets e previews originais usados pelo app visual (migrados para dentro da extensão) e README antigo. |
 
 ## Rodando publicado (fora do localhost)
 
 O app é um site estático com caminhos relativos — funciona em qualquer hospedagem (GitHub Pages, Netlify, Vercel, Cloudflare Pages, servidor próprio).
 
-**Produção (GitHub Pages):** `https://leeszo.github.io/Stylus-Themes-Websites/app/`
+**Produção (GitHub Pages):** `https://leeszo.github.io/Stylus-Themes-Websites/extension/app/`
 
-O workflow `.github/workflows/pages.yml` já está no repo: a cada push em `main` ele roda catálogo + testes + validação e publica `app/`, `Backgrounds/`, `catalog/` e `extension/lib/usercss.js`. Basta ativar em **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+O workflow `.github/workflows/pages.yml` já está no repo: a cada push em `main` ele roda catálogo + testes + validação e publica `extension/app/`, `extension/Backgrounds/`, `catalog/` e `extension/lib/usercss.js`. Basta ativar em **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 
-- A pasta `app/` é autocontida: leva `store.json` e `lib/usercss.js` junto. Os wallpapers usam `../Backgrounds/` (o workflow publica essa pasta ao lado de `app/`).
+- A pasta `extension/app/` é autocontida: leva `store.json` e `lib/usercss.js` junto. Os wallpapers usam `../Backgrounds/` (ou seja, `extension/Backgrounds/`).
 - O link **Abrir app visual** na loja da extensão aponta para a URL do Pages acima.
 - No app desktop (`Lunys.exe`), a interface é servida internamente em `lunys.local` (sem localhost) a partir dos recursos embutidos no executável.
 - Nada no app ou na extensão depende de localhost (o `validate` falha se aparecer `localhost`/`127.0.0.1`).
@@ -35,10 +35,10 @@ O workflow `.github/workflows/pages.yml` já está no repo: a cada push em `main
 Requisitos: Node 20+.
 
 ```bash
-npm run catalog     # gera catalog/store.json, extension/data/catalog.json, app/store.json e app/lib/usercss.js
+npm run catalog     # gera catalog/store.json, extension/data/catalog.json, extension/app/store.json e extension/app/lib/usercss.js
 npm test            # testes do parser/compilador
 npm run validate    # valida estrutura, catálogo, manifest, links e sintaxe
-npm run serve       # opcional: servidor de desenvolvimento em http://localhost:4173/app/
+npm run serve       # opcional: servidor de desenvolvimento em http://localhost:4173/extension/app/
 ```
 
 ### Instalar a extensão (modo desenvolvedor)
@@ -50,7 +50,7 @@ npm run serve       # opcional: servidor de desenvolvimento em http://localhost:
 
 ### App visual
 
-Com `npm run serve`, abra `http://localhost:4173/app/` — ou use a versão publicada no GitHub Pages. Ele pode ser instalado como app (PWA) pelo botão **Instalar app** ou pelo menu do navegador.
+O app agora faz parte da extensão: carregue `extension/` em `chrome://extensions` e abra `chrome-extension://<id>/options.html#app` (ou a aba **App**). Para desenvolvimento, `npm run serve` e abra `http://localhost:4173/extension/app/`.
 
 - Abas de verdade: `+` cria aba, `×` fecha, clicar troca de aba, cada aba tem histórico próprio com Voltar/Avançar; `⌂` volta para a página inicial.
 - Página inicial (nova guia): barra de busca grande, atalhos para as 12 páginas simuladas originais (Orbit, StreamTube, GitForge, Chat, Pinboard, Insta, DeepSeek, Zap, TikTak, Tele, Portal do Aluno, Portal — nada de clones dos sites reais) e temas em destaque.
@@ -58,7 +58,7 @@ Com `npm run serve`, abra `http://localhost:4173/app/` — ou use a versão publ
 - Loja lateral: filtros por tipo (Temas públicos, wallpapers, rotativos, skins Discord, cursores), seção e busca. Clicar no card abre o modal de detalhe com ações (simular, salvar nos favoritos e abrir no VThemes). Os 24 cursores VThemes aparecem com preview SVG próprio no card, no modal (com teste ao passar o mouse) e na aba **Ajustes → Cursores**.
 - **Temas públicos**: feed de posts da comunidade com os 16 Temas do repositório — avatar, autor/@handle, data, selo (Padrão/Verificado/Comunidade), descrição, tags, curtidas e instalações. Dá para curtir (persistido em `localStorage`), aplicar em todos os sites no simulador, abrir o detalhe e baixar o `.user.css`. O primeiro post é o **Discord do xibata**, CSS padrão do app e da extensão.
 - **Favoritos**: site atual com estrela ☆ (barra ou painel), sites favoritos para abrir com 1 clique e temas salvos com ações rápidas (aplicar/remover).
-- Wallpapers usam os assets locais de `Backgrounds/` com modos estático, parallax com o mouse, zoom lento (rotativo) e respiração.
+- Wallpapers usam os assets locais de `extension/Backgrounds/` com modos estático, parallax com o mouse, zoom lento (rotativo) e respiração.
 - Os itens da loja geram uma prévia no simulador (wallpapers/skins abstratos com assets locais do repo; cursores com SVG próprio por item — 24 visuais distintos definidos em `scripts/cursor-visuals.mjs`); o arquivo original fica no VThemes.
 - **Ajustes**: layouts separados (Tema, Background, Cores, Ícone, Interface, Fonte, Cursores, Simulação) com aparência do app (5 cores de destaque e reduzir animações/zoom), página simulada, wallpaper, overlay, blur, **pack de cursores** (grade com os 24 VThemes + 6 base, filtros Todos/Principais/Loja/Base, preview real e link VThemes) e resumo do que está ativo. No tema **Sailing Dreams (Padrão)** os Ajustes alimentam as variáveis do CSS **Discord do xibata**: background (Sailing Dreams ou custom), overlay, blur, brilho, Pop-up Color, Theme Color, ícone do home, Hide Top Bar e fonte.
 - Tudo é salvo em `localStorage` e o app é PWA instalável (service worker network-first com fallback offline).
@@ -87,7 +87,8 @@ Gera `dist/win-x64/Lunys.exe` — executável único autocontido com app, catál
 - Loja embutida e gratuita com **Temas públicos** (16 Temas globais em UserCSS, incluindo o padrão Discord do xibata), o feed de posts com curtidas/instalações e o catálogo VThemes (links diretos para a página original).
 - Variáveis `@var` / `@advanced` renderizadas como controles visuais (cor, checkbox, texto, número, select/dropdown) e salvas por estilo.
 - Editor com detecção automática de variáveis e escopo (`domain`, `url-prefix`, `url`, `regexp`, fallback global).
-- Cursor packs aplicáveis a todos os sites.
+- Cursor packs aplicáveis a todos os sites (em todos os frames da aba) ou só no site escolhido (Ajustes → Cursor); a barra de abas/endereço do navegador não pode ser estilizada por extensões.
+- App visual completo embutido na extensão (aba **App**): simulador, loja, favoritos, Ajustes, Temas públicos e cursores.
 - Backup/restauração em JSON e importação de `.user.css`/`.css` por arquivo ou URL.
 - Badge por aba com quantidade de estilos ativos e popup com correspondência exata da URL atual.
 - Sem telemetria, sem conta, sem servidor.

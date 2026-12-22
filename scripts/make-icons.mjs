@@ -276,8 +276,8 @@ for (const [rel, size] of [
   ['extension/icons/icon16.png', 16],
   ['extension/icons/icon48.png', 48],
   ['extension/icons/icon128.png', 128],
-  ['app/icons/icon192.png', 192],
-  ['app/icons/icon512.png', 512],
+  ['extension/app/icons/icon192.png', 192],
+  ['extension/app/icons/icon512.png', 512],
 ]) {
   await writePng(rel, size);
 }

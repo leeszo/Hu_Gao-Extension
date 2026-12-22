@@ -157,12 +157,18 @@ async function seedIfEmpty() {
   await chrome.storage.local.set({ [SEED_VERSION_KEY]: SEED_VERSION, [SEED_FLAGS_KEY]: flags, [KEY]: next });
 }
 
-function buildChunks(styles, url) {
+function buildChunks(styles, url, settings = {}) {
   const chunks = [];
   let matchedNames = [];
+  const cursorScope = settings.cursorScope === 'site' ? 'site' : 'all';
+  const cursorHost = normalizeHost(settings.cursorHost || '');
+  let urlHost = '';
+  try { urlHost = new URL(url).hostname.toLowerCase(); } catch {}
   for (const s of styles) {
     if (!s.enabled) continue;
     if (s.category === 'cursor') {
+      // Preferência de escopo do cursor: todos os sites (padrão) ou um domínio.
+      if (cursorScope === 'site' && (!cursorHost || !(urlHost === cursorHost || urlHost.endsWith('.' + cursorHost)))) continue;
       chunks.push(s.code);
       matchedNames.push(s.name);
       continue;
@@ -180,23 +186,23 @@ async function refreshTab(tabId, url) {
   if (!/^https?:\/\//i.test(url || '')) {
     const prev = applied.get(tabId);
     applied.delete(tabId);
-    if (prev?.css) chrome.scripting.removeCSS({ target: { tabId }, css: prev.css, origin: 'USER' }).catch(() => {});
+    if (prev?.css) chrome.scripting.removeCSS({ target: { tabId, allFrames: true }, css: prev.css, origin: 'USER' }).catch(() => {});
     chrome.action.setBadgeText({ tabId, text: '' }).catch(() => {});
     return;
   }
   const [styles, settings] = await Promise.all([getStyles(), getSettings()]);
-  const built = buildChunks(styles, url);
+  const built = buildChunks(styles, url, settings);
   const matchedNames = built.matchedNames;
   const css = [fontChunk(settings), built.css].filter(Boolean).join('\n\n');
   const key = hash(css);
   const prev = applied.get(tabId);
   if (prev && prev.key === key) return;
   if (prev?.css) {
-    try { await chrome.scripting.removeCSS({ target: { tabId }, css: prev.css, origin: 'USER' }); } catch {}
+    try { await chrome.scripting.removeCSS({ target: { tabId, allFrames: true }, css: prev.css, origin: 'USER' }); } catch {}
   }
   if (css.trim()) {
     try {
-      await chrome.scripting.insertCSS({ target: { tabId }, css, origin: 'USER' });
+      await chrome.scripting.insertCSS({ target: { tabId, allFrames: true }, css, origin: 'USER' });
       applied.set(tabId, { key, css });
     } catch (e) {
       console.warn('insertCSS falhou', e);

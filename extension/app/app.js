@@ -5,6 +5,20 @@ const $ = (s) => document.querySelector(s);
 const frame = $('#pageFrame');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+// CSP da extensão: nada de handlers inline. Um listener global cuida do
+// fallback dos ícones (esconde a letra quando o favicon carrega) e remove
+// imagens quebradas.
+document.addEventListener('error', (e) => {
+  if (e.target instanceof HTMLImageElement) e.target.remove();
+}, true);
+document.addEventListener('load', (e) => {
+  const img = e.target;
+  if (img instanceof HTMLImageElement && img.dataset.icon) {
+    const prev = img.previousElementSibling;
+    if (prev) prev.style.visibility = 'hidden';
+  }
+}, true);
+
 /* =====================================================================
    Dados locais
    ===================================================================== */
@@ -382,7 +396,7 @@ function makeIconEl(className, { host = '', letter = '', c1 = '#d4ff3f', c2 = '#
 function iconMarkup(className, { host = '', letter = '', c1 = '#d4ff3f', c2 = '#39f0ff' } = {}) {
   const src = siteIconSrc(host);
   const ch = esc(String(letter || normalizeHost(host)[0] || '?').trim().slice(0, 1).toUpperCase() || '?');
-  const img = src ? `<img src="${esc(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onload="this.previousElementSibling&&(this.previousElementSibling.style.visibility='hidden')" onerror="this.remove()">` : '';
+  const img = src ? `<img data-icon="1" src="${esc(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : '';
   return `<span class="${className} site-ico" style="--c1:${c1};--c2:${c2}" aria-hidden="true"><b>${ch}</b>${img}</span>`;
 }
 
@@ -1651,6 +1665,17 @@ function storeCard(item, index, focused) {
   thumb.dataset.idx = String(index + 1).padStart(3, '0');
   thumb.style.setProperty('--c1', item.accents?.[0] || '#6366f1');
   thumb.style.setProperty('--c2', item.accents?.[1] || '#a855f7');
+  if (item.kind === 'site-theme' && item.previewImage) {
+    thumb.classList.add('has-banner');
+    const bimg = document.createElement('img');
+    bimg.className = 'store-thumb-img';
+    bimg.src = item.previewImage;
+    bimg.alt = '';
+    bimg.loading = 'lazy';
+    bimg.referrerPolicy = 'no-referrer';
+    bimg.addEventListener('error', () => bimg.remove());
+    thumb.append(bimg);
+  }
   if (isCursor && item.cursor?.svg) {
     const cimg = document.createElement('img');
     cimg.className = 'cursor-thumb-img' + (item.tag === 'animated' ? ' is-animated' : '');
@@ -1828,8 +1853,13 @@ function publicPostCard(item) {
 
   const cover = document.createElement('button');
   cover.type = 'button';
-  cover.className = 'post-cover';
+  cover.className = 'post-cover' + (item.previewImage ? ' has-img' : '');
   cover.title = 'Ver detalhes do tema';
+  if (item.previewImage) {
+    cover.style.backgroundImage = `linear-gradient(180deg, rgba(5,5,6,.2), rgba(5,5,6,.86)), ${cssUrl(item.previewImage)}`;
+    cover.style.backgroundSize = 'cover';
+    cover.style.backgroundPosition = 'center';
+  }
   cover.innerHTML = `<span class="post-cover-kicker">// tema público · user.css</span><strong>${esc(item.name)}</strong><em>${esc(item.description || '')}</em>`;
   cover.addEventListener('click', () => openDetail(item));
 
@@ -2159,7 +2189,9 @@ function populateSettings() {
       b.style.setProperty('--sw1', t.swatch[0]);
       b.style.setProperty('--sw2', t.swatch[1]);
       b.style.setProperty('--sw3', t.swatch[2]);
-      b.innerHTML = `<span class="theme-swatch"><i></i><i></i><i></i></span><span class="theme-meta"><b>${esc(t.name)}</b><em>${esc(t.asset.split('/').pop().replace(/\.webp$/i, ''))}</em></span>`;
+      const catalogItem = (state.catalog?.items || []).find((i) => i.id === t.siteThemeId);
+      const banner = catalogItem?.previewImage || '';
+      b.innerHTML = `<span class="theme-swatch${banner ? ' has-img' : ''}">${banner ? `<img src="${esc(banner)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<i></i><i></i><i></i>'}</span><span class="theme-meta"><b>${esc(t.name)}</b><em>${esc(t.asset.split('/').pop().replace(/\.webp$/i, ''))}</em></span>`;
       b.addEventListener('click', () => {
         state.themeConfig.theme = t.id;
         state.wallpaper.simulated = null;

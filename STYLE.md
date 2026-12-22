@@ -67,11 +67,11 @@ O padrão é `acid` (volt).
 
 ## Aplicação
 
-- `app/app.css` — camada final `VOLT NOIR` sobre os tokens AMOLED.
+- `extension/app/app.css` — camada final `VOLT NOIR` sobre os tokens AMOLED (o app vive dentro da extensão).
 - `extension/options.css` e `extension/popup.css` — mesma paleta, chanfros e
   tipografia; nenhum roxo genérico.
 - `desktop/Program.cs` — janela borderless, fundo `#050506`, barra de título escura customizada com `LY// LUNYS THEMES // VOLT NOIR` e controles minimizar/maximizar/fechar; arrastar e redimensionar por `WndProc`, DWM dark mode e F11 fullscreen.
-- `app/index.html` e `app/manifest.webmanifest` — identidade e cor de tema.
+- `extension/app/index.html` e `extension/app/manifest.webmanifest` — identidade e cor de tema.
 - Ajustes em layouts separados: Tema, Background, Cores, Ícone, Interface, Fonte e Simulação.
 
 ## Não fazer

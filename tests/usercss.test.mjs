@@ -127,6 +127,7 @@ test('catálogo contém os 58 itens VThemes + os 16 Temas públicos de catalog/t
     assert.ok(item.postedBy && item.handle && /^\d{4}-\d{2}-\d{2}$/.test(item.postedAt), `metadados públicos ausentes: ${item.id}`);
     assert.ok(Number.isFinite(item.likes) && Number.isFinite(item.installs), `métricas públicas ausentes: ${item.id}`);
     assert.ok(item.postId.startsWith('post-') && item.badge && item.tags.length > 0, `post público incompleto: ${item.id}`);
+    assert.equal(typeof item.previewImage, 'string', `previewImage ausente: ${item.id}`);
     assert.deepEqual(item.domains, []);
     assert.doesNotMatch(item.code, /@-moz-document/i);
     const code = await readFile(path.join(root, 'catalog/themes', path.basename(item.sourceUrl)), 'utf8');
@@ -140,6 +141,9 @@ test('catálogo contém os 58 itens VThemes + os 16 Temas públicos de catalog/t
   assert.equal(catalog.counts.total, catalog.items.length);
   assert.equal(catalog.counts.siteThemes, 16);
   assert.equal(catalog.counts.vsthemes, 58);
+  const withBanner = siteThemes.filter((i) => i.previewImage);
+  assert.ok(withBanner.length >= 10, `poucos Temas com banner de imagem: ${withBanner.length}`);
+  assert.match(siteThemes.find((i) => i.slug === 'discord-xibata').previewImage, /Sailing%20Through%20Starlit%20Dreams\.webp$/);
 });
 
 test('Discord do xibata é o CSS padrão: 11 variáveis @advanced e tokens resolvidos', async () => {

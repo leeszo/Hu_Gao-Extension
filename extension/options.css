@@ -218,6 +218,55 @@ code { font-family: ui-monospace, Consolas, monospace; }
 }
 
 /* =====================================================================
+   Banners reais dos temas (imagem do CSS) e prévia textual
+   ===================================================================== */
+.theme-thumb.has-banner { padding: 0; align-items: stretch; overflow: hidden; }
+.theme-thumb .thumb-img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; z-index: 0;
+}
+.theme-thumb.has-banner::after {
+  background: linear-gradient(180deg, rgba(5, 5, 6, .02) 25%, rgba(5, 5, 6, .82));
+}
+.theme-thumb.has-banner .kind { position: absolute; left: 10px; bottom: 10px; z-index: 2; }
+.theme-thumb .thumb-css {
+  position: absolute; inset: 0; margin: 0; padding: 26px 10px 10px;
+  font: 9.5px/1.5 var(--font-mono); color: #cfe6a8; background: rgba(5, 5, 6, .78);
+  white-space: pre-wrap; overflow: hidden; z-index: 0;
+}
+.post-cover.has-img { text-shadow: 0 1px 3px rgba(0, 0, 0, .8); }
+.post-cover.has-img em { color: #e4e4da; }
+
+/* App completo embutido na extensão */
+.app-bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 10px; flex-wrap: wrap; }
+.app-bar .hint { margin: 0; }
+.app-frame {
+  width: 100%; height: calc(100vh - 150px); min-height: 560px;
+  border: 1px solid var(--line); border-radius: var(--radius); background: #050506;
+}
+
+/* Cursor: escopo global ou por site */
+.cursor-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; align-items: start; }
+.cursor-panel h2 { margin: 0 0 6px; font-size: 18px; }
+.cursor-scope { display: flex; flex-direction: column; gap: 8px; margin: 14px 0; }
+.scope-opt {
+  display: flex; align-items: flex-start; gap: 10px; padding: 11px 13px;
+  border: 1px solid var(--line); background: #08090a; cursor: pointer;
+  transition: border-color .12s var(--ease), background .12s var(--ease);
+}
+.scope-opt:hover { border-color: #3a3d40; background: #0b0c0e; }
+.scope-opt:has(input:checked) { border-color: rgba(212, 255, 63, .6); background: #0b0c09; box-shadow: inset 2px 0 0 var(--accent); }
+.scope-opt input { margin-top: 3px; accent-color: var(--accent); }
+.scope-opt span { display: flex; flex-direction: column; gap: 2px; }
+.scope-opt b { font-size: 13px; color: var(--text); font-weight: 600; }
+.scope-opt em { font-style: normal; font-size: 11.5px; color: var(--muted); }
+.scope-host { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; max-width: 360px; }
+.scope-host input:disabled { opacity: .45; }
+.cursor-side h3 { margin: 0 0 8px; }
+.cursor-side h3:not(:first-child) { margin-top: 18px; }
+@media (max-width: 900px) { .cursor-layout { grid-template-columns: 1fr; } .app-frame { height: 70vh; } }
+
+/* =====================================================================
    Temas públicos — feed de posts da comunidade
    ===================================================================== */
 .public-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; align-items: start; }

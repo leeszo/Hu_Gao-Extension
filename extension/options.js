@@ -26,7 +26,7 @@ const state = {
   view: 'styles',
   editingId: null,
   editorValues: {},
-  settings: { font: 'default' },
+  settings: { font: 'default', cursorScope: 'all', cursorHost: '' },
   storeKind: 'all',
   storeQuery: '',
   publicLikes: [],
@@ -36,8 +36,10 @@ const VIEW_META = {
   styles: ['Estilos', 'Ative, edite e gerencie seus temas por site.'],
   store: ['Loja', 'Catálogo gratuito: Temas públicos (CSS global), wallpapers, skins e 24 cursores VThemes com prévia própria.'],
   publicos: ['Temas públicos', 'Temas do repositório como posts da comunidade: autor, descrição, tags, curtidas e download do .user.css.'],
+  app: ['App', 'O app visual completo (simulador, loja, favoritos, Ajustes e cursores) agora vive dentro da extensão.'],
   editor: ['Editor', 'Escreva UserCSS com variáveis, salve e teste no site.'],
   font: ['Fonte', 'Escolha a fonte aplicada pela extensão em todos os sites.'],
+  cursor: ['Cursor', 'Aplique o cursor do pack em todos os sites ou só no site escolhido.'],
   backup: ['Backup & dados', 'Exporte, importe ou restaure seus estilos.'],
 };
 
@@ -93,7 +95,12 @@ async function persist() {
 }
 
 function domainSummary(style) {
-  if (style.category === 'cursor') return 'Todos os sites (cursor)';
+  if (style.category === 'cursor') {
+    const scope = state.settings.cursorScope === 'site' && state.settings.cursorHost
+      ? `Só em ${state.settings.cursorHost}`
+      : 'Todos os sites';
+    return `${scope} (cursor)`;
+  }
   const blocks = parseBlocks(style.code || '');
   if (!blocks.length) return 'Global (todos os sites)';
   const conds = [...new Set(blocks.flatMap((b) => b.conditions))];
@@ -123,6 +130,11 @@ function setView(view, params = new URLSearchParams()) {
   }
   if (view === 'font') renderFont();
   if (view === 'publicos') renderPublic();
+  if (view === 'cursor') renderCursor();
+  if (view === 'app') {
+    const f = $('#appFrame');
+    if (f && !f.getAttribute('src')) f.src = 'app/index.html';
+  }
 }
 
 /* ---------- estilos ---------- */
@@ -346,6 +358,50 @@ function renderFont() {
   if (now) now.textContent = 'Font: ' + current[1];
 }
 
+/* ---------- cursor (escopo global ou por site) ---------- */
+
+function activeCursorStyle() {
+  return state.styles.find((s) => s.category === 'cursor' && s.enabled) || null;
+}
+
+function renderCursor() {
+  const host = $('#cursorHost');
+  const now = $('#cursorNow');
+  if (!host) return;
+  const scope = state.settings.cursorScope === 'site' ? 'site' : 'all';
+  for (const r of document.querySelectorAll('input[name="cursorScope"]')) r.checked = r.value === scope;
+  host.value = state.settings.cursorHost || '';
+  host.disabled = scope !== 'site';
+  const active = activeCursorStyle();
+  if (now) {
+    now.textContent = active
+      ? `${active.name} · ${scope === 'site' ? `só em ${state.settings.cursorHost || '(site não definido)'}` : 'todos os sites'}`
+      : 'Nenhum cursor instalado. Use a Loja → Cursores para aplicar um.';
+  }
+}
+
+async function saveCursorSettings() {
+  const scope = document.querySelector('input[name="cursorScope"]:checked')?.value === 'site' ? 'site' : 'all';
+  const raw = $('#cursorHost')?.value.trim() || '';
+  state.settings.cursorScope = scope;
+  state.settings.cursorHost = scope === 'site' ? raw.toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '') : '';
+  await persistSettings();
+  renderCursor();
+  renderStyles();
+  toast(scope === 'site'
+    ? state.settings.cursorHost ? `Cursor só em ${state.settings.cursorHost}.` : 'Informe o domínio para aplicar o cursor.'
+    : 'Cursor em todos os sites.');
+}
+
+async function removeActiveCursor() {
+  state.styles = state.styles.filter((s) => s.category !== 'cursor' || !s.enabled);
+  await persist();
+  renderCursor();
+  renderStyles();
+  renderStore();
+  toast('Cursor removido.');
+}
+
 /* ---------- loja ---------- */
 
 const KIND_CHIPS = [
@@ -410,6 +466,23 @@ function cursorUri(item) {
   return item?.cursor?.svg ? `data:image/svg+xml,${encodeURIComponent(item.cursor.svg)}` : '';
 }
 
+// Prévia textual do CSS (para Temas sem imagem de banner).
+function cssSnippet(code, maxLines = 6) {
+  const body = String(code || '')
+    .replace(/^[\s\S]*?==\/UserStyle==\s*\*\//, '')
+    .replace(/\/\*[\s\S]*?\*\//g, '');
+  return body
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith('//'))
+    .slice(0, maxLines)
+    .join('\n');
+}
+
+function cssUrl(value) {
+  return `url("${String(value || '').replace(/["\\\r\n]/g, (c) => encodeURIComponent(c))}")`;
+}
+
 function cursorStyleFor(item) {
   return state.styles.find((s) => s.category === 'cursor' && s.sourceId === 'cursor:' + item.id);
 }
@@ -452,7 +525,10 @@ async function installCatalogCursor(item) {
   await persist();
   renderStyles();
   renderStore();
-  toast(`Cursor aplicado em todos os sites: ${item.name}`);
+  const scope = state.settings.cursorScope === 'site' && state.settings.cursorHost
+    ? `só em ${state.settings.cursorHost}`
+    : 'em todos os sites';
+  toast(`Cursor aplicado ${scope}: ${item.name}`);
 }
 
 async function removeCatalogCursor(item) {
@@ -516,7 +592,13 @@ function renderStore() {
 
     const metaBits = [item.kindLabel, item.id === XIBATA_THEME_ID ? 'discord.com' : item.global ? 'todos os sites' : item.section, ...(item.tags || []).slice(0, 2)];
     const uri = isCursor ? cursorUri(item) : '';
-    const thumb = h('div', { class: 'theme-thumb' + (isCursor ? ' cursor-thumb' : ''), style: `--c1:${item.accents?.[0] || '#d4ff3f'};--c2:${item.accents?.[1] || '#39f0ff'}` },
+    const banner = isTheme && item.previewImage
+      ? h('img', { class: 'thumb-img', src: item.previewImage, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', onerror: (e) => e.target.remove() })
+      : isTheme && item.code
+        ? h('pre', { class: 'thumb-css' }, cssSnippet(item.code))
+        : null;
+    const thumb = h('div', { class: 'theme-thumb' + (isCursor ? ' cursor-thumb' : '') + (banner ? ' has-banner' : ''), style: `--c1:${item.accents?.[0] || '#d4ff3f'};--c2:${item.accents?.[1] || '#39f0ff'}` },
+      banner,
       uri ? h('img', { class: 'cursor-prev' + (item.tag === 'animated' ? ' is-animated' : ''), src: uri, alt: '', draggable: 'false' }) : null,
       h('span', { class: 'kind' }, activeCursor && activeCursor.enabled ? 'Cursor ativo' : item.kindLabel));
     frag.append(h('article', { class: 'theme-card' + (isCursor ? ' cursor-card' : '') },
@@ -583,7 +665,12 @@ function renderPublic() {
         h('b', {}, item.postedBy || item.author || 'Lunys Themes'),
         h('span', {}, [item.handle, formatPostDate(item.postedAt)].filter(Boolean).join(' · ') || 'comunidade')),
       badge);
-    const cover = h('div', { class: 'post-cover', style: `--c1:${c1};--c2:${c2}` },
+    const cover = h('div', {
+      class: 'post-cover' + (item.previewImage ? ' has-img' : ''),
+      style: `--c1:${c1};--c2:${c2};` + (item.previewImage
+        ? `background-image:linear-gradient(180deg, rgba(5,5,6,.2), rgba(5,5,6,.86)), ${cssUrl(item.previewImage)};background-size:cover;background-position:center;`
+        : ''),
+    },
       h('span', { class: 'post-cover-kicker' }, '// tema público · user.css'),
       h('strong', {}, item.name),
       h('em', {}, item.description || ''));
@@ -704,7 +791,7 @@ async function init() {
   const data = await chrome.storage.local.get([KEY, SETTINGS_KEY, PUBLIC_LIKES_KEY]);
   state.styles = Array.isArray(data[KEY]) ? data[KEY] : [];
   state.publicLikes = Array.isArray(data[PUBLIC_LIKES_KEY]) ? data[PUBLIC_LIKES_KEY] : [];
-  state.settings = { font: 'default', ...(data[SETTINGS_KEY] && typeof data[SETTINGS_KEY] === 'object' ? data[SETTINGS_KEY] : {}) };
+  state.settings = { font: 'default', cursorScope: 'all', cursorHost: '', ...(data[SETTINGS_KEY] && typeof data[SETTINGS_KEY] === 'object' ? data[SETTINGS_KEY] : {}) };
   if (!FONTS.some(([id]) => id === state.settings.font)) state.settings.font = 'default';
   $('#styleCount').textContent = `${state.styles.length} estilo${state.styles.length === 1 ? '' : 's'}`;
 
@@ -733,6 +820,13 @@ async function init() {
 
   $('#styleSearch').addEventListener('input', renderStyles);
   $('#styleFilter').addEventListener('change', renderStyles);
+
+  $('#cursorSave')?.addEventListener('click', saveCursorSettings);
+  $('#cursorRemove')?.addEventListener('click', removeActiveCursor);
+  for (const r of document.querySelectorAll('input[name="cursorScope"]')) {
+    r.addEventListener('change', () => { const host = $('#cursorHost'); if (host) host.disabled = r.value !== 'site' || !r.checked; });
+  }
+  $('#cursorHost')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') saveCursorSettings(); });
 
   $('#storeSearch').addEventListener('input', (e) => { state.storeQuery = e.target.value.trim(); renderStore(); });
 
@@ -790,6 +884,7 @@ async function init() {
   renderStore();
   renderPublic();
   renderFont();
+  renderCursor();
   const addUrl = params.get('add');
   if (addUrl) {
     history.replaceState(null, '', location.pathname + location.search + '#styles');

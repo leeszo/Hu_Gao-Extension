@@ -29,10 +29,10 @@
 
   <!-- Todo o conteúdo do repositório vai embutido no .exe. -->
   <ItemGroup>
-    <EmbeddedResource Include="..\app\**\*" LogicalName="wwwroot/%(RecursiveDir)%(Filename)%(Extension)" />
-    <EmbeddedResource Include="..\Backgrounds\**\*" LogicalName="wwwroot/Backgrounds/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\extension\app\**\*" LogicalName="wwwroot/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\extension\Backgrounds\**\*" LogicalName="wwwroot/Backgrounds/%(RecursiveDir)%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\Images\**\*" LogicalName="wwwroot/Images/%(RecursiveDir)%(Filename)%(Extension)" />
-    <EmbeddedResource Include="..\extension\**\*" LogicalName="repo/extension/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\extension\**\*" Exclude="..\extension\app\**\*;..\extension\Backgrounds\**\*" LogicalName="repo/extension/%(RecursiveDir)%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\catalog\**\*" LogicalName="repo/catalog/%(RecursiveDir)%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\Themes-websites\**\*" LogicalName="repo/Themes-websites/%(RecursiveDir)%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\scripts\**\*" LogicalName="repo/scripts/%(RecursiveDir)%(Filename)%(Extension)" />

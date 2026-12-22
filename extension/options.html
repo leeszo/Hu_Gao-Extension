@@ -19,12 +19,14 @@
       <button data-view="styles" class="active">Estilos</button>
       <button data-view="store">Loja</button>
       <button data-view="publicos">Temas públicos</button>
+      <button data-view="app">App</button>
       <button data-view="editor">Editor</button>
       <button data-view="font">Fonte</button>
+      <button data-view="cursor">Cursor</button>
       <button data-view="backup">Backup &amp; dados</button>
     </nav>
     <div class="side-foot">
-      <a href="../catalog/store.json" target="_blank" rel="noopener">Catálogo JSON</a>
+      <a href="#publicos">Temas públicos</a>
       <span id="styleCount">0 estilos</span>
     </div>
   </aside>
@@ -58,7 +60,7 @@
           <h2>Tudo gratuito. Sem login, sem assinatura.</h2>
           <p>Catálogo com os Temas públicos (CSS global do repositório), wallpapers, skins e 24 cursores VThemes com prévia própria. Os Temas públicos também aparecem como posts na aba Temas públicos.</p>
         </div>
-        <a id="appLink" class="btn primary" href="https://leeszo.github.io/Stylus-Themes-Websites/app/" target="_blank" rel="noopener">Abrir app visual</a>
+        <a id="appLink" class="btn primary" href="#app">Abrir app no Studio</a>
       </div>
       <div class="store-controls">
         <div id="kindChips" class="chips"></div>
@@ -75,6 +77,14 @@
         </div>
       </div>
       <div id="publicGrid" class="public-grid"></div>
+    </section>
+
+    <section id="view-app" class="view hidden">
+      <div class="app-bar">
+        <span class="hint">O app completo roda dentro da extensão. Você também pode abri-lo em uma aba própria.</span>
+        <a class="btn small" href="app/index.html" target="_blank" rel="noopener">Abrir em tela cheia</a>
+      </div>
+      <iframe id="appFrame" class="app-frame" title="Lunys Themes — app visual completo"></iframe>
     </section>
 
     <section id="view-editor" class="view hidden">
@@ -121,6 +131,39 @@
           <h3>Como funciona</h3>
           <p class="hint">A fonte é salva em <code>chrome.storage.local</code> e injetada como CSS global junto com os estilos ativos. O app visual usa a mesma lista de fontes em Ajustes → Fonte.</p>
           <div id="fontNow" class="font-now">Font: Default*</div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="view-cursor" class="view hidden">
+      <div class="cursor-layout">
+        <div class="panel cursor-panel">
+          <h2>Cursor</h2>
+          <p class="hint">O cursor do pack é injetado em todas as páginas do navegador onde a extensão está instalada (inclusive iframes). Escolha se ele vale em todos os sites ou só em um site.</p>
+          <div class="cursor-scope" role="radiogroup" aria-label="Onde aplicar o cursor">
+            <label class="scope-opt">
+              <input type="radio" name="cursorScope" value="all">
+              <span><b>Todos os sites</b><em>o cursor vale em qualquer aba http(s)</em></span>
+            </label>
+            <label class="scope-opt">
+              <input type="radio" name="cursorScope" value="site">
+              <span><b>Site escolhido</b><em>aplica só no domínio informado abaixo</em></span>
+            </label>
+          </div>
+          <label class="scope-host">Domínio do site
+            <input id="cursorHost" type="text" placeholder="ex.: discord.com" spellcheck="false">
+          </label>
+          <div class="editor-actions">
+            <button id="cursorSave" class="btn primary">Salvar preferência</button>
+            <button id="cursorRemove" class="btn ghost">Remover cursor ativo</button>
+          </div>
+          <p class="hint">A barra de abas, a barra de endereço e outras áreas do navegador são desenhadas pelo próprio Chrome/Edge: nenhuma extensão consegue trocar o cursor ali. Dentro da página (inclusive fora do site “escolhido”, se a opção for Todos os sites) o cursor é aplicado.</p>
+        </div>
+        <aside class="panel cursor-side">
+          <h3>Cursor ativo</h3>
+          <div id="cursorNow" class="font-now">Nenhum cursor instalado.</div>
+          <h3>Como funciona</h3>
+          <p class="hint">O cursor é um estilo CSS global (<code>cursor: url(...)</code>) salvo em <code>chrome.storage.local</code>. Um cursor ativo por vez; a preferência de escopo é aplicada na injeção de cada aba.</p>
         </aside>
       </div>
     </section>

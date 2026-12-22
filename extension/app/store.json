@@ -1,7 +1,7 @@
 {
   "name": "Lunys Themes Store",
   "version": 4,
-  "generatedAt": "2026-12-22T02:24:51.011Z",
+  "generatedAt": "2026-12-22T03:01:32.419Z",
   "counts": {
     "total": 74,
     "vsthemes": 58,
@@ -35,6 +35,7 @@
         "#10a37f",
         "#8be9c4"
       ],
+      "previewImage": "https://raw.githubusercontent.com/l3shzn/background-files/refs/heads/main/Videos/Love%20You.webp",
       "source": "repo",
       "description": "Wallpaper com banner gótico, painéis transparentes e uma camada escura suave. Fonte, cor de destaque, overlay e URL do fundo ficam configuráveis pelas variáveis do UserCSS.",
       "author": "xibata do ander",
@@ -77,6 +78,7 @@
         "#2563eb",
         "#93c5fd"
       ],
+      "previewImage": "https://raw.githubusercontent.com/l3shzn/background-files/refs/heads/main/Videos/Finding%20Warmth%20in%20Silence.webp",
       "source": "repo",
       "description": "Fundo \"Finding Warmth in Silence\" com texto em tom quente, inputs e botões em vidro escuro. Fonte, overlay, destaque e background editáveis direto nas variáveis.",
       "author": "xibata do ander",
@@ -119,6 +121,7 @@
         "#5865f2",
         "#a855f7"
       ],
+      "previewImage": "https://i.imgur.com/P5VYGj4.jpeg",
       "source": "repo",
       "description": "Discord personalizável: fundo, overlay, blur, fonte, ícone do home, cor de destaque e pop-ups configuráveis pelas variáveis do UserCSS. Uma base leve para deixar o Discord com a sua cara.",
       "author": "birb-naise",
@@ -162,6 +165,7 @@
         "#487572",
         "#d4ff3f"
       ],
+      "previewImage": "https://raw.githubusercontent.com/leeszo/Stylus-Themes-Websites/main/Backgrounds/Videos/Sailing%20Through%20Starlit%20Dreams.webp",
       "source": "repo",
       "description": "Tema padrão do Lunys Themes: Discord com wallpaper Sailing Dreams, painéis transparentes, pop-ups em vidro, cor de tema, ícone do home, top bar e fonte configuráveis. Melhorado com fallbacks de cor, mais variáveis do Discord e suporte ao simulador do app.",
       "author": "xibata do ander",
@@ -204,6 +208,7 @@
         "#30363d",
         "#8b949e"
       ],
+      "previewImage": "https://raw.githubusercontent.com/l3shzn/background-files/refs/heads/main/Videos/Waiting%20Under%20the%20Rain.webp",
       "source": "repo",
       "description": "Fundo \"Waiting Under the Rain\" com painéis de vidro, texto claro e foco em tom frio. Overlay, destaque, fonte e URL do background configuráveis.",
       "author": "xibata do ander",
@@ -245,6 +250,7 @@
         "#1f1f1f",
         "#f59e0b"
       ],
+      "previewImage": "",
       "source": "repo",
       "description": "Instagram com o tema escuro do app mobile e correção widescreen para DMs e outras áreas da interface — compatível com o site e com o app desktop da Microsoft Store.",
       "author": "frokfrdk",
@@ -287,6 +293,7 @@
         "#f59e0b",
         "#ec4899"
       ],
+      "previewImage": "https://media.giphy.com/media/ggR3kuPK99XVbT7R7Z/giphy.gif",
       "source": "repo",
       "description": "Fundo animado com camada escura, painéis transparentes e botões em vidro preto. Fonte, overlay, destaque e URL do fundo editáveis pelas variáveis.",
       "author": "xibata do ander",
@@ -329,6 +336,7 @@
         "#e11d48",
         "#fb7185"
       ],
+      "previewImage": "https://raw.githubusercontent.com/l3shzn/background-files/refs/heads/main/Videos/Neon%20Solitude.webp",
       "source": "repo",
       "description": "Wallpaper \"Neon Solitude\" com base roxa, detalhes em violeta e controles em vidro. Overlay, destaque, fonte e background configuráveis.",
       "author": "xibata do ander",
@@ -371,6 +379,7 @@
         "#ff7a18",
         "#1a0d08"
       ],
+      "previewImage": "https://wallpaperaccess.com/full/8351321.gif",
       "source": "repo",
       "description": "Uma espada que acende a fogueira: tema pixelado de Dark Souls para o Roblox, com fogueira animada em AVIF e interface escura. (AVIF não aparece no Microsoft Edge.)",
       "author": "BoopBop",
@@ -412,6 +421,7 @@
         "#e2231a",
         "#f59e0b"
       ],
+      "previewImage": "",
       "source": "repo",
       "description": "Faz o ícone do canto girar sem parar — funciona com qualquer imagem que esteja no lugar da engrenagem do Roblox.",
       "author": "CraX_e621",
@@ -454,6 +464,7 @@
         "#7c3aed",
         "#22d3ee"
       ],
+      "previewImage": "https://raw.githubusercontent.com/l3shzn/background-files/refs/heads/main/Videos/High%20Heaven.webp",
       "source": "repo",
       "description": "Wallpaper \"High Heaven\", fonte monoespaçada e interface translúcida com destaque ciano para o portal Sala do Futuro. Overlay, destaque, fonte e background editáveis.",
       "author": "xibata do ander",
@@ -496,6 +507,7 @@
         "#0284c7",
         "#7dd3fc"
       ],
+      "previewImage": "https://raw.githubusercontent.com/l3shzn/background-files/main/Videos/Black%20Singularity.webp",
       "source": "repo",
       "description": "Fundo \"Black Singularity\" com texto branco, controles em vidro e destaque azul-céu. Fonte, overlay, cor de destaque e URL do fundo configuráveis.",
       "author": "xibata do ander",
@@ -538,6 +550,7 @@
         "#25f4ee",
         "#fe2c55"
       ],
+      "previewImage": "https://raw.githubusercontent.com/leeszo/Stylus-Themes-Websites/main/Backgrounds/Videos/Shadow%20Serpent.webp",
       "source": "repo",
       "description": "Wallpaper \"Shadow Serpent\", painéis transparentes e acentos ciano/rosa inspirados no Tik Tok. Fonte, overlay, destaque e background personalizáveis.",
       "author": "xibata do ander",
@@ -580,6 +593,7 @@
         "#16a34a",
         "#4ade80"
       ],
+      "previewImage": "https://media.giphy.com/media/2JOyxtsUAT8mXVIzIH/giphy.gif",
       "source": "repo",
       "description": "WhatsApp Web em preto fosco com verde-menta, fonte Geist e painéis transparentes sobre wallpaper animado. Variáveis do WhatsApp unificadas em um só lugar.",
       "author": "xibata do ander",
@@ -621,6 +635,7 @@
         "#ff003c",
         "#00f0ff"
       ],
+      "previewImage": "https://i.ibb.co/0XJdYkv/cyberyadix.png",
       "source": "repo",
       "description": "Tema cyberpunk personalizado para o YouTube, com interface escura, brilho neon e alto contraste em ciano e vermelho.",
       "author": "YAD",
@@ -662,6 +677,7 @@
         "#ff71ce",
         "#01cdfe"
       ],
+      "previewImage": "https://i.ibb.co/rs1HkNp/wave.gif",
       "source": "repo",
       "description": "Tema retrowave para o YouTube com paleta rosa/ciano, brilho neon e detalhes oitentistas na interface.",
       "author": "YAD",

@@ -22,9 +22,9 @@ const required = [
   'extension/options.html', 'extension/options.js', 'extension/options.css', 'extension/popup.css',
   'extension/lib/usercss.js', 'extension/data/catalog.json',
   'extension/icons/icon16.png', 'extension/icons/icon48.png', 'extension/icons/icon128.png',
-  'app/index.html', 'app/app.js', 'app/app.css', 'app/manifest.webmanifest', 'app/sw.js',
-  'app/store.json', 'app/lib/usercss.js', '.github/workflows/pages.yml',
-  'app/icons/icon192.png', 'app/icons/icon512.png',
+  'extension/app/index.html', 'extension/app/app.js', 'extension/app/app.css', 'extension/app/manifest.webmanifest', 'extension/app/sw.js',
+  'extension/app/store.json', 'extension/app/lib/usercss.js', '.github/workflows/pages.yml',
+  'extension/app/icons/icon192.png', 'extension/app/icons/icon512.png',
   'catalog/store.json', 'catalog/sources/vsthemes.txt', 'catalog/themes/manifest.json',
   'scripts/build-catalog.mjs', 'scripts/cursor-visuals.mjs', 'scripts/serve.mjs',
   'package.json', 'README.md',
@@ -146,25 +146,25 @@ ok(vsCount === sourceUrls.size, `esperados ${sourceUrls.size} itens VThemes, enc
 
 // 4. cópias embutidas (extensão e app) idênticas ao catálogo/fonte
 const extCatalog = await readJson('extension/data/catalog.json');
-const appCatalog = await readJson('app/store.json');
+const appCatalog = await readJson('extension/app/store.json');
 ok(extCatalog.items.length === catalog.items.length, 'extension/data/catalog.json desatualizado (rode npm run catalog)');
-ok(appCatalog.items.length === catalog.items.length, 'app/store.json desatualizado (rode npm run catalog)');
+ok(appCatalog.items.length === catalog.items.length, 'extension/app/store.json desatualizado (rode npm run catalog)');
 ok(extCatalog.items.filter((i) => i.kind === 'site-theme').length === siteThemeItems.length, 'extension/data/catalog.json sem os Temas atualizados');
-ok(appCatalog.items.filter((i) => i.kind === 'site-theme').length === siteThemeItems.length, 'app/store.json sem os Temas atualizados');
+ok(appCatalog.items.filter((i) => i.kind === 'site-theme').length === siteThemeItems.length, 'extension/app/store.json sem os Temas atualizados');
 const [extParser, appParser] = await Promise.all([
   readFile(path.join(root, 'extension/lib/usercss.js'), 'utf8'),
-  readFile(path.join(root, 'app/lib/usercss.js'), 'utf8'),
+  readFile(path.join(root, 'extension/app/lib/usercss.js'), 'utf8'),
 ]);
-ok(extParser === appParser, 'app/lib/usercss.js diferente de extension/lib/usercss.js (rode npm run catalog)');
+ok(extParser === appParser, 'extension/app/lib/usercss.js diferente de extension/lib/usercss.js (rode npm run catalog)');
 
 // 4b. nenhuma referência a localhost no app ou na extensão
-for (const rel of ['app/index.html', 'app/app.js', 'app/app.css', 'app/sw.js', 'app/manifest.webmanifest', 'extension/options.html', 'extension/options.js', 'extension/popup.js']) {
+for (const rel of ['extension/app/index.html', 'extension/app/app.js', 'extension/app/app.css', 'extension/app/sw.js', 'extension/app/manifest.webmanifest', 'extension/options.html', 'extension/options.js', 'extension/popup.js']) {
   const text = await readFile(path.join(root, rel), 'utf8');
   ok(!/localhost|127\.0\.0\.1/.test(text), `${rel} contém referência a localhost`);
 }
 
 // 5. ícones PNG válidos
-for (const rel of ['extension/icons/icon16.png', 'extension/icons/icon48.png', 'extension/icons/icon128.png', 'app/icons/icon192.png', 'app/icons/icon512.png']) {
+for (const rel of ['extension/icons/icon16.png', 'extension/icons/icon48.png', 'extension/icons/icon128.png', 'extension/app/icons/icon192.png', 'extension/app/icons/icon512.png']) {
   if (!existsSync(path.join(root, rel))) continue;
   const buf = await readFile(path.join(root, rel));
   ok(buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])), `PNG inválido: ${rel}`);
@@ -173,7 +173,7 @@ for (const rel of ['extension/icons/icon16.png', 'extension/icons/icon48.png', '
 // 6. sintaxe dos scripts JS (módulos ES)
 const jsFiles = [
   'extension/background.js', 'extension/popup.js', 'extension/options.js', 'extension/lib/usercss.js',
-  'app/app.js', 'app/sw.js', 'scripts/build-catalog.mjs', 'scripts/cursor-visuals.mjs', 'scripts/serve.mjs', 'scripts/make-icons.mjs',
+  'extension/app/app.js', 'extension/app/sw.js', 'scripts/build-catalog.mjs', 'scripts/cursor-visuals.mjs', 'scripts/serve.mjs', 'scripts/make-icons.mjs',
 ];
 for (const rel of jsFiles) {
   try { execFileSync(process.execPath, ['--check', path.join(root, rel)], { stdio: 'pipe' }); }
@@ -182,7 +182,7 @@ for (const rel of jsFiles) {
 }
 
 // 7. referências locais nos HTMLs
-for (const rel of ['extension/popup.html', 'extension/options.html', 'app/index.html']) {
+for (const rel of ['extension/popup.html', 'extension/options.html', 'extension/app/index.html']) {
   const html = await readFile(path.join(root, rel), 'utf8');
   const re = /(?:src|href)="([^"#?:]+\.(?:js|css|json|png|webmanifest|webp))"/g;
   let m;
@@ -193,9 +193,9 @@ for (const rel of ['extension/popup.html', 'extension/options.html', 'app/index.
 }
 
 // 7b. Temas públicos no app e na extensão (aba/view, seed do Discord do xibata, curtidas)
-const appJs = await readFile(path.join(root, 'app/app.js'), 'utf8');
-const appHtml = await readFile(path.join(root, 'app/index.html'), 'utf8');
-const appCss = await readFile(path.join(root, 'app/app.css'), 'utf8');
+const appJs = await readFile(path.join(root, 'extension/app/app.js'), 'utf8');
+const appHtml = await readFile(path.join(root, 'extension/app/index.html'), 'utf8');
+const appCss = await readFile(path.join(root, 'extension/app/app.css'), 'utf8');
 ok(appHtml.includes('id="panel-publicos"') && appHtml.includes('class="panel-tabs"'), 'app sem aba Temas públicos');
 ok(appHtml.includes('data-panel="publicos"'), 'app sem botão da aba Temas públicos');
 ok(appJs.includes('function renderPublicPanel') && appJs.includes('function publicPostCard'), 'app sem render dos posts públicos');
@@ -211,9 +211,22 @@ ok(/SEED_VERSION\s*=\s*4/.test(extBg), 'extension/background.js deve usar SEED_V
 ok(extBg.includes("XIBATA_THEME_ID = 'site-theme:discord-xibata'") && extBg.includes('function scopeUsercssToDiscord') && extBg.includes('function discordXibataSeed'), 'seed do Discord do xibata ausente no background');
 ok(extBg.includes('domain("discord.com")'), 'seed do Discord do xibata deve ser escopado para discord.com');
 ok(extHtml.includes('id="view-publicos"') && extHtml.includes('data-view="publicos"'), 'extensão sem view Temas públicos');
+ok(extHtml.includes('id="view-app"') && extHtml.includes('id="appFrame"'), 'extensão sem o app completo embutido');
+ok(extJs.includes("f.src = 'app/index.html'"), 'extensão não carrega o app migrado na view App');
+ok(extHtml.includes('id="view-cursor"') && extHtml.includes('name="cursorScope"') && extHtml.includes('id="cursorHost"'), 'extensão sem view Cursor com escopo');
 ok(extJs.includes('function renderPublic') && extJs.includes('PUBLIC_LIKES_KEY') && extJs.includes('function scopeThemeCode'), 'extensão sem render/curtidas/escopo dos Temas públicos');
+ok(extJs.includes('function renderCursor') && extJs.includes('saveCursorSettings') && extJs.includes('removeActiveCursor'), 'extensão sem lógica do escopo do cursor');
 ok(extJs.includes("'Temas públicos'"), 'extensão sem rótulo Temas públicos');
-ok(manifest.version === '2.3.0', `manifest da extensão deve estar em 2.3.0 (achou ${manifest.version})`);
+ok(extBg.includes('allFrames: true'), 'cursor deve ser injetado em todos os frames da aba');
+ok(extBg.includes('cursorScope') && extBg.includes('cursorHost'), 'background sem preferência de escopo do cursor');
+ok(extBg.includes('buildChunks(styles, url, settings)'), 'background não passa as preferências para buildChunks');
+const publicItems = catalog.items.filter((i) => i.kind === 'site-theme');
+ok(publicItems.filter((i) => typeof i.previewImage === 'string' && i.previewImage.length > 0).length >= 10, 'Temas públicos sem banner de imagem extraído do CSS');
+ok(publicItems.every((i) => Object.prototype.hasOwnProperty.call(i, 'previewImage')), 'previewImage ausente no catálogo');
+ok(existsSync(path.join(root, 'extension/app/index.html')), 'app migrado ausente em extension/app');
+ok(existsSync(path.join(root, 'extension/Backgrounds')), 'Backgrounds migrado ausente em extension/Backgrounds');
+ok(extHtml.includes('data-view="app"'), 'nav da extensão sem o App');
+ok(manifest.version === '2.4.0', `manifest da extensão deve estar em 2.4.0 (achou ${manifest.version})`);
 
 // 8. README e serve
 ok(existsSync(path.join(root, 'README.md')), 'README ausente');

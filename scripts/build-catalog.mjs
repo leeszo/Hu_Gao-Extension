@@ -139,6 +139,28 @@ function accentFor(tags, kind) {
   return TAG_ACCENTS.default;
 }
 
+// Banner do card = imagem real usada pelo CSS do Tema (wallpaper/background),
+// em vez de um gradiente com "cores que combinam". Se o CSS não tiver imagem
+// (ex.: tema só de fonte), o app desenha uma prévia ao vivo do próprio CSS.
+function previewImageFor(code) {
+  const urls = [...new Set([...String(code || '').matchAll(/https?:\/\/[^\s"'()<>]+/g)]
+    .map((m) => m[0].replace(/[),;]+$/, '')))];
+  const score = (u) => {
+    let s = 0;
+    if (/\.(webp|png|jpe?g|gif|avif)(\?|$)/i.test(u)) s += 10;
+    if (/\.gif(\?|$)/i.test(u)) s += 2;
+    if (/background|wallpaper|videos?|images?/i.test(u)) s += 5;
+    if (/branding|logo|favicon/i.test(u)) s -= 8;
+    if (/fonts\.(googleapis|gstatic)\.com|woff2?|\.ttf(\?|$)/i.test(u)) s -= 30;
+    if (/discord\.gg|userstyles\.org|github\.com\/[^/]+\/[^/]+$/i.test(u)) s -= 20;
+    if (/example|dummy/i.test(u)) s -= 10;
+    if (/imgur\.com\/[A-Za-z0-9]+\.(png|jpe?g)/i.test(u)) s += 2;
+    return s;
+  };
+  const best = urls.map((u) => [score(u), u]).sort((a, b) => b[0] - a[0])[0];
+  return best && best[0] >= 5 ? best[1] : '';
+}
+
 async function buildVsthemes() {
   const raw = await readFile(sourcesFile, 'utf8');
   const items = [];
@@ -205,6 +227,7 @@ async function buildSiteThemes() {
       tags,
       section: 'temas',
       accents: THEME_ACCENTS[t.slug] || TAG_ACCENTS.default,
+      previewImage: previewImageFor(code),
       source: 'repo',
       description: t.description,
       author: t.postedBy || t.author || '',
@@ -260,8 +283,9 @@ const extData = path.join(root, 'extension/data');
 await mkdir(extData, { recursive: true });
 await writeFile(path.join(extData, 'catalog.json'), JSON.stringify(catalog, null, 2) + '\n', 'utf8');
 
-// app autocontido: catálogo + parser dentro de app/ (funciona hospedado em qualquer subpasta)
-const appData = path.join(root, 'app');
+// app autocontido dentro da extensão: catálogo + parser em extension/app/
+// (o app não existe mais separado; abre em options.html#app ou direto no .exe)
+const appData = path.join(root, 'extension/app');
 await mkdir(path.join(appData, 'lib'), { recursive: true });
 await writeFile(path.join(appData, 'store.json'), JSON.stringify(catalog, null, 2) + '\n', 'utf8');
 await copyFile(path.join(root, 'extension/lib/usercss.js'), path.join(appData, 'lib/usercss.js'));

@@ -1797,6 +1797,15 @@ input[type="search"]:focus, select:focus, input[type="text"]:focus {
 .theme-swatch i:nth-child(1) { background: var(--sw1); }
 .theme-swatch i:nth-child(2) { background: var(--sw2); }
 .theme-swatch i:nth-child(3) { background: var(--sw3); }
+.theme-swatch.has-img { display: block; }
+.theme-swatch.has-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.store-thumb .store-thumb-img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; z-index: 0;
+}
+.store-thumb.has-banner::after { opacity: .4; }
+.store-thumb.has-banner::before { color: #fff; text-shadow: 0 1px 3px #000; z-index: 3; }
+.post-cover.has-img em { color: #e4e4da; }
 .theme-meta { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
 .theme-meta b { font-size: 9.5px; letter-spacing: .3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .theme-meta em { font-style: normal; font-size: 7.5px; color: #6d6d65; letter-spacing: .6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

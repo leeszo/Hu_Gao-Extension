@@ -29,7 +29,7 @@ const server = createServer(async (req, res) => {
     const url = new URL(req.url, `http://${req.headers.host}`);
     let rel = decodeURIComponent(url.pathname);
     if (rel === '/') {
-      res.writeHead(302, { Location: '/app/' });
+      res.writeHead(302, { Location: '/extension/app/' });
       return res.end();
     }
     let file = path.join(root, rel);
@@ -49,7 +49,7 @@ const server = createServer(async (req, res) => {
 });
 
 server.listen(port, () => {
-  console.log(`App visual:  http://localhost:${port}/app/`);
+  console.log(`App visual:  http://localhost:${port}/extension/app/`);
   console.log(`Extensão:    carregue a pasta "extension/" em chrome://extensions (modo desenvolvedor)`);
   console.log(`Catálogo:    http://localhost:${port}/catalog/store.json`);
 });
