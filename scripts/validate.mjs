@@ -223,10 +223,21 @@ ok(extBg.includes('buildChunks(styles, url, settings)'), 'background não passa 
 const publicItems = catalog.items.filter((i) => i.kind === 'site-theme');
 ok(publicItems.filter((i) => typeof i.previewImage === 'string' && i.previewImage.length > 0).length >= 10, 'Temas públicos sem banner de imagem extraído do CSS');
 ok(publicItems.every((i) => Object.prototype.hasOwnProperty.call(i, 'previewImage')), 'previewImage ausente no catálogo');
+ok(publicItems.filter((i) => i.publicPost).length === 1, 'a área Temas públicos deve ter só o post do Discord do xibata');
+ok(publicItems.find((i) => i.publicPost)?.publicName === 'xibata do ander', 'post público do Discord deve se chamar xibata do ander');
+ok(manifest.name === 'Looni Extension' && manifest.short_name === 'Looni', 'manifest deve usar o nome Looni Extension/Looni');
 ok(existsSync(path.join(root, 'extension/app/index.html')), 'app migrado ausente em extension/app');
 ok(existsSync(path.join(root, 'extension/Backgrounds')), 'Backgrounds migrado ausente em extension/Backgrounds');
 ok(extHtml.includes('data-view="app"'), 'nav da extensão sem o App');
 ok(manifest.version === '2.4.0', `manifest da extensão deve estar em 2.4.0 (achou ${manifest.version})`);
+ok(extHtml.includes('Looni Extension') && extHtml.includes('id="view-css"'), 'extensão sem o nome Looni Extension ou a view CSS');
+ok(extHtml.includes('id="cssStyleSelect"') && extHtml.includes('id="cssVars"') && extHtml.includes('id="cssExtra"'), 'view CSS sem seletor de estilo, variáveis ou CSS extra');
+ok(extHtml.includes('id="migrateCode"') && extHtml.includes('id="migrateSite"') && extHtml.includes('id="migrateBase"'), 'view CSS sem a área de migração do VThemes');
+ok(extHtml.includes('id="lookToggle"'), 'extensão sem o toggle AMOLED · Hu Tao');
+ok(extJs.includes('function renderCssView') && extJs.includes('function saveCssVars') && extJs.includes('function saveExtraCss'), 'extensão sem a lógica do editor de CSS');
+ok(extJs.includes('function migrateCss') && extJs.includes('function downloadMigratedCss') && extJs.includes('originalCode'), 'extensão sem a migração de CSS preservando o original');
+ok(extJs.includes('function applyLook') && extJs.includes('function toggleLook'), 'extensão sem a aparência AMOLED · Hu Tao');
+ok(extBg.includes('settings.extraCss'), 'background não injeta o CSS extra global');
 
 // 8. README e serve
 ok(existsSync(path.join(root, 'README.md')), 'README ausente');

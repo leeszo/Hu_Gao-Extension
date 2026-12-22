@@ -20,7 +20,7 @@ internal static class Program
         }
         catch (Exception ex)
         {
-            MessageBox.Show(ex.Message, "Lunys Themes", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(ex.Message, "Looni Extension", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 }
@@ -55,7 +55,7 @@ internal sealed class MainForm : Form
 
     public MainForm()
     {
-        Text = "Lunys Themes // VOLT NOIR";
+        Text = "Looni Extension // VOLT NOIR";
         try { Icon = Icon.ExtractAssociatedIcon(Environment.ProcessPath ?? Application.ExecutablePath); } catch { }
         FormBorderStyle = FormBorderStyle.None;
         Width = 1440;
@@ -100,7 +100,7 @@ internal sealed class MainForm : Form
         var name = new Label
         {
             AutoSize = true,
-            Text = "LUNYS THEMES",
+            Text = "LOONI EXTENSION",
             ForeColor = Color.FromArgb(244, 242, 233),
             BackColor = Color.Transparent,
             Font = new Font("Bahnschrift", 9.5f, FontStyle.Regular),
@@ -277,7 +277,7 @@ internal sealed class MainForm : Form
         core.NavigationCompleted += (_, e) =>
         {
             if (!e.IsSuccess)
-                MessageBox.Show(this, "Falha ao carregar a interface (" + e.WebErrorStatus + ").", "Lunys Themes",
+                MessageBox.Show(this, "Falha ao carregar a interface (" + e.WebErrorStatus + ").", "Looni Extension",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
         };
 

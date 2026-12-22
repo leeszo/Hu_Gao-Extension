@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lunys Themes // VOLT NOIR — Studio</title>
+  <title>Looni Extension // VOLT NOIR</title>
   <link rel="stylesheet" href="options.css">
 </head>
 <body>
   <aside class="side">
     <div class="brand">
-      <span class="logo">LY</span>
+      <span class="logo">LO</span>
       <div>
-        <strong>Lunys Themes</strong>
+        <strong>Looni Extension</strong>
         <small>Volt Noir · Studio</small>
       </div>
     </div>
@@ -20,6 +20,7 @@
       <button data-view="store">Loja</button>
       <button data-view="publicos">Temas públicos</button>
       <button data-view="app">App</button>
+      <button data-view="css">CSS</button>
       <button data-view="editor">Editor</button>
       <button data-view="font">Fonte</button>
       <button data-view="cursor">Cursor</button>
@@ -27,6 +28,7 @@
     </nav>
     <div class="side-foot">
       <a href="#publicos">Temas públicos</a>
+      <button id="lookToggle" class="btn small ghost" type="button">Aparência: VOLT NOIR</button>
       <span id="styleCount">0 estilos</span>
     </div>
   </aside>
@@ -73,7 +75,7 @@
       <div class="store-hero">
         <div>
           <h2>Temas públicos da comunidade</h2>
-          <p>Os Temas do repositório como posts: autor, data, descrição, tags e curtidas. Instale no Discord do xibata (escopado para discord.com) ou aplique os CSS globais em todos os sites; baixe o <code>.user.css</code> ou curta para guardar.</p>
+          <p>O <b>Discord do xibata</b>, publicado como <b>xibata do ander</b>: instale no Discord (escopado para discord.com), baixe o <code>.user.css</code> ou curta para guardar. Os demais Temas continuam disponíveis na Loja.</p>
         </div>
       </div>
       <div id="publicGrid" class="public-grid"></div>
@@ -84,7 +86,64 @@
         <span class="hint">O app completo roda dentro da extensão. Você também pode abri-lo em uma aba própria.</span>
         <a class="btn small" href="app/index.html" target="_blank" rel="noopener">Abrir em tela cheia</a>
       </div>
-      <iframe id="appFrame" class="app-frame" title="Lunys Themes — app visual completo"></iframe>
+      <iframe id="appFrame" class="app-frame" title="Looni Extension — app visual completo"></iframe>
+    </section>
+
+    <section id="view-css" class="view hidden">
+      <div class="css-layout">
+        <div class="panel css-panel">
+          <h2>Ajustes de CSS</h2>
+          <p class="hint">Edite as variáveis do CSS instalado (background, overlay, blur, brilho, pop-up, tema, ícone, top bar, fonte…) e aplique CSS extra em todos os sites.</p>
+          <label class="css-style-pick">Estilo instalado
+            <select id="cssStyleSelect"></select>
+          </label>
+          <div id="cssVars" class="vars"></div>
+          <div class="editor-actions">
+            <button id="cssVarsSave" class="btn primary">Salvar e aplicar variáveis</button>
+            <button id="cssVarsReset" class="btn ghost">Restaurar padrão do CSS</button>
+          </div>
+
+          <h3 class="css-extra-title">CSS extra (global)</h3>
+          <p class="hint">Injetado depois dos estilos ativos em todas as páginas http(s). Aceita qualquer CSS válido.</p>
+          <textarea id="cssExtra" class="css-extra" spellcheck="false" placeholder="/* ex.: * { scrollbar-color: #d4ff3f #050506; } */"></textarea>
+          <div class="editor-actions">
+            <button id="cssExtraSave" class="btn primary">Salvar CSS extra</button>
+            <button id="cssExtraClear" class="btn ghost">Limpar</button>
+          </div>
+
+          <h3 class="css-extra-title">Migrar CSS do VThemes</h3>
+          <p class="hint">Cole o CSS original do VThemes. Ele fica guardado intacto em <code>originalCode</code>; a migração cria um estilo novo para o site escolhido, opcionalmente junto da base do Discord.</p>
+          <textarea id="migrateCode" class="css-extra" spellcheck="false" placeholder="/* cole aqui o CSS original do VThemes */"></textarea>
+          <div class="migrate-row">
+            <label>Site
+              <input id="migrateSite" type="text" list="migrateSites" placeholder="discord.com · vazio = todos os sites" spellcheck="false">
+            </label>
+            <label class="cfg-mini-check"><input type="checkbox" id="migrateBase" checked> incluir base Discord</label>
+          </div>
+          <datalist id="migrateSites">
+            <option value="discord.com"></option>
+            <option value="chatgpt.com"></option>
+            <option value="github.com"></option>
+            <option value="instagram.com"></option>
+            <option value="pinterest.com"></option>
+            <option value="telegram.org"></option>
+            <option value="tiktok.com"></option>
+            <option value="whatsapp.com"></option>
+            <option value="youtube.com"></option>
+            <option value="saladofuturo.educacao.sp.gov.br"></option>
+          </datalist>
+          <div class="editor-actions">
+            <button id="migrateRun" class="btn primary">Migrar e criar estilo</button>
+            <button id="migrateDownload" class="btn ghost">Baixar .user.css migrado</button>
+          </div>
+        </div>
+        <aside class="panel css-side">
+          <h3>Prévia do CSS</h3>
+          <div id="cssPreview" class="css-preview"></div>
+          <h3>Escopo detectado</h3>
+          <div id="cssScope" class="scope"></div>
+        </aside>
+      </div>
     </section>
 
     <section id="view-editor" class="view hidden">
@@ -125,7 +184,7 @@
           <h2>Font</h2>
           <p class="hint">Escolha a fonte aplicada pela extensão em todos os sites com estilos ativos. Default* mantém a fonte original de cada site (e o Discord do xibata usa gg sans como padrão).</p>
           <div id="fontGrid" class="font-grid" role="radiogroup" aria-label="Font"></div>
-          <div id="fontSample" class="font-sample">Lunys Themes — o tema é seu.</div>
+          <div id="fontSample" class="font-sample">Looni Extension — o tema é seu.</div>
         </div>
         <aside class="panel font-side">
           <h3>Como funciona</h3>

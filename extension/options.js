@@ -1,4 +1,4 @@
-import { parseMetadata, parseBlocks, normalizeUsercss, matchesUrl, cursorCss } from './lib/usercss.js';
+import { parseMetadata, parseBlocks, normalizeUsercss, matchesUrl, cursorCss, compileForUrl } from './lib/usercss.js';
 import { normalizeHost, siteHostForItem, hostFromStyle, siteIconEl } from './lib/siteIcons.js';
 
 const KEY = 'styles';
@@ -26,10 +26,13 @@ const state = {
   view: 'styles',
   editingId: null,
   editorValues: {},
-  settings: { font: 'default', cursorScope: 'all', cursorHost: '' },
+  settings: { font: 'default', cursorScope: 'all', cursorHost: '', extraCss: '', look: 'volt' },
   storeKind: 'all',
   storeQuery: '',
   publicLikes: [],
+  cssStyleId: null,
+  cssValues: {},
+  cssDraftFor: null,
 };
 
 const VIEW_META = {
@@ -37,6 +40,7 @@ const VIEW_META = {
   store: ['Loja', 'Catálogo gratuito: Temas públicos (CSS global), wallpapers, skins e 24 cursores VThemes com prévia própria.'],
   publicos: ['Temas públicos', 'Temas do repositório como posts da comunidade: autor, descrição, tags, curtidas e download do .user.css.'],
   app: ['App', 'O app visual completo (simulador, loja, favoritos, Ajustes e cursores) agora vive dentro da extensão.'],
+  css: ['CSS', 'Ajuste todas as variáveis do CSS instalado e adicione CSS extra global.'],
   editor: ['Editor', 'Escreva UserCSS com variáveis, salve e teste no site.'],
   font: ['Fonte', 'Escolha a fonte aplicada pela extensão em todos os sites.'],
   cursor: ['Cursor', 'Aplique o cursor do pack em todos os sites ou só no site escolhido.'],
@@ -131,6 +135,7 @@ function setView(view, params = new URLSearchParams()) {
   if (view === 'font') renderFont();
   if (view === 'publicos') renderPublic();
   if (view === 'cursor') renderCursor();
+  if (view === 'css') renderCssView();
   if (view === 'app') {
     const f = $('#appFrame');
     if (f && !f.getAttribute('src')) f.src = 'app/index.html';
@@ -214,7 +219,7 @@ function templateForHost(host) {
   const domain = host || 'exemplo.com';
   return `/* ==UserStyle==
 @name         Meu tema — ${domain}
-@namespace    lunys-themes
+@namespace    looni-extension
 @version      1.0.0
 @description  Estilo personalizado para ${domain}
 @var color    accent "Cor de destaque" #8b5cf6
@@ -329,6 +334,20 @@ async function persistSettings() {
   chrome.runtime.sendMessage({ type: 'refresh_all' }).catch(() => {});
 }
 
+function applyLook() {
+  const amoled = state.settings.look === 'amoled';
+  document.documentElement.dataset.look = amoled ? 'amoled' : 'volt';
+  const b = $('#lookToggle');
+  if (b) b.textContent = amoled ? 'Aparência: AMOLED · Hu Tao' : 'Aparência: VOLT NOIR';
+}
+
+async function toggleLook() {
+  state.settings.look = state.settings.look === 'amoled' ? 'volt' : 'amoled';
+  applyLook();
+  await persistSettings();
+  toast(state.settings.look === 'amoled' ? 'AMOLED limpo com tensão Hu Tao.' : 'VOLT NOIR restaurado.');
+}
+
 function renderFont() {
   const grid = $('#fontGrid');
   const sample = $('#fontSample');
@@ -400,6 +419,206 @@ async function removeActiveCursor() {
   renderStyles();
   renderStore();
   toast('Cursor removido.');
+}
+
+/* ---------- CSS: variáveis de qualquer estilo instalado + CSS extra ---------- */
+
+function cssVarValue(v, values) {
+  return values[v.name] !== undefined ? values[v.name] : v.value;
+}
+
+function cssVarControl(v, value, onChange) {
+  if (v.type === 'color') {
+    const wrap = h('div', { class: 'var-color' });
+    const pick = h('input', { type: 'color', value: /^#[0-9a-f]{6}$/i.test(value) ? value : '#000000' });
+    const text = h('input', { type: 'text', value, spellcheck: 'false' });
+    pick.addEventListener('input', () => { text.value = pick.value; onChange(pick.value); });
+    text.addEventListener('input', () => { if (/^#[0-9a-f]{6}$/i.test(text.value)) pick.value = text.value; onChange(text.value); });
+    wrap.append(pick, text);
+    return wrap;
+  }
+  if (v.type === 'checkbox') {
+    const i = h('input', { type: 'checkbox', checked: value === '1' || value === 'true' });
+    i.addEventListener('change', () => onChange(i.checked ? '1' : '0'));
+    return i;
+  }
+  if (v.type === 'select') {
+    const opts = v.options?.length ? v.options : [{ label: value, value }];
+    const sel = h('select', {}, opts.map((o) => h('option', { value: o.value, selected: o.value === value }, o.label)));
+    if (!opts.some((o) => o.value === value)) sel.prepend(h('option', { value, selected: true }, value));
+    sel.addEventListener('change', () => onChange(sel.value));
+    return sel;
+  }
+  if (v.type === 'number') {
+    const i = h('input', { type: 'number', value });
+    i.addEventListener('input', () => onChange(i.value));
+    return i;
+  }
+  const i = h('input', { type: 'text', value, spellcheck: 'false' });
+  i.addEventListener('input', () => onChange(i.value));
+  return i;
+}
+
+function renderCssView() {
+  const select = $('#cssStyleSelect');
+  if (!select) return;
+  select.innerHTML = '';
+  if (!state.styles.length) {
+    select.append(h('option', {}, 'Nenhum estilo instalado'));
+    $('#cssVars').innerHTML = '<p class="hint">Instale um Tema na Loja ou crie um estilo no Editor.</p>';
+    $('#cssPreview').innerHTML = '';
+    $('#cssScope').innerHTML = '';
+    $('#cssExtra').value = state.settings.extraCss || '';
+    return;
+  }
+  if (!state.styles.some((s) => s.id === state.cssStyleId)) {
+    state.cssStyleId = state.styles.find((s) => parseMetadata(s.code || '').vars.length)?.id || state.styles[0].id;
+  }
+  for (const s of state.styles) select.append(h('option', { value: s.id, selected: s.id === state.cssStyleId }, s.name));
+  const style = state.styles.find((s) => s.id === state.cssStyleId);
+  if (!style) return;
+  if (state.cssDraftFor !== style.id) {
+    state.cssValues = { ...(style.values || {}) };
+    state.cssDraftFor = style.id;
+  }
+  const { vars } = parseMetadata(style.code || '');
+  const box = $('#cssVars');
+  box.innerHTML = '';
+  if (!vars.length) box.append(h('p', { class: 'hint' }, 'Este CSS não tem variáveis @var/@advanced. Use o CSS extra abaixo ou o Editor.'));
+  for (const v of vars) {
+    const row = h('div', { class: 'var-row' }, h('span', { class: 'var-name' }, `${v.label || v.name} · ${v.type}`));
+    row.append(cssVarControl(v, cssVarValue(v, state.cssValues), (val) => {
+      state.cssValues[v.name] = val;
+      updateCssPreview(style);
+    }));
+    box.append(row);
+  }
+  $('#cssExtra').value = state.settings.extraCss || '';
+  updateCssPreview(style);
+}
+
+function updateCssPreview(style) {
+  const prev = $('#cssPreview');
+  const scope = $('#cssScope');
+  if (!prev || !style) return;
+  const res = compileForUrl(style.code || '', 'https://exemplo.com/', state.cssValues);
+  const sample = `<!doctype html><html><head><meta charset="utf-8"><style>
+    html,body{margin:0;background:#050506;color:#f4f2e9;font:12px/1.5 "Segoe UI",system-ui,sans-serif}
+    .mock{padding:12px;min-height:240px}
+    .mock header{display:flex;justify-content:space-between;padding:8px 10px;border:1px solid #2a2a2e;margin-bottom:10px}
+    .mock h1{font-size:15px;margin:0 0 4px}
+    .mock p{margin:0 0 10px;opacity:.8}
+    .mock .card{border:1px solid #2a2a2e;padding:10px;margin-bottom:8px;display:flex;flex-direction:column;gap:3px}
+    .mock .row{display:flex;gap:6px;align-items:center}
+    .mock button{padding:5px 9px;border:1px solid #3a3a3e;background:#111;color:inherit}
+    .mock input{padding:5px 8px;border:1px solid #3a3a3e;background:#111;color:inherit;flex:1}
+  </style><style>${String(res.css || '').replace(/<\/style/gi, '<\\/style')}</style></head><body>
+    <div class="mock"><header><b>Looni</b><span># geral</span></header>
+      <h1>Tema em prévia</h1><p>O CSS abaixo é o seu tema compilado com os valores atuais.</p>
+      <div class="card"><b>Mensagem</b><span>menu, cartão e pop-up de exemplo</span></div>
+      <div class="row"><button>Botão</button><input placeholder="campo de texto"></div>
+    </div></body></html>`;
+  prev.innerHTML = '';
+  prev.append(h('iframe', { class: 'css-preview-frame', sandbox: '', srcdoc: sample, title: 'Prévia do CSS' }));
+  if (scope) {
+    scope.innerHTML = '';
+    const blocks = parseBlocks(style.code || '');
+    const conds = blocks.length ? [...new Set(blocks.flatMap((b) => b.conditions))] : ['Global (todos os sites)'];
+    for (const c of conds) scope.append(h('code', {}, c));
+    if (!res.matched) scope.append(h('p', { class: 'hint' }, 'A prévia usa uma URL genérica; este CSS pode ser restrito.'));
+  }
+}
+
+async function saveCssVars() {
+  const style = state.styles.find((s) => s.id === state.cssStyleId);
+  if (!style) return;
+  style.values = { ...state.cssValues };
+  style.updatedAt = Date.now();
+  await persist();
+  renderCssView();
+  toast(`Variáveis aplicadas: ${style.name}`);
+}
+
+async function resetCssVars() {
+  const style = state.styles.find((s) => s.id === state.cssStyleId);
+  if (!style) return;
+  style.values = {};
+  state.cssValues = {};
+  await persist();
+  renderCssView();
+  toast(`CSS restaurado ao padrão: ${style.name}`);
+}
+
+async function saveExtraCss() {
+  state.settings.extraCss = $('#cssExtra').value;
+  await persistSettings();
+  toast(state.settings.extraCss.trim() ? 'CSS extra salvo e aplicado.' : 'CSS extra vazio.');
+}
+
+async function clearExtraCss() {
+  const box = $('#cssExtra');
+  if (box) box.value = '';
+  state.settings.extraCss = '';
+  await persistSettings();
+  toast('CSS extra removido.');
+}
+
+// Migra um CSS colado (ex.: VThemes) sem alterar o original: o texto fica em
+// originalCode e o estilo gerado é um novo UserCSS, opcionalmente com a base
+// do Discord, restrito ao site escolhido.
+function buildMigratedCss() {
+  const raw = $('#migrateCode')?.value?.trim() || '';
+  if (!raw) { toast('Cole o CSS original do VThemes.'); return null; }
+  const site = normalizeHost($('#migrateSite')?.value || '');
+  const includeBase = !!$('#migrateBase')?.checked;
+  const baseItem = state.catalog?.items?.find((i) => i.id === XIBATA_THEME_ID);
+  let code = raw;
+  if (includeBase && baseItem?.code) {
+    // Mantém o bloco de metadados da base (variáveis continuam editáveis) e
+    // aplica o corpo dela + o CSS original no site escolhido.
+    const m = /^([\s\S]*?==\/UserStyle==\s*\*\/)/.exec(baseItem.code);
+    const meta = m ? m[1] : '';
+    const baseBody = m ? baseItem.code.slice(m[0].length) : baseItem.code;
+    const body = `${baseBody}\n\n/* === CSS original do VThemes (intacto) === */\n${raw}`;
+    code = meta + '\n\n' + (site ? `@-moz-document domain("${site}") {\n${body}\n}` : body);
+  } else if (site) {
+    code = `@-moz-document domain("${site}") {\n${raw}\n}`;
+  }
+  return { originalCode: raw, site, code };
+}
+
+async function migrateCss() {
+  const built = buildMigratedCss();
+  if (!built) return;
+  const { meta } = parseMetadata(built.originalCode);
+  const name = `${meta.name || 'CSS migrado'}${built.site ? ` · ${built.site}` : ' · global'}`;
+  const style = {
+    id: uid(),
+    name,
+    category: 'site',
+    code: built.code,
+    originalCode: built.originalCode,
+    enabled: false,
+    host: built.site,
+    values: {},
+    sourceId: 'migrado:' + Date.now(),
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+  };
+  state.styles.unshift(style);
+  await persist();
+  renderStyles();
+  renderStore();
+  renderCssView();
+  toast(`Estilo migrado criado: ${name}`);
+}
+
+function downloadMigratedCss() {
+  const built = buildMigratedCss();
+  if (!built) return;
+  const { meta } = parseMetadata(built.originalCode);
+  const name = (meta.name || 'css-migrado').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  download(`${name || 'css-migrado'}${built.site ? '-' + built.site : ''}.user.css`, built.code, 'text/css;charset=utf-8');
 }
 
 /* ---------- loja ---------- */
@@ -640,7 +859,7 @@ function renderPublic() {
   const catalog = state.catalog;
   if (!catalog) { grid.innerHTML = '<div class="empty-state">Carregando catálogo…</div>'; return; }
   const items = (catalog.items || [])
-    .filter((i) => i.kind === 'site-theme')
+    .filter((i) => i.kind === 'site-theme' && i.publicPost !== false)
     .sort((a, b) => String(b.postedAt || '').localeCompare(String(a.postedAt || '')) || (Number(b.likes) || 0) - (Number(a.likes) || 0));
   grid.innerHTML = '';
   if (!items.length) {
@@ -662,7 +881,7 @@ function renderPublic() {
     const head = h('header', { class: 'post-head' },
       avatar,
       h('div', { class: 'post-who' },
-        h('b', {}, item.postedBy || item.author || 'Lunys Themes'),
+        h('b', {}, item.postedBy || item.author || 'Looni Extension'),
         h('span', {}, [item.handle, formatPostDate(item.postedAt)].filter(Boolean).join(' · ') || 'comunidade')),
       badge);
     const cover = h('div', {
@@ -672,8 +891,7 @@ function renderPublic() {
         : ''),
     },
       h('span', { class: 'post-cover-kicker' }, '// tema público · user.css'),
-      h('strong', {}, item.name),
-      h('em', {}, item.description || ''));
+      h('strong', {}, item.publicName || item.name));
     const tags = h('div', { class: 'post-tags' }, (item.tags || []).slice(0, 5).map((t) => h('span', {}, '#' + String(t).replace(/\s+/g, ''))));
     const desc = h('p', { class: 'post-desc' }, item.description || '');
     const actions = h('div', { class: 'post-actions' },
@@ -791,7 +1009,7 @@ async function init() {
   const data = await chrome.storage.local.get([KEY, SETTINGS_KEY, PUBLIC_LIKES_KEY]);
   state.styles = Array.isArray(data[KEY]) ? data[KEY] : [];
   state.publicLikes = Array.isArray(data[PUBLIC_LIKES_KEY]) ? data[PUBLIC_LIKES_KEY] : [];
-  state.settings = { font: 'default', cursorScope: 'all', cursorHost: '', ...(data[SETTINGS_KEY] && typeof data[SETTINGS_KEY] === 'object' ? data[SETTINGS_KEY] : {}) };
+  state.settings = { font: 'default', cursorScope: 'all', cursorHost: '', extraCss: '', look: 'volt', ...(data[SETTINGS_KEY] && typeof data[SETTINGS_KEY] === 'object' ? data[SETTINGS_KEY] : {}) };
   if (!FONTS.some(([id]) => id === state.settings.font)) state.settings.font = 'default';
   $('#styleCount').textContent = `${state.styles.length} estilo${state.styles.length === 1 ? '' : 's'}`;
 
@@ -828,6 +1046,15 @@ async function init() {
   }
   $('#cursorHost')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') saveCursorSettings(); });
 
+  $('#cssStyleSelect')?.addEventListener('change', (e) => { state.cssStyleId = e.target.value; state.cssDraftFor = null; renderCssView(); });
+  $('#cssVarsSave')?.addEventListener('click', saveCssVars);
+  $('#cssVarsReset')?.addEventListener('click', resetCssVars);
+  $('#cssExtraSave')?.addEventListener('click', saveExtraCss);
+  $('#cssExtraClear')?.addEventListener('click', clearExtraCss);
+  $('#migrateRun')?.addEventListener('click', migrateCss);
+  $('#migrateDownload')?.addEventListener('click', downloadMigratedCss);
+  $('#lookToggle')?.addEventListener('click', toggleLook);
+
   $('#storeSearch').addEventListener('input', (e) => { state.storeQuery = e.target.value.trim(); renderStore(); });
 
   const edCode = $('#edCode');
@@ -845,7 +1072,7 @@ async function init() {
   });
 
   $('#bkExport').addEventListener('click', () => {
-    download('lunys-themes-backup.json', JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), styles: state.styles }, null, 2), 'application/json');
+    download('looni-extension-backup.json', JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), styles: state.styles }, null, 2), 'application/json');
   });
   $('#bkFile').addEventListener('change', async (e) => {
     const file = e.target.files?.[0];
@@ -885,6 +1112,8 @@ async function init() {
   renderPublic();
   renderFont();
   renderCursor();
+  renderCssView();
+  applyLook();
   const addUrl = params.get('add');
   if (addUrl) {
     history.replaceState(null, '', location.pathname + location.search + '#styles');

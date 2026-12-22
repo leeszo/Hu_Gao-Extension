@@ -217,6 +217,28 @@ code { font-family: ui-monospace, Consolas, monospace; }
   .editor-layout { grid-template-columns: 1fr; }
 }
 
+/* CSS: variáveis de qualquer estilo instalado + CSS extra global */
+.css-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; align-items: start; }
+.css-panel h2 { margin: 0 0 6px; font-size: 18px; }
+.css-style-pick { display: flex; flex-direction: column; gap: 6px; margin: 12px 0 16px; font-size: 12px; color: var(--muted); }
+.css-extra-title { margin: 22px 0 6px; font-size: 15px; }
+.css-extra {
+  width: 100%; min-height: 140px; resize: vertical; padding: 11px 13px;
+  background: #050506; color: #d9f59a; border: 1px solid #232327; border-radius: 0;
+  font: 12px/1.55 var(--font-mono);
+}
+.css-extra:focus { outline: none; border-color: rgba(212, 255, 63, .7); box-shadow: 0 0 0 1px rgba(212, 255, 63, .18); }
+.css-preview-frame { width: 100%; height: 300px; border: 1px solid var(--line); background: #050506; display: block; }
+.css-side h3 { margin: 0 0 8px; }
+.css-side h3:not(:first-child) { margin-top: 18px; }
+.var-color { display: flex; gap: 6px; align-items: center; }
+.var-color input[type="color"] { width: 40px; padding: 2px; flex: 0 0 auto; }
+.var-color input[type="text"] { flex: 1; min-width: 0; }
+.migrate-row { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; margin: 10px 0 12px; }
+.migrate-row > label:first-child { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 220px; font-size: 12px; color: var(--muted); }
+.migrate-row .cfg-mini-check { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); padding-bottom: 9px; }
+@media (max-width: 900px) { .css-layout { grid-template-columns: 1fr; } }
+
 /* =====================================================================
    Banners reais dos temas (imagem do CSS) e prévia textual
    ===================================================================== */
@@ -391,3 +413,46 @@ code { font-family: ui-monospace, Consolas, monospace; }
 }
 .cursor-swatch { display: grid; place-items: center; background: #08090a; overflow: hidden; }
 .cursor-swatch img { width: 28px; height: 28px; }
+
+/* =====================================================================
+   Aparência AMOLED limpa com tensão Hu Tao (opcional)
+   ===================================================================== */
+html[data-look="amoled"] {
+  --bg: #000000;
+  --panel: #050405;
+  --panel-2: #0b0709;
+  --line: #2a151b;
+  --text: #f6f0f1;
+  --muted: #a8959a;
+  --accent: #ff4d6d;
+  --accent-2: #ffb3c1;
+  --danger: #ff2e4d;
+}
+html[data-look="amoled"] body {
+  background:
+    radial-gradient(70% 55% at 100% 0%, rgba(255, 77, 109, .10), transparent 55%),
+    radial-gradient(60% 50% at 0% 100%, rgba(160, 40, 70, .08), transparent 60%),
+    #000000;
+}
+html[data-look="amoled"] .side { background: #000; border-right-color: var(--line); }
+html[data-look="amoled"] .logo { background: var(--accent); color: #160308; }
+html[data-look="amoled"] #nav button.active {
+  color: var(--accent); background: rgba(255, 77, 109, .09); border-color: rgba(255, 77, 109, .38);
+}
+html[data-look="amoled"] .btn.primary {
+  background: var(--accent); border-color: var(--accent); color: #160308;
+  box-shadow: 0 0 24px -10px var(--accent);
+}
+html[data-look="amoled"] .btn.primary:hover { background: #ff7189; }
+html[data-look="amoled"] .chip.active { background: var(--accent); border-color: var(--accent); color: #160308; }
+html[data-look="amoled"] .store-hero { border-color: rgba(255, 77, 109, .28); background: #050405; }
+html[data-look="amoled"] .post-badge.is-default { background: var(--accent); border-color: var(--accent); color: #160308; }
+html[data-look="amoled"] .post-badge.is-verified { color: var(--accent-2); border-color: rgba(255, 179, 193, .35); background: rgba(255, 179, 193, .06); }
+html[data-look="amoled"] .font-card.active,
+html[data-look="amoled"] .scope-opt:has(input:checked) {
+  border-color: rgba(255, 77, 109, .65); background: #0b0608; box-shadow: inset 2px 0 0 var(--accent);
+}
+html[data-look="amoled"] .font-now { border-left-color: var(--accent); }
+html[data-look="amoled"] .theme-card:hover { border-color: rgba(255, 77, 109, .4); }
+html[data-look="amoled"] .post-cover { filter: saturate(.95); }
+html[data-look="amoled"] ::selection { background: var(--accent); color: #160308; }

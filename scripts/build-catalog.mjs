@@ -231,13 +231,15 @@ async function buildSiteThemes() {
       source: 'repo',
       description: t.description,
       author: t.postedBy || t.author || '',
-      postedBy: t.postedBy || t.author || 'Lunys Themes',
+      postedBy: t.postedBy || t.author || 'Looni Extension',
       handle: t.handle || '',
       postedAt: t.postedAt || '',
       likes: Number.isFinite(Number(t.likes)) ? Number(t.likes) : 0,
       installs: Number.isFinite(Number(t.installs)) ? Number(t.installs) : 0,
       postId: t.postId || `post-${t.slug}`,
       badge: t.badge || '',
+      publicPost: t.public !== false,
+      publicName: t.publicName || t.name,
       version: t.version || '',
       domains: [],
       scope: 'global',
@@ -256,7 +258,7 @@ async function buildSiteThemes() {
 const vsthemes = await buildVsthemes();
 const siteThemes = await buildSiteThemes();
 const catalog = {
-  name: 'Lunys Themes Store',
+  name: 'Looni Extension Store',
   version: 4,
   generatedAt: new Date().toISOString(),
   counts: {

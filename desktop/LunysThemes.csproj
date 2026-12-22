@@ -19,8 +19,8 @@
     <DebugSymbols>false</DebugSymbols>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <Version>3.0.0</Version>
-    <Product>Lunys Themes</Product>
-    <Description>Lunys Themes — Visual Deck autônomo VOLT NOIR</Description>
+    <Product>Looni Extension</Product>
+    <Description>Looni Extension — Visual Deck autônomo VOLT NOIR</Description>
   </PropertyGroup>
 
   <ItemGroup>

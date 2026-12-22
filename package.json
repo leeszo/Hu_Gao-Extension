@@ -1,9 +1,9 @@
 {
-  "name": "lunys-themes-platform",
+  "name": "looni-extension",
   "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Lunys Themes — extensão de temas CSS com o app visual completo embutido e loja VThemes.",
+  "description": "Looni Extension — extensão de temas CSS com o app visual completo embutido e loja VThemes.",
   "scripts": {
     "catalog": "node scripts/build-catalog.mjs",
     "validate": "node scripts/validate.mjs",

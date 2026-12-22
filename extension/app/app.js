@@ -431,7 +431,7 @@ const TAG_WALLPAPERS = {
   default: ['Videos/Sailing Through Starlit Dreams.webp', 'Videos/High Heaven.webp', 'Videos/Neon Solitude.webp'],
 };
 
-const NEWTAB = 'lunys://inicio';
+const NEWTAB = 'looni://inicio';
 
 const state = {
   catalog: null,
@@ -457,6 +457,7 @@ const state = {
 const STORAGE_KEY = 'lunys-themes-app-state-v1';
 const LEGACY_STORAGE_KEY = 'stylus-themes-app-state-v6';
 const OLD_NEWTAB = 'stylus://inicio';
+const LEGACY_NEWTAB = 'lunys://inicio';
 
 const ADD_SITE_COLORS = [
   ['#c8ff2e', '#3df5ff'],
@@ -589,11 +590,11 @@ function loadState() {
   if (!['tema', 'background', 'cores', 'icone', 'interface', 'fonte', 'cursores', 'simulacao'].includes(state.cfgTab)) state.cfgTab = 'tema';
   if (!['all', 'principais', 'loja', 'base'].includes(state.cursorFilter)) state.cursorFilter = 'all';
 
-  // Migra URLs internas antigas (stylus://inicio -> lunys://inicio).
-  if (state.url === OLD_NEWTAB) state.url = NEWTAB;
+  // Migra URLs internas antigas (stylus://inicio / lunys://inicio -> looni://inicio).
+  if (state.url === OLD_NEWTAB || state.url === LEGACY_NEWTAB) state.url = NEWTAB;
   for (const t of Array.isArray(state.tabs) ? state.tabs : []) {
-    if (t.url === OLD_NEWTAB) t.url = NEWTAB;
-    if (Array.isArray(t.history)) t.history = t.history.map((u) => (u === OLD_NEWTAB ? NEWTAB : u));
+    if (t.url === OLD_NEWTAB || t.url === LEGACY_NEWTAB) t.url = NEWTAB;
+    if (Array.isArray(t.history)) t.history = t.history.map((u) => (u === OLD_NEWTAB || u === LEGACY_NEWTAB ? NEWTAB : u));
   }
   ensureTabs();
 }
@@ -1000,8 +1001,8 @@ function pageTikTok(host) {
 function pageTelegram(host) {
   return `
 <div class="tg">
-  <aside class="tg-side"><div class="brand"><i></i> Tele</div><div class="input-demo">Pesquisar</div><div class="nav on">Lunys Themes</div><div class="nav">Canal de novidades</div><div class="nav">Arte & CSS</div><div class="nav">Off-topic</div></aside>
-  <main class="tg-chat"><header class="tg-head"><b>Lunys Themes</b><span class="muted">1 234 inscritos</span></header><div class="tg-msgs">
+  <aside class="tg-side"><div class="brand"><i></i> Tele</div><div class="input-demo">Pesquisar</div><div class="nav on">Looni Extension</div><div class="nav">Canal de novidades</div><div class="nav">Arte & CSS</div><div class="nav">Off-topic</div></aside>
+  <main class="tg-chat"><header class="tg-head"><b>Looni Extension</b><span class="muted">1 234 inscritos</span></header><div class="tg-msgs">
     <div class="card">Novo tema instalado em ${host}: painéis com fundo personalizado e fonte customizada.</div>
     <div class="card">A loja está toda gratuita — wallpapers, rotativos, skins e cursores do VThemes.</div>
     <div class="card">Teste o simulador do app visual para ver o tema antes de instalar.</div>
@@ -1839,7 +1840,7 @@ function publicPostCard(item) {
   const who = document.createElement('div');
   who.className = 'post-who';
   const author = document.createElement('b');
-  author.textContent = item.postedBy || item.author || 'Lunys Themes';
+  author.textContent = item.postedBy || item.author || 'Looni Extension';
   const sub = document.createElement('span');
   sub.textContent = [item.handle, formatPostDate(item.postedAt)].filter(Boolean).join(' · ') || 'comunidade';
   who.append(author, sub);
@@ -1860,7 +1861,7 @@ function publicPostCard(item) {
     cover.style.backgroundSize = 'cover';
     cover.style.backgroundPosition = 'center';
   }
-  cover.innerHTML = `<span class="post-cover-kicker">// tema público · user.css</span><strong>${esc(item.name)}</strong><em>${esc(item.description || '')}</em>`;
+  cover.innerHTML = `<span class="post-cover-kicker">// tema público · user.css</span><strong>${esc(item.publicName || item.name)}</strong>`;
   cover.addEventListener('click', () => openDetail(item));
 
   const tags = document.createElement('div');
@@ -1913,7 +1914,7 @@ function renderPublicPanel() {
   const feed = $('#publicFeed');
   if (!feed || !state.catalog) return;
   const items = (state.catalog.items || [])
-    .filter((i) => i.kind === 'site-theme')
+    .filter((i) => i.kind === 'site-theme' && i.publicPost !== false)
     .sort((a, b) => String(b.postedAt || '').localeCompare(String(a.postedAt || '')) || (Number(b.likes) || 0) - (Number(a.likes) || 0));
   feed.innerHTML = '';
   if (!items.length) {
@@ -2532,7 +2533,7 @@ function openDetail(item) {
     postMeta.className = 'post-detail-meta';
     const liked = publicLiked(item.id);
     const bits = [
-      `Postado por ${item.postedBy || item.author || 'Lunys Themes'}`,
+      `Postado por ${item.postedBy || item.author || 'Looni Extension'}`,
       item.handle || '',
       item.postedAt ? formatPostDate(item.postedAt) : '',
       `♥ ${(Number(item.likes) || 0) + (liked ? 1 : 0)}`,
@@ -2625,8 +2626,8 @@ function setPanel(name, opts = {}) {
 function panelMeta(name) {
   if (name === 'loja') return `${state.catalog?.items.length || 0} itens`;
   if (name === 'publicos') {
-    const n = (state.catalog?.items || []).filter((i) => i.kind === 'site-theme').length;
-    return `${n} temas públicos`;
+    const n = (state.catalog?.items || []).filter((i) => i.kind === 'site-theme' && i.publicPost !== false).length;
+    return `${n} tema${n === 1 ? '' : 's'} público${n === 1 ? '' : 's'}`;
   }
   if (name === 'favoritos') return `${state.favorites.sites.length + state.favorites.themes.length} salvos`;
   return 'local';
@@ -2705,7 +2706,7 @@ function buildSuggestions(q) {
       const host = themeHostFor(i);
       out.push({
         kind: 'theme', label: i.name,
-        sub: i.source === 'repo' ? `${i.kindLabel} · por ${i.postedBy || i.author || 'Lunys'}` : `${i.kindLabel} · VThemes`,
+        sub: i.source === 'repo' ? `${i.kindLabel} · por ${i.postedBy || i.author || 'Looni'}` : `${i.kindLabel} · VThemes`,
         icon: (i.name.trim()[0] || '?').toUpperCase(),
         host,
         c1: i.accents?.[0] || '#6366f1', c2: i.accents?.[1] || '#a855f7',
@@ -2945,7 +2946,7 @@ function renderFavPanel() {
     const ico = themeIconEl(item, 'fav-ico');
     const main = document.createElement('button'); main.className = 'fav-main'; main.type = 'button';
     const b = document.createElement('b'); b.textContent = item.name;
-    const sp = document.createElement('span'); sp.textContent = item.source === 'repo' ? `${item.kindLabel} · por ${item.postedBy || item.author || 'Lunys'}` : `${item.kindLabel} · VThemes`;
+    const sp = document.createElement('span'); sp.textContent = item.source === 'repo' ? `${item.kindLabel} · por ${item.postedBy || item.author || 'Looni'}` : `${item.kindLabel} · VThemes`;
     main.append(b, sp);
     main.addEventListener('click', () => openDetail(item));
     const apply = document.createElement('button'); apply.className = 'icon-btn'; apply.textContent = '▶'; apply.title = 'Aplicar / simular';
@@ -3046,7 +3047,7 @@ function bindChrome() {
     composePage();
     populateSettings();
     updateSummary(currentThemeForUrl(state.url), parseInputUrl(state.url), '');
-    toast('Padrão Lunys / VOLT NOIR restaurado.');
+    toast('Padrão Looni / VOLT NOIR restaurado.');
   });
 
   $('#modalClose').addEventListener('click', closeDetail);

@@ -214,7 +214,7 @@ function compileForUrl(code, url, values = {}) {
 function normalizeUsercss(code, fallbackName = 'Novo estilo') {
   let out = (code || '').trim();
   if (!META_RE.test(out)) {
-    out = `/* ==UserStyle==\n@name         ${fallbackName}\n@namespace    lunys-themes\n@version      1.0.0\n==/UserStyle== */\n\n${out}`;
+    out = `/* ==UserStyle==\n@name         ${fallbackName}\n@namespace    looni-extension\n@version      1.0.0\n==/UserStyle== */\n\n${out}`;
   }
   return out + '\n';
 }

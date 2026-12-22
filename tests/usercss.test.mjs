@@ -144,6 +144,10 @@ test('catálogo contém os 58 itens VThemes + os 16 Temas públicos de catalog/t
   const withBanner = siteThemes.filter((i) => i.previewImage);
   assert.ok(withBanner.length >= 10, `poucos Temas com banner de imagem: ${withBanner.length}`);
   assert.match(siteThemes.find((i) => i.slug === 'discord-xibata').previewImage, /Sailing%20Through%20Starlit%20Dreams\.webp$/);
+  const publicPosts = siteThemes.filter((i) => i.publicPost);
+  assert.equal(publicPosts.length, 1, 'a área Temas públicos deve ter só o post do Discord do xibata');
+  assert.equal(publicPosts[0].slug, 'discord-xibata');
+  assert.equal(publicPosts[0].publicName, 'xibata do ander');
 });
 
 test('Discord do xibata é o CSS padrão: 11 variáveis @advanced e tokens resolvidos', async () => {
@@ -154,7 +158,7 @@ test('Discord do xibata é o CSS padrão: 11 variáveis @advanced e tokens resol
   assert.equal(meta.name, 'Discord do xibata');
   assert.equal(meta.author, 'xibata do ander');
   const names = vars.map((v) => `${v.name}:${v.type}`);
-  for (const want of ['bg:select', 'bg-custom:text', 'bg-overlay:color', 'bg-blur:select', 'bg-bright:select', 'popupcolor:text', 'themecolor:color', 'icon:select', 'icon-custom:text', 'top-bar:select', 'font:select']) {
+  for (const want of ['bg:select', 'bg-custom:text', 'bg-overlay:color', 'bg-blur:select', 'bg-bright:select', 'popupcolor:color', 'themecolor:color', 'icon:select', 'icon-custom:text', 'top-bar:select', 'font:select']) {
     assert.ok(names.includes(want), `variável ausente: ${want}`);
   }
   const def = compileForUrl(item.code, 'https://exemplo.com/', {});

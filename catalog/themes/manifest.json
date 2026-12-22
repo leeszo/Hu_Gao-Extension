@@ -12,7 +12,13 @@
       "installs": 1640,
       "postId": "post-chatgpt",
       "badge": "Verificado",
-      "tags": ["chatgpt", "banner", "glass", "fonte", "wallpaper"],
+      "tags": [
+        "chatgpt",
+        "banner",
+        "glass",
+        "fonte",
+        "wallpaper"
+      ],
       "version": "3.0.0",
       "file": "chatgpt.user.css",
       "originalFile": "Chatgpt.txt",
@@ -20,7 +26,8 @@
         "domain(\"chatgpt.com\") "
       ],
       "sourceUrl": null,
-      "global": true
+      "global": true,
+      "public": false
     },
     {
       "slug": "deepseek",
@@ -34,7 +41,13 @@
       "installs": 1120,
       "postId": "post-deepseek",
       "badge": "Verificado",
-      "tags": ["deepseek", "banner", "glass", "fonte", "wallpaper"],
+      "tags": [
+        "deepseek",
+        "banner",
+        "glass",
+        "fonte",
+        "wallpaper"
+      ],
       "version": "3.0.0",
       "file": "deepseek.user.css",
       "originalFile": "Deepseek.txt",
@@ -42,7 +55,8 @@
         "domain(\"chat.deepseek.com\") "
       ],
       "sourceUrl": null,
-      "global": true
+      "global": true,
+      "public": false
     },
     {
       "slug": "discord",
@@ -56,7 +70,13 @@
       "installs": 2890,
       "postId": "post-discord",
       "badge": "Comunidade",
-      "tags": ["discord", "customizável", "glass", "wallpaper", "fonte"],
+      "tags": [
+        "discord",
+        "customizável",
+        "glass",
+        "wallpaper",
+        "fonte"
+      ],
       "version": "20250712.0",
       "file": "discord.user.css",
       "originalFile": "Discord [ Customizable ].txt",
@@ -64,12 +84,13 @@
         "domain(\"discord.com\") "
       ],
       "sourceUrl": null,
-      "global": true
+      "global": true,
+      "public": false
     },
     {
       "slug": "discord-xibata",
       "name": "Discord do xibata",
-      "description": "Tema padrão do Lunys Themes: Discord com wallpaper Sailing Dreams, painéis transparentes, pop-ups em vidro, cor de tema, ícone do home, top bar e fonte configuráveis. Melhorado com fallbacks de cor, mais variáveis do Discord e suporte ao simulador do app.",
+      "description": "Tema padrão do Looni Extension: Discord com wallpaper Sailing Dreams, painéis transparentes, pop-ups em vidro, cor de tema, ícone do home, top bar e fonte configuráveis. Melhorado com fallbacks de cor, mais variáveis do Discord e suporte ao simulador do app.",
       "author": "xibata do ander",
       "postedBy": "xibata do ander",
       "handle": "@xibata",
@@ -78,7 +99,14 @@
       "installs": 4200,
       "postId": "post-discord-xibata",
       "badge": "Padrão",
-      "tags": ["discord", "padrão", "wallpaper", "glass", "fonte", "ícone"],
+      "tags": [
+        "discord",
+        "padrão",
+        "wallpaper",
+        "glass",
+        "fonte",
+        "ícone"
+      ],
       "version": "3.0.0",
       "file": "discord-xibata.user.css",
       "originalFile": "Discord do xibata (UserCSS)",
@@ -86,7 +114,9 @@
         "domain(\"discord.com\") "
       ],
       "sourceUrl": null,
-      "global": true
+      "global": true,
+      "public": true,
+      "publicName": "xibata do ander"
     },
     {
       "slug": "github",
@@ -100,7 +130,13 @@
       "installs": 980,
       "postId": "post-github",
       "badge": "Verificado",
-      "tags": ["github", "banner", "glass", "fonte", "wallpaper"],
+      "tags": [
+        "github",
+        "banner",
+        "glass",
+        "fonte",
+        "wallpaper"
+      ],
       "version": "3.0.0",
       "file": "github.user.css",
       "originalFile": "Github.txt",
@@ -108,7 +144,8 @@
         "domain(\"github.com\") "
       ],
       "sourceUrl": null,
-      "global": true
+      "global": true,
+      "public": false
     },
     {
       "slug": "instagram-dark",
@@ -122,7 +159,12 @@
       "installs": 2310,
       "postId": "post-instagram-dark",
       "badge": "Comunidade",
-      "tags": ["instagram", "dark", "widescreen", "dm"],
+      "tags": [
+        "instagram",
+        "dark",
+        "widescreen",
+        "dm"
+      ],
       "version": "20241128.09.00",
       "file": "instagram-dark.user.css",
       "originalFile": "Instagram [ Dark Theme ].txt",
@@ -130,7 +172,8 @@
         "domain(\"instagram.com\") "
       ],
       "sourceUrl": "https://cdn.jsdelivr.net/gh/uso-archive/data@flomaster/data/usercss/191723.user.css",
-      "global": true
+      "global": true,
+      "public": false
     },
     {
       "slug": "instagram",
@@ -144,7 +187,13 @@
       "installs": 1710,
       "postId": "post-instagram",
       "badge": "Verificado",
-      "tags": ["instagram", "banner", "glass", "fonte", "gif"],
+      "tags": [
+        "instagram",
+        "banner",
+        "glass",
+        "fonte",
+        "gif"
+      ],
       "version": "3.0.0",
       "file": "instagram.user.css",
       "originalFile": "Instagram.txt",
@@ -152,7 +201,8 @@
         "domain(\"instagram.com\") "
       ],
       "sourceUrl": null,
-      "global": true
+      "global": true,
+      "public": false
     },
     {
       "slug": "pinterest",
@@ -166,7 +216,13 @@
       "installs": 1340,
       "postId": "post-pinterest",
       "badge": "Verificado",
-      "tags": ["pinterest", "banner", "neon", "glass", "wallpaper"],
+      "tags": [
+        "pinterest",
+        "banner",
+        "neon",
+        "glass",
+        "wallpaper"
+      ],
       "version": "3.0.0",
       "file": "pinterest.user.css",
       "originalFile": "Pinterest.txt",
@@ -174,7 +230,8 @@
         "domain(\"pinterest.com\") "
       ],
       "sourceUrl": null,
-      "global": true
+      "global": true,
+      "public": false
     },
     {
       "slug": "pixel-dark-souls-roblox",
@@ -188,7 +245,13 @@
       "installs": 1920,
       "postId": "post-pixel-dark-souls-roblox",
       "badge": "Comunidade",
-      "tags": ["roblox", "dark souls", "pixel", "animado", "games"],
+      "tags": [
+        "roblox",
+        "dark souls",
+        "pixel",
+        "animado",
+        "games"
+      ],
       "version": "20230801.10.10",
       "file": "pixel-dark-souls-roblox.user.css",
       "originalFile": "Pixel Dark Souls - Roblox.txt",
@@ -196,7 +259,8 @@
         "domain(\"roblox.com\") "
       ],
       "sourceUrl": "https://cdn.jsdelivr.net/gh/uso-archive/data@flomaster/data/usercss/267722.user.css",
-      "global": true
+      "global": true,
+      "public": false
     },
     {
       "slug": "roblox-spinning-icon",
@@ -210,7 +274,12 @@
       "installs": 870,
       "postId": "post-roblox-spinning-icon",
       "badge": "Comunidade",
-      "tags": ["roblox", "animação", "ícone", "leve"],
+      "tags": [
+        "roblox",
+        "animação",
+        "ícone",
+        "leve"
+      ],
       "version": "20191112.10.30",
       "file": "roblox-spinning-icon.user.css",
       "originalFile": "Roblox [ Spinning icon ].txt",
@@ -218,7 +287,8 @@
         "domain(\"roblox.com\") "
       ],
       "sourceUrl": "https://cdn.jsdelivr.net/gh/uso-archive/data@flomaster/data/usercss/177168.user.css",
-      "global": true
+      "global": true,
+      "public": false
     },
     {
       "slug": "sala-do-futuro",
@@ -232,7 +302,13 @@
       "installs": 1210,
       "postId": "post-sala-do-futuro",
       "badge": "Verificado",
-      "tags": ["sala do futuro", "educação", "glass", "fonte", "wallpaper"],
+      "tags": [
+        "sala do futuro",
+        "educação",
+        "glass",
+        "fonte",
+        "wallpaper"
+      ],
       "version": "3.0.0",
       "file": "sala-do-futuro.user.css",
       "originalFile": "Sala do Futuro.txt",
@@ -240,7 +316,8 @@
         "domain(\"saladofuturo.educacao.sp.gov.br\") "
       ],
       "sourceUrl": null,
-      "global": true
+      "global": true,
+      "public": false
     },
     {
       "slug": "telegram",
@@ -254,7 +331,13 @@
       "installs": 1290,
       "postId": "post-telegram",
       "badge": "Verificado",
-      "tags": ["telegram", "banner", "glass", "fonte", "wallpaper"],
+      "tags": [
+        "telegram",
+        "banner",
+        "glass",
+        "fonte",
+        "wallpaper"
+      ],
       "version": "3.0.0",
       "file": "telegram.user.css",
       "originalFile": "Telegram [ Fonte Personalizada ].txt",
@@ -262,7 +345,8 @@
         "domain(\"telegram.org\") "
       ],
       "sourceUrl": null,
-      "global": true
+      "global": true,
+      "public": false
     },
     {
       "slug": "tik-tok",
@@ -276,7 +360,13 @@
       "installs": 1080,
       "postId": "post-tik-tok",
       "badge": "Verificado",
-      "tags": ["tik tok", "banner", "glass", "fonte", "wallpaper"],
+      "tags": [
+        "tik tok",
+        "banner",
+        "glass",
+        "fonte",
+        "wallpaper"
+      ],
       "version": "3.0.0",
       "file": "tik-tok.user.css",
       "originalFile": "Tik Tok [ fonte personalizada ].txt",
@@ -284,7 +374,8 @@
         "domain(\"tiktok.com\") "
       ],
       "sourceUrl": null,
-      "global": true
+      "global": true,
+      "public": false
     },
     {
       "slug": "whatsapp",
@@ -298,7 +389,13 @@
       "installs": 1870,
       "postId": "post-whatsapp",
       "badge": "Verificado",
-      "tags": ["whatsapp", "dark", "geist", "glass", "wallpaper"],
+      "tags": [
+        "whatsapp",
+        "dark",
+        "geist",
+        "glass",
+        "wallpaper"
+      ],
       "version": "3.0.0",
       "file": "whatsapp.user.css",
       "originalFile": "Whatsapp.txt",
@@ -306,7 +403,8 @@
         "url-prefix(\"https://web.whatsapp.com/\") "
       ],
       "sourceUrl": null,
-      "global": true
+      "global": true,
+      "public": false
     },
     {
       "slug": "youtube-cyberyadix",
@@ -320,7 +418,12 @@
       "installs": 2040,
       "postId": "post-youtube-cyberyadix",
       "badge": "Comunidade",
-      "tags": ["youtube", "cyberpunk", "neon", "escuro"],
+      "tags": [
+        "youtube",
+        "cyberpunk",
+        "neon",
+        "escuro"
+      ],
       "version": "20250613.14.44",
       "file": "youtube-cyberyadix.user.css",
       "originalFile": "Youtube [ Cyberyadix ].txt",
@@ -328,7 +431,8 @@
         "domain(\"youtube.com\"), regexp(\"http(s?)://[^/]*\\.youtube(\\.com)?(\\.[a-z][a-z])?/.*\"), regexp(\"http(s?)://youtube(\\.com)?(\\.[a-z][a-z])?/.*\") "
       ],
       "sourceUrl": "https://cdn.jsdelivr.net/gh/uso-archive/data@flomaster/data/usercss/276660.user.css",
-      "global": true
+      "global": true,
+      "public": false
     },
     {
       "slug": "youtube-retrowave",
@@ -342,7 +446,12 @@
       "installs": 1790,
       "postId": "post-youtube-retrowave",
       "badge": "Comunidade",
-      "tags": ["youtube", "retrowave", "neon", "synthwave"],
+      "tags": [
+        "youtube",
+        "retrowave",
+        "neon",
+        "synthwave"
+      ],
       "version": "20241026.21.48",
       "file": "youtube-retrowave.user.css",
       "originalFile": "Youtube [ RetroWave ].txt",
@@ -350,7 +459,8 @@
         "domain(\"youtube.com\"), regexp(\"http(s?)://[^/]*\\.youtube(\\.com)?(\\.[a-z][a-z])?/.*\"), regexp(\"http(s?)://youtube(\\.com)?(\\.[a-z][a-z])?/.*\") "
       ],
       "sourceUrl": "https://userstyles.world/api/style/292.user.css",
-      "global": true
+      "global": true,
+      "public": false
     }
   ]
 }

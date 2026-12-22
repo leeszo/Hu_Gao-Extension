@@ -14,7 +14,7 @@ const pending = new Map();
 function templateForHost(host) {
   return `/* ==UserStyle==
 @name         Meu tema — ${host}
-@namespace    lunys-themes
+@namespace    looni-extension
 @version      1.0.0
 @description  Estilo personalizado para ${host}
 @var color    accent "Cor de destaque" #8b5cf6
@@ -193,7 +193,7 @@ async function refreshTab(tabId, url) {
   const [styles, settings] = await Promise.all([getStyles(), getSettings()]);
   const built = buildChunks(styles, url, settings);
   const matchedNames = built.matchedNames;
-  const css = [fontChunk(settings), built.css].filter(Boolean).join('\n\n');
+  const css = [fontChunk(settings), built.css, String(settings.extraCss || '')].filter(Boolean).join('\n\n');
   const key = hash(css);
   const prev = applied.get(tabId);
   if (prev && prev.key === key) return;

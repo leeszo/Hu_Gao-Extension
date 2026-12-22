@@ -1,15 +1,15 @@
 {
   "manifest_version": 3,
-  "name": "Lunys Themes — Studio",
-  "short_name": "Lunys",
+  "name": "Looni Extension",
+  "short_name": "Looni",
   "version": "2.4.0",
-  "description": "Lunys Themes: estilos CSS por site, variáveis visuais, Font, cursor packs com escopo global ou por site, loja VThemes, Temas públicos, app completo embutido e editor ao vivo. Discord do xibata como CSS padrão.",
+  "description": "Looni Extension: estilos CSS por site, variáveis visuais, Font, cursor packs com escopo global ou por site, loja VThemes, Temas públicos, app completo embutido e editor ao vivo. Discord do xibata como CSS padrão.",
   "permissions": ["storage", "tabs", "scripting"],
   "host_permissions": ["<all_urls>"],
   "background": { "service_worker": "background.js", "type": "module" },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Lunys",
+    "default_title": "Looni",
     "default_icon": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
   },
   "options_page": "options.html",
