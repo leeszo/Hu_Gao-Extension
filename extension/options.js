@@ -335,17 +335,8 @@ async function persistSettings() {
 }
 
 function applyLook() {
-  const amoled = state.settings.look === 'amoled';
-  document.documentElement.dataset.look = amoled ? 'amoled' : 'volt';
-  const b = $('#lookToggle');
-  if (b) b.textContent = amoled ? 'Aparência: AMOLED · Hu Gao' : 'Aparência: Hu Gao · Noite';
-}
-
-async function toggleLook() {
-  state.settings.look = state.settings.look === 'amoled' ? 'volt' : 'amoled';
-  applyLook();
-  await persistSettings();
-  toast(state.settings.look === 'amoled' ? 'AMOLED limpo com tensão Hu Gao.' : 'Hu Gao · Noite aplicado.');
+  // Uma única aparência Hu Tao: sem alternância AMOLED/Noite.
+  document.documentElement.removeAttribute('data-look');
 }
 
 function renderFont() {
@@ -1110,7 +1101,7 @@ async function init() {
   $('#cssExtraClear')?.addEventListener('click', clearExtraCss);
   $('#migrateRun')?.addEventListener('click', migrateCss);
   $('#migrateDownload')?.addEventListener('click', downloadMigratedCss);
-  $('#lookToggle')?.addEventListener('click', toggleLook);
+  $('#lookToggle')?.addEventListener('click', () => {});
 
   $('#storeSearch').addEventListener('input', (e) => { state.storeQuery = e.target.value.trim(); renderStore(); });
 

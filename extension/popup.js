@@ -5,6 +5,7 @@ const KEY = 'styles';
 const $ = (s) => document.querySelector(s);
 let tab = null;
 let styles = [];
+let isWeb = false;
 
 async function loadStyles() {
   const data = await chrome.storage.local.get(KEY);
@@ -32,7 +33,19 @@ function render() {
   const list = $('#list');
   list.innerHTML = '';
   if (!relevant.length) {
-    list.innerHTML = '<div class="empty">Nenhum estilo para este site ainda.<br>Crie um abaixo ou instale um na loja.</div>';
+    const box = document.createElement('div');
+    box.className = 'empty';
+    const img = document.createElement('img');
+    img.src = 'assets/hugao/heart.jpg';
+    img.alt = '';
+    const title = document.createElement('b');
+    title.textContent = isWeb ? 'Nenhum estilo por aqui ainda' : 'Página interna do navegador';
+    const text = document.createElement('span');
+    text.textContent = isWeb
+      ? 'Nenhum estilo combina com esta página. Crie um abaixo ou abra a loja.'
+      : 'O navegador não deixa extensões estilizarem chrome://, edge:// e páginas parecidas. Abra um site comum para aplicar seus temas.';
+    box.append(img, title, text);
+    list.append(box);
     return;
   }
   for (const s of relevant) {
@@ -73,12 +86,23 @@ async function init() {
     host = u.hostname.replace(/^www\./, '');
     url = u.href;
   } catch {}
-  $('#siteName').textContent = host || 'Página interna';
-  $('#siteUrl').textContent = url || 'Estilos não se aplicam a páginas do navegador';
+  isWeb = /^https?:/i.test(tab?.url || '');
+  $('#siteName').textContent = isWeb ? (host || 'Site atual') : 'Navegador';
+  $('#siteUrl').textContent = isWeb
+    ? (url || 'sem URL')
+    : `${url || 'página interna'} · páginas internas não recebem estilos`;
   const iconHost = $('#siteIcon');
   if (iconHost) {
     iconHost.innerHTML = '';
-    iconHost.append(siteIconEl(host, host || '?', 'site-icon'));
+    if (isWeb) {
+      iconHost.append(siteIconEl(host, host || '?', 'site-icon'));
+    } else {
+      const img = document.createElement('img');
+      img.className = 'site-face';
+      img.src = 'assets/hu-gao-face.png';
+      img.alt = '';
+      iconHost.append(img);
+    }
   }
   await loadStyles();
   render();

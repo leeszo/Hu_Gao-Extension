@@ -3,13 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Hu Gao Extension</title>
+  <title>Hu Gao</title>
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
+  <div class="atmosphere" aria-hidden="true"></div>
+
   <header class="top">
-    <div class="brand"><span class="dot"></span> HG// <span style="color:var(--accent)">Hu Gao</span></div>
-    <button id="storeBtn" class="ghost" title="Abrir loja">Loja</button>
+    <div class="brand">
+      <img class="brand-face" src="assets/hu-gao-face.png" alt="">
+      <div class="brand-txt">
+        <b>Hu Gao</b>
+        <span>temas Hu Tao</span>
+      </div>
+    </div>
+    <button id="storeBtn" class="store-btn" title="Abrir loja">Loja <i>↗</i></button>
   </header>
 
   <section class="site">
@@ -31,6 +39,11 @@
       <button id="openStore" class="ghost">Abrir loja</button>
     </div>
   </section>
+
+  <footer class="foot">
+    <img src="assets/hugao/watermark.jpg" alt="">
+    <span>Hu Tao · Hu Gao</span>
+  </footer>
 
   <script type="module" src="popup.js"></script>
 </body>

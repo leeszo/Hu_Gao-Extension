@@ -249,14 +249,14 @@ ok(manifest.version === '2.5.0', `manifest da extensão deve estar em 2.5.0 (ach
 ok(extHtml.includes('Hu Gao Extension') && extHtml.includes('id="view-css"'), 'extensão sem o nome Hu Gao Extension ou a view CSS');
 ok(extHtml.includes('id="cssStyleSelect"') && extHtml.includes('id="cssVars"') && extHtml.includes('id="cssExtra"'), 'view CSS sem seletor de estilo, variáveis ou CSS extra');
 ok(extHtml.includes('id="migrateCode"') && extHtml.includes('id="migrateSite"') && extHtml.includes('id="migrateBase"'), 'view CSS sem a área de migração do VThemes');
-ok(extHtml.includes('id="lookToggle"'), 'extensão sem o toggle AMOLED · Hu Tao');
+ok(!extHtml.includes('lookToggle'), 'a alternância AMOLED deveria ter sido removida');
 ok(extJs.includes('function renderCssView') && extJs.includes('function saveCssVars') && extJs.includes('function saveExtraCss'), 'extensão sem a lógica do editor de CSS');
 ok(extJs.includes('function migrateCss') && extJs.includes('function downloadMigratedCss') && extJs.includes('originalCode'), 'extensão sem a migração de CSS preservando o original');
-ok(extJs.includes('function applyLook') && extJs.includes('function toggleLook'), 'extensão sem a aparência AMOLED · Hu Tao');
+ok(extJs.includes('function applyLook') && extJs.includes("removeAttribute('data-look')"), 'extensão deve ter uma única aparência Hu Tao');
 ok(extBg.includes('settings.extraCss'), 'background não injeta o CSS extra global');
 ok(extBg.includes('xibataSeedValues') && extBg.includes('#eeb740') && extBg.includes('hu-tao.jpg'), 'seed do Discord sem os valores Hu Tao padrão');
 ok(Array.isArray(manifest.web_accessible_resources) && JSON.stringify(manifest.web_accessible_resources).includes('hu-tao.jpg'), 'manifest sem web_accessible_resources do wallpaper Hu Tao');
-ok(extJs.includes("look: 'amoled'"), 'aparência AMOLED · Hu Tao deve ser o padrão');
+ok(!extJs.includes('function toggleLook'), 'alternância de aparência antiga ainda presente');
 
 // 8. README e serve
 ok(existsSync(path.join(root, 'README.md')), 'README ausente');

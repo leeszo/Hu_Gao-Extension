@@ -774,24 +774,25 @@ function pageDiscord(host) {
 </section>
 <style>
 .discord{display:flex;height:100vh;overflow:hidden;background:transparent}
-.d-guilds{width:72px;flex:0 0 auto;background:var(--popup-color,rgba(0,0,0,.7));padding:12px 0;display:flex;flex-direction:column;align-items:center;gap:10px;backdrop-filter:blur(10px)}
-.d-guild{width:46px;height:46px;border-radius:16px;background:linear-gradient(135deg,#6366f1,#22d3ee);border:1px solid rgba(255,255,255,.14)}
+.d-guilds{width:58px;flex:0 0 auto;background:var(--popup-color,rgba(0,0,0,.55));padding:12px 0;display:flex;flex-direction:column;align-items:center;gap:10px;backdrop-filter:blur(10px)}
+.d-guild{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#8a2a2a,#f6a13a);border:1px solid rgba(255,255,255,.14)}
 .d-home{background:var(--theme-color,#5865f2)}
 .d-home div{width:100%;height:100%;border-radius:inherit;background-position:center;background-size:cover;background-repeat:no-repeat}
-.d-channels{width:224px;flex:0 0 auto;background:var(--popup-color,rgba(0,0,0,.7));padding:14px 12px;display:flex;flex-direction:column;gap:6px;backdrop-filter:blur(10px)}
+.d-channels{width:176px;flex:0 0 auto;background:var(--popup-color,rgba(0,0,0,.55));padding:14px 10px;display:flex;flex-direction:column;gap:6px;backdrop-filter:blur(10px)}
 .d-server{font-weight:700;padding:4px 8px 10px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:4px}
-.d-chan{padding:7px 10px;border-radius:8px;color:#b9bad6;font-size:13px;background:var(--background-modifier-hover,transparent)}
+.d-chan{padding:8px 10px;border-radius:8px;color:#e8cfc9;font-size:14px;background:var(--background-modifier-hover,transparent)}
 .d-chan.active{background:color-mix(in srgb, var(--theme-color,#5865f2) 30%, transparent);color:#fff;box-shadow:inset 2px 0 0 var(--theme-color,#5865f2)}
 .d-user{margin-top:auto;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.05);font-size:12px;display:flex;align-items:center;gap:8px}
 .d-chat{flex:1;min-width:0;display:flex;flex-direction:column;background:color-mix(in srgb, var(--popup-color,rgba(0,0,0,.7)) 55%, transparent)}
-.d-header{height:48px;flex:0 0 auto;display:flex;align-items:center;padding:0 18px;font-weight:700;border-bottom:1px solid rgba(255,255,255,.07)}
+.d-header{height:50px;flex:0 0 auto;display:flex;align-items:center;padding:0 18px;font-weight:700;font-size:14.5px;border-bottom:1px solid rgba(238,183,64,.18)}
 .d-messages{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:16px}
-.d-msg{display:flex;gap:12px;align-items:flex-start}
-.d-msg p{margin:2px 0 0;color:#e2e2f2}
-.d-avatar{width:38px;height:38px;border-radius:50%;flex:0 0 auto;background:linear-gradient(135deg,#f472b6,#8b5cf6)}
-.d-avatar.alt{background:linear-gradient(135deg,#22d3ee,#3b82f6)}
+.d-msg{display:flex;gap:12px;align-items:flex-start;padding:6px 8px;border-radius:10px}
+.d-msg:hover{background:rgba(238,183,64,.06)}
+.d-msg p{margin:3px 0 0;color:#f6e9e6;font-size:14.5px;line-height:1.5}
+.d-avatar{width:38px;height:38px;border-radius:50%;flex:0 0 auto;background:linear-gradient(135deg,#b51930,#f6a13a);box-shadow:0 0 0 2px rgba(238,183,64,.25)}
+.d-avatar.alt{background:linear-gradient(135deg,#5a2a2a,#e2533f)}
 .d-avatar.small{width:22px;height:22px}
-.d-input{margin:0 18px 18px;padding:11px 14px;border-radius:12px;background:color-mix(in srgb, var(--popup-color,rgba(0,0,0,.7)) 85%, transparent);border:1px solid rgba(255,255,255,.09);color:#a9aac8;font-size:13px}
+.d-input{margin:0 18px 18px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb, var(--popup-color,rgba(0,0,0,.7)) 85%, transparent);border:1px solid rgba(238,183,64,.2);color:#d8b6b0;font-size:13.5px}
 </style>`;
 }
 
@@ -1141,7 +1142,7 @@ function pageStart() {
   <div class="start-inner">
     <div class="topline">
       <span class="tl-tag"><b>HG</b>// hu gao</span>
-      <span class="tl-tag dim">amoled · sessão local</span>
+      <span class="tl-tag dim">hu tao · sessão local</span>
       <span class="tl-line"></span>
       <span class="tl-clock">${clock}<i>brt</i></span>
     </div>
