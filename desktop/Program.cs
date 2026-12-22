@@ -20,7 +20,7 @@ internal static class Program
         }
         catch (Exception ex)
         {
-            MessageBox.Show(ex.Message, "Looni Extension", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(ex.Message, "Hu Gao Extension", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 }
@@ -55,7 +55,7 @@ internal sealed class MainForm : Form
 
     public MainForm()
     {
-        Text = "Looni Extension // VOLT NOIR";
+        Text = "Hu Gao Extension // HU TAO";
         try { Icon = Icon.ExtractAssociatedIcon(Environment.ProcessPath ?? Application.ExecutablePath); } catch { }
         FormBorderStyle = FormBorderStyle.None;
         Width = 1440;
@@ -109,7 +109,7 @@ internal sealed class MainForm : Form
         var tag = new Label
         {
             AutoSize = true,
-            Text = "// VOLT NOIR",
+            Text = "// HU TAO",
             ForeColor = Color.FromArgb(122, 122, 114),
             BackColor = Color.Transparent,
             Font = new Font("Consolas", 8f, FontStyle.Regular),
@@ -277,7 +277,7 @@ internal sealed class MainForm : Form
         core.NavigationCompleted += (_, e) =>
         {
             if (!e.IsSuccess)
-                MessageBox.Show(this, "Falha ao carregar a interface (" + e.WebErrorStatus + ").", "Looni Extension",
+                MessageBox.Show(this, "Falha ao carregar a interface (" + e.WebErrorStatus + ").", "Hu Gao Extension",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
         };
 

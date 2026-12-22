@@ -1,0 +1,15 @@
+{
+  "id": "vsthemes:43480-nyantendo-suwuitch",
+  "kind": "telegram-skin",
+  "group": "Telegram",
+  "name": "Nyantendo Suwuitch",
+  "slug": "nyantendo-suwuitch",
+  "numId": "43480",
+  "sourceUrl": "https://vsthemes.org/en/skins/telegram/43480-nyantendo-suwuitch.html",
+  "source": "vsthemes",
+  "domain": "telegram.org",
+  "previewImage": "Backgrounds/VThemes/nyantendo-suwuitch.webp",
+  "hasCss": false,
+  "originalFile": "catalog/vthemes/original/nyantendo-suwuitch.css",
+  "installable": false
+}

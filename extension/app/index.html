@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Looni Extension // VOLT NOIR</title>
+  <title>Hu Gao Extension // Hu Tao</title>
   <meta name="theme-color" content="#050506">
   <meta name="color-scheme" content="dark">
   <link rel="manifest" href="manifest.webmanifest">
@@ -16,11 +16,11 @@
     <!-- Chrome do navegador simulado -->
     <header class="chrome">
       <div class="tabstrip">
-        <div class="brand-mark" title="Looni Extension · VOLT NOIR">LO<span>//</span></div>
+        <div class="brand-mark" title="Hu Gao Extension · Hu Tao">HG<span>//</span></div>
         <div class="tabs" id="tabs"></div>
         <button class="tab-plus" id="tabPlus" title="Nova aba">+</button>
         <div class="drag-space"></div>
-        <span class="sys-chip"><i></i> volt noir · amoled</span>
+        <span class="sys-chip"><i></i> hu tao · amoled</span>
         <button id="installBtn" class="chrome-btn hidden" title="Instalar como app">instalar app</button>
       </div>
       <div class="toolbar">
@@ -49,7 +49,7 @@
         <div class="rail-clock" id="railClock">--:--</div>
         <div class="rail-kicker">sessão<br>local</div>
         <div class="rail-eq"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <div class="rail-vertical">looni extension // volt noir</div>
+        <div class="rail-vertical">hu gao extension // hu tao</div>
         <div class="rail-code">v.04</div>
       </aside>
 
@@ -65,7 +65,7 @@
         <div class="panel-head">
           <div class="panel-index" id="panelIndex">01</div>
           <div class="panel-heading">
-            <span class="panel-kicker" id="panelKicker">// deck volt noir</span>
+            <span class="panel-kicker" id="panelKicker">// deck hu tao</span>
             <h2 class="panel-title" id="panelTitle">Loja</h2>
           </div>
           <div class="panel-head-meta" id="panelMeta">74 itens</div>
@@ -94,7 +94,7 @@
         <div id="panel-publicos" class="panel-view hidden">
           <div class="public-hero">
             <span class="post-cover-kicker">// comunidade looni · tema público</span>
-            <p>O <b>Discord do xibata</b>, publicado como <b>xibata do ander</b>: aplique no simulador, baixe o <code>.user.css</code> ou curta. Os outros Temas ficam na Loja.</p>
+            <p>O <b>Hu Tao × Discord</b>, publicado como <b>xibata do ander</b>: aplique no simulador, baixe o <code>.user.css</code> ou curta. Os outros Temas ficam na Loja.</p>
           </div>
           <div id="publicFeed" class="public-feed"></div>
         </div>
@@ -105,7 +105,7 @@
             <div class="fav-current">
               <div class="fav-current-info">
                 <b id="favCurrentHost">Nova guia</b>
-                <span id="favCurrentUrl" class="muted">looni://inicio</span>
+                <span id="favCurrentUrl" class="muted">hugao://inicio</span>
               </div>
               <button id="favSiteBtn" class="btn small primary">☆ Favoritar</button>
             </div>
@@ -136,7 +136,7 @@
           <div class="cfg-panel" data-cfg-panel="tema">
             <div class="cfg-current" id="cfgThemeNow">Tema: Hu Tao (Padrão)</div>
             <div class="theme-grid" id="themeGrid"></div>
-            <p class="hint">Cada tema mostra como banner a imagem real usada pelo próprio CSS (wallpaper/background). Os 16 Temas públicos (extension/app + catalog/themes, UserCSS global no estilo Stylus) definem o wallpaper do palco e aplicam o CSS em todos os sites simulados. O padrão <b>Discord do xibata</b> também alimenta o wallpaper, o overlay, as cores, o ícone e a fonte pelos Ajustes.</p>
+            <p class="hint">Cada tema mostra como banner a imagem real usada pelo próprio CSS (wallpaper/background). Os 16 Temas públicos (extension/app + catalog/themes, UserCSS global no estilo Stylus) definem o wallpaper do palco e aplicam o CSS em todos os sites simulados. O padrão <b>Hu Tao × Discord</b> também alimenta o wallpaper, o overlay, as cores, o ícone e a fonte pelos Ajustes.</p>
           </div>
 
           <!-- 02 · BACKGROUND: URL, overlay, blur e brilho -->
@@ -159,7 +159,7 @@
                 <span class="cfg-value" id="cfgOverlayVal">35%</span>
               </div>
               <div class="cfg-color-line">
-                <input id="cfgOverlayColor" type="color" value="#14060a" aria-label="Cor do overlay">
+                <input id="cfgOverlayColor" type="color" value="#1a070b" aria-label="Cor do overlay">
                 <input id="cfgOverlayRange" type="range" min="0" max="90" value="35">
                 <label class="cfg-mini-check"><input type="checkbox" id="cfgOverlayOn" checked> on</label>
               </div>
@@ -204,8 +204,8 @@
               <div class="color-card">
                 <span class="cfg-label">Pop-up Color</span>
                 <div class="color-pick">
-                  <input id="cfgPopupColor" type="color" value="#1a0a0c" aria-label="Pop-up Color">
-                  <input id="cfgPopupHex" type="text" value="#1a0a0c" maxlength="7" spellcheck="false" aria-label="Pop-up Color hex">
+                  <input id="cfgPopupColor" type="color" value="#14080a" aria-label="Pop-up Color">
+                  <input id="cfgPopupHex" type="text" value="#14080a" maxlength="7" spellcheck="false" aria-label="Pop-up Color hex">
                 </div>
                 <label class="color-opacity">Opacidade
                   <input id="cfgPopupOpacity" type="range" min="0" max="100" value="86">
@@ -216,8 +216,8 @@
               <div class="color-card">
                 <span class="cfg-label">Theme Color</span>
                 <div class="color-pick">
-                  <input id="cfgThemeColor" type="color" value="#e2533f" aria-label="Theme Color">
-                  <input id="cfgThemeHex" type="text" value="#e2533f" maxlength="7" spellcheck="false" aria-label="Theme Color hex">
+                  <input id="cfgThemeColor" type="color" value="#b51930" aria-label="Theme Color">
+                  <input id="cfgThemeHex" type="text" value="#b51930" maxlength="7" spellcheck="false" aria-label="Theme Color hex">
                 </div>
                 <div class="color-preview theme" id="cfgThemePreview"><b>Aa</b><span>botões, destaque e ícone</span></div>
               </div>
@@ -262,7 +262,7 @@
               <div class="swatches" id="accentSwatches"></div>
             </div>
             <label class="cfg-check"><input type="checkbox" id="motionToggle"> reduzir animações e zoom</label>
-            <button id="resetTheme" class="btn ghost small">Restaurar padrão VOLT NOIR</button>
+            <button id="resetTheme" class="btn ghost small">Restaurar padrão Hu Tao</button>
           </div>
 
           <!-- 06 · FONTE: aplica no app, no simulador e na extensão -->
@@ -270,8 +270,8 @@
             <div class="cfg-block">
               <div class="cfg-label-row"><span class="cfg-label">Font</span><span class="cfg-value" id="cfgFontNow">Default*</span></div>
               <div class="font-grid" id="fontGrid" role="radiogroup" aria-label="Font"></div>
-              <div class="font-sample" id="cfgFontSample">Looni Extension — o tema é seu.</div>
-              <p class="hint">A fonte escolhida é aplicada no app, nas páginas simuladas e na extensão Looni (em Ajustes → Fonte).</p>
+              <div class="font-sample" id="cfgFontSample">Hu Gao Extension — o tema é seu.</div>
+              <p class="hint">A fonte escolhida é aplicada no app, nas páginas simuladas e na extensão Hu Gao (em Ajustes → Fonte).</p>
             </div>
           </div>
 

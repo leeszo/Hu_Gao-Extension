@@ -24,9 +24,9 @@ const required = [
   'extension/icons/icon16.png', 'extension/icons/icon48.png', 'extension/icons/icon128.png',
   'extension/app/index.html', 'extension/app/app.js', 'extension/app/app.css', 'extension/app/manifest.webmanifest', 'extension/app/sw.js',
   'extension/app/store.json', 'extension/app/lib/usercss.js', '.github/workflows/pages.yml',
-  'extension/Backgrounds/Videos/hu-tao.svg', 'extension/assets/hutao-icon.png',
+  'extension/Backgrounds/Videos/hu-tao.jpg', 'extension/assets/hutao-home.png',
   'extension/app/icons/icon192.png', 'extension/app/icons/icon512.png',
-  'catalog/store.json', 'catalog/sources/vsthemes.txt', 'catalog/themes/manifest.json',
+  'catalog/store.json', 'catalog/sources/curated.txt', 'catalog/themes/manifest.json',
   'scripts/build-catalog.mjs', 'scripts/cursor-visuals.mjs', 'scripts/serve.mjs',
   'package.json', 'README.md',
 ];
@@ -53,7 +53,17 @@ for (const item of catalog.items) {
   ok(Array.isArray(item.accents) && item.accents.length === 2, `item sem accents: ${item.id}`);
   if (item.source === 'vsthemes') {
     ok(/^https:\/\/vsthemes\.org\/en\/(wallpapers|skins|cursors)\//.test(item.sourceUrl), `URL VThemes inválida: ${item.sourceUrl}`);
-    ok(item.installable === false, `item VThemes deve ser link externo: ${item.id}`);
+    ok(typeof item.previewImage === 'string' && item.previewImage.length > 0, `item VThemes sem banner: ${item.id}`);
+    if (item.kind === 'cursor') {
+      ok(item.installable === true, `cursor pack deve ser instalável: ${item.id}`);
+      ok(Array.isArray(item.cursor?.pack) && item.cursor.pack.length >= 10, `cursor pack incompleto: ${item.id}`);
+    } else if (item.code) {
+      ok(item.installable === true, `item VThemes com CSS deve ser instalável: ${item.id}`);
+      ok(!/@-moz-document[^d]/i.test(item.code) || /@-moz-document\s+domain/.test(item.code), `migração com escopo inválido: ${item.id}`);
+      ok(typeof item.originalCode === 'string' && item.originalCode.length > 0, `CSS original não preservado: ${item.id}`);
+    } else {
+      ok(item.needsFinish === true && item.installable === false, `item sem CSS deve estar em "precisa finalizar": ${item.id}`);
+    }
   }
   if (item.kind === 'site-theme' && !item.urlOnly) ok(typeof item.code === 'string' && item.code.length > 0, `site-theme sem código: ${item.id}`);
 }
@@ -103,9 +113,10 @@ for (const item of siteThemeItems) {
   const { vars, meta } = parseMetadata(item.code || '');
   ok(meta.name.length > 0, `Tema público sem @name: ${item.id}`);
   if (item.slug === 'discord-xibata') {
-    ok(meta.name === 'Discord do xibata', 'Discord do xibata deve manter @name');
+    ok(meta.name === 'Hu Tao × Discord', 'Hu Tao × Discord deve manter @name');
+    ok(/maykotto/i.test(meta.author || ''), 'Hu Tao × Discord deve creditar o autor original (maykotto)');
     for (const v of ['bg', 'bg-custom', 'bg-overlay', 'bg-blur', 'bg-bright', 'popupcolor', 'themecolor', 'icon', 'icon-custom', 'top-bar', 'font']) {
-      ok(vars.some((x) => x.name === v), `Discord do xibata sem variável @advanced: ${v}`);
+      ok(vars.some((x) => x.name === v), `Hu Tao × Discord sem variável @advanced: ${v}`);
     }
     const custom = compileForUrl(item.code, 'https://exemplo.com/', {
       bg: 'https://meu.site/fundo.png', 'bg-custom': 'https://meu.site/fundo.png', 'bg-overlay': '#11223380',
@@ -113,37 +124,41 @@ for (const item of siteThemeItems) {
       popupcolor: 'rgba(1, 2, 3, 0.5)', themecolor: '#ff00ff', icon: 'https://meu.site/icon.png',
       'icon-custom': 'https://meu.site/icon.png', 'top-bar': '.d-header{display:none!important}', font: 'Consolas',
     });
-    ok(!/\/\*\[\[/.test(custom.css), 'Discord do xibata deixou token sem resolver com valores custom');
-    ok(custom.css.includes('https://meu.site/fundo.png'), 'Discord do xibata não usa bg custom');
-    ok(custom.css.includes('Consolas'), 'Discord do xibata não usa a fonte escolhida');
-    ok(custom.css.includes('rgba(1, 2, 3, 0.5)'), 'Discord do xibata não usa popupcolor');
+    ok(!/\/\*\[\[/.test(custom.css), 'Hu Tao × Discord deixou token sem resolver com valores custom');
+    ok(custom.css.includes('https://meu.site/fundo.png'), 'Hu Tao × Discord não usa bg custom');
+    ok(custom.css.includes('Consolas'), 'Hu Tao × Discord não usa a fonte escolhida');
+    ok(custom.css.includes('rgba(1, 2, 3, 0.5)'), 'Hu Tao × Discord não usa popupcolor');
   }
 }
-ok(siteThemeItems.some((i) => i.id === 'site-theme:discord-xibata'), 'catálogo sem o tema padrão Discord do xibata');
+ok(siteThemeItems.some((i) => i.id === 'site-theme:discord-xibata'), 'catálogo sem o tema padrão Hu Tao × Discord');
 ok(catalog.items.filter((i) => i.source === 'repo').every((i) => i.kind === 'site-theme'), 'itens do repositório devem ser Temas (site-theme)');
 
-// 3c. pack de cursores: 24 links VThemes (7 principais + 17 loja), cada um com SVG próprio
+// 3c. pack de cursores: cada link vira um pack completo (estados do CSS) com SVG próprio
 const cursorItems = catalog.items.filter((i) => i.kind === 'cursor');
-ok(cursorItems.length === 24, `catálogo deve ter 24 cursores VThemes (achou ${cursorItems.length})`);
+ok(cursorItems.length === catalog.counts.cursors, `catálogo deve ter ${catalog.counts.cursors} cursor packs (achou ${cursorItems.length})`);
 const cursorSvgs = new Set();
+const packStates = new Set();
 for (const item of cursorItems) {
   ok(item.source === 'vsthemes', `cursor deve ser VThemes: ${item.id}`);
-  ok(item.section === 'cursors-principais' || item.section === 'cursors-loja', `cursor em seção inválida: ${item.id}`);
+  ok(item.group === 'Cursores', `cursor em grupo inválido: ${item.id}`);
   ok(typeof item.cursor?.svg === 'string' && item.cursor.svg.startsWith('<svg') && item.cursor.svg.endsWith('</svg>'), `cursor sem SVG próprio: ${item.id}`);
   ok(Number.isFinite(item.cursor?.hx) && Number.isFinite(item.cursor?.hy), `cursor sem hotspot: ${item.id}`);
+  ok(Array.isArray(item.cursor?.pack) && item.cursor.pack.length >= 10, `cursor sem pack completo: ${item.id}`);
+  for (const s of item.cursor.pack || []) {
+    ok(typeof s.state === 'string' && s.svg.startsWith('<svg'), `estado de pack inválido: ${item.id}/${s.state}`);
+    packStates.add(s.state);
+  }
   if (item.cursor?.svg) cursorSvgs.add(item.cursor.svg);
 }
 ok(cursorSvgs.size === cursorItems.length, `cursores repetidos: ${cursorSvgs.size} SVGs para ${cursorItems.length} itens`);
-ok(cursorItems.filter((i) => i.section === 'cursors-principais').length === 7, 'devem existir 7 cursores principais');
-ok(cursorItems.filter((i) => i.section === 'cursors-loja').length === 17, 'devem existir 17 cursores da loja');
+ok(packStates.has('pointer') && packStates.has('text') && packStates.has('wait') && packStates.has('not-allowed'), 'packs sem os estados principais (link, texto, ocupado, proibido)');
 
-const sourceLines = (await readFile(path.join(root, 'catalog/sources/vsthemes.txt'), 'utf8'))
+const curatedLines = (await readFile(path.join(root, 'catalog/sources/curated.txt'), 'utf8'))
   .split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
-const sourceUrls = new Set(sourceLines.map((l) => l.split(';').map((s) => s.trim())[2]));
-ok(sourceLines.every((l) => l.split(';').length === 3), 'linha de fonte VThemes fora do formato categoria;secao;url');
-for (const url of sourceUrls) ok(catalog.items.some((i) => i.sourceUrl === url), `URL da fonte fora do catálogo: ${url}`);
+const curatedUrls = new Set(curatedLines);
+for (const url of curatedUrls) ok(catalog.items.some((i) => i.sourceUrl === url), `URL da fonte fora do catálogo: ${url}`);
 const vsCount = catalog.items.filter((i) => i.source === 'vsthemes').length;
-ok(vsCount === sourceUrls.size, `esperados ${sourceUrls.size} itens VThemes, encontrados ${vsCount}`);
+ok(vsCount === curatedUrls.size, `esperados ${curatedUrls.size} itens VThemes, encontrados ${vsCount}`);
 
 // 4. cópias embutidas (extensão e app) idênticas ao catálogo/fonte
 const extCatalog = await readJson('extension/data/catalog.json');
@@ -208,7 +223,7 @@ ok(appCss.includes('.post-card') && appCss.includes('repeat(4, minmax(0, 1fr))')
 const extBg = await readFile(path.join(root, 'extension/background.js'), 'utf8');
 const extJs = await readFile(path.join(root, 'extension/options.js'), 'utf8');
 const extHtml = await readFile(path.join(root, 'extension/options.html'), 'utf8');
-ok(/SEED_VERSION\s*=\s*5/.test(extBg), 'extension/background.js deve usar SEED_VERSION 5');
+ok(/SEED_VERSION\s*=\s*6/.test(extBg), 'extension/background.js deve usar SEED_VERSION 6');
 ok(extBg.includes("XIBATA_THEME_ID = 'site-theme:discord-xibata'") && extBg.includes('function scopeUsercssToDiscord') && extBg.includes('function discordXibataSeed'), 'seed do Discord do xibata ausente no background');
 ok(extBg.includes('domain("discord.com")'), 'seed do Discord do xibata deve ser escopado para discord.com');
 ok(extHtml.includes('id="view-publicos"') && extHtml.includes('data-view="publicos"'), 'extensão sem view Temas públicos');
@@ -226,12 +241,12 @@ ok(publicItems.filter((i) => typeof i.previewImage === 'string' && i.previewImag
 ok(publicItems.every((i) => Object.prototype.hasOwnProperty.call(i, 'previewImage')), 'previewImage ausente no catálogo');
 ok(publicItems.filter((i) => i.publicPost).length === 1, 'a área Temas públicos deve ter só o post do Discord do xibata');
 ok(publicItems.find((i) => i.publicPost)?.publicName === 'xibata do ander', 'post público do Discord deve se chamar xibata do ander');
-ok(manifest.name === 'Looni Extension' && manifest.short_name === 'Looni', 'manifest deve usar o nome Looni Extension/Looni');
+ok(manifest.name === 'Hu Gao Extension' && manifest.short_name === 'Hu Gao', 'manifest deve usar o nome Hu Gao Extension/Hu Gao');
 ok(existsSync(path.join(root, 'extension/app/index.html')), 'app migrado ausente em extension/app');
 ok(existsSync(path.join(root, 'extension/Backgrounds')), 'Backgrounds migrado ausente em extension/Backgrounds');
 ok(extHtml.includes('data-view="app"'), 'nav da extensão sem o App');
 ok(manifest.version === '2.5.0', `manifest da extensão deve estar em 2.5.0 (achou ${manifest.version})`);
-ok(extHtml.includes('Looni Extension') && extHtml.includes('id="view-css"'), 'extensão sem o nome Looni Extension ou a view CSS');
+ok(extHtml.includes('Hu Gao Extension') && extHtml.includes('id="view-css"'), 'extensão sem o nome Hu Gao Extension ou a view CSS');
 ok(extHtml.includes('id="cssStyleSelect"') && extHtml.includes('id="cssVars"') && extHtml.includes('id="cssExtra"'), 'view CSS sem seletor de estilo, variáveis ou CSS extra');
 ok(extHtml.includes('id="migrateCode"') && extHtml.includes('id="migrateSite"') && extHtml.includes('id="migrateBase"'), 'view CSS sem a área de migração do VThemes');
 ok(extHtml.includes('id="lookToggle"'), 'extensão sem o toggle AMOLED · Hu Tao');
@@ -239,8 +254,8 @@ ok(extJs.includes('function renderCssView') && extJs.includes('function saveCssV
 ok(extJs.includes('function migrateCss') && extJs.includes('function downloadMigratedCss') && extJs.includes('originalCode'), 'extensão sem a migração de CSS preservando o original');
 ok(extJs.includes('function applyLook') && extJs.includes('function toggleLook'), 'extensão sem a aparência AMOLED · Hu Tao');
 ok(extBg.includes('settings.extraCss'), 'background não injeta o CSS extra global');
-ok(extBg.includes('xibataSeedValues') && extBg.includes('#e2533f') && extBg.includes('hu-tao.svg'), 'seed do Discord sem os valores Hu Tao padrão');
-ok(Array.isArray(manifest.web_accessible_resources) && JSON.stringify(manifest.web_accessible_resources).includes('hu-tao.svg'), 'manifest sem web_accessible_resources do wallpaper Hu Tao');
+ok(extBg.includes('xibataSeedValues') && extBg.includes('#b51930') && extBg.includes('hu-tao.jpg'), 'seed do Discord sem os valores Hu Tao padrão');
+ok(Array.isArray(manifest.web_accessible_resources) && JSON.stringify(manifest.web_accessible_resources).includes('hu-tao.jpg'), 'manifest sem web_accessible_resources do wallpaper Hu Tao');
 ok(extJs.includes("look: 'amoled'"), 'aparência AMOLED · Hu Tao deve ser o padrão');
 
 // 8. README e serve

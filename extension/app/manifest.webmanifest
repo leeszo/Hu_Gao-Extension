@@ -1,7 +1,7 @@
 {
-  "name": "Looni Extension // VOLT NOIR",
-  "short_name": "Looni",
-  "description": "Looni Extension — deck visual VOLT NOIR com temas, Background, wallpapers, skins e cursores.",
+  "name": "Hu Gao Extension // VOLT NOIR",
+  "short_name": "Hu Gao",
+  "description": "Hu Gao Extension — deck visual VOLT NOIR com temas, Background, wallpapers, skins e cursores.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

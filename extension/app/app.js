@@ -51,7 +51,13 @@ const WALLPAPER_ASSETS = [
 ];
 
 const wallpaperUrl = (rel) => new URL('../Backgrounds/' + rel.split('/').map(encodeURIComponent).join('/'), location.href).href;
-const HUTAO_ICON_URL = new URL('../assets/hutao-icon.png', location.href).href;
+// Assets do catálogo são relativos à extensão: o app vive em extension/app/.
+const catalogAsset = (p) => {
+  const v = String(p || '');
+  if (!v) return '';
+  return /^([a-z][a-z0-9+.-]*:|\/)/i.test(v) ? v : '../' + v;
+};
+const HUTAO_ICON_URL = new URL('../assets/hutao-home.png', location.href).href;
 
 /* =====================================================================
    Tema / Background / Cores / Ícone / Interface / Fonte
@@ -60,9 +66,9 @@ const HUTAO_ICON_URL = new URL('../assets/hutao-icon.png', location.href).href;
 // Temas sem banner: cada um usa um swatch de cores que combina com o asset local.
 // Os 16 Temas públicos de catalog/themes/*.user.css (UserCSS global, como no
 // Stylus) têm siteThemeId e valem para todos os sites. O padrão "Sailing
-// Dreams" aponta para o CSS do Discord do xibata.
+// Dreams" aponta para o CSS do Hu Tao × Discord.
 const THEME_PRESETS = [
-  { id: 'hu-tao', name: 'Hu Tao (Padrão)', siteThemeId: 'site-theme:discord-xibata', asset: 'Videos/hu-tao.svg', swatch: ['#1a070b', '#e2533f', '#f6a13a'] },
+  { id: 'hu-tao', name: 'Hu Tao (Padrão)', siteThemeId: 'site-theme:discord-xibata', asset: 'Videos/hu-tao.jpg', swatch: ['#1a070b', '#b51930', '#f6a13a'] },
   { id: 'sailing-dreams', name: 'Sailing Dreams', siteThemeId: 'site-theme:discord-xibata', asset: 'Videos/Sailing Through Starlit Dreams.webp', swatch: ['#071a2f', '#2f7fd1', '#f3d58c'] },
   { id: 'chatgpt', name: 'ChatGPT', siteThemeId: 'site-theme:chatgpt', asset: 'Videos/Love You.webp', swatch: ['#07231c', '#10a37f', '#8be9c4'] },
   { id: 'deepseek', name: 'DeepSeek', siteThemeId: 'site-theme:deepseek', asset: 'Videos/Finding Warmth in Silence.webp', swatch: ['#091a3a', '#2563eb', '#93c5fd'] },
@@ -83,35 +89,18 @@ const THEME_PRESETS = [
 
 const BLUR_OPTIONS = [
   ['none', 'Sem Blur*', 0],
-  ['2', '2x', 2],
-  ['5', '5x', 5],
-  ['10', '10x', 10],
-  ['15', '15x', 15],
-  ['20', '20x', 20],
-  ['40', '40x', 40],
+  ['4', '4px', 4],
+  ['10', '10px', 10],
+  ['20', '20px', 20],
 ];
 
 const BRIGHTNESS_OPTIONS = [
   ['enhanced', 'Melhorado*', { brightness: .84, saturate: 1.06, contrast: 1.12 }],
-  ['normal', 'Normal', { brightness: .7, saturate: .82, contrast: 1.06 }],
-  ['vivid', 'Vivo', { brightness: .92, saturate: 1.32, contrast: 1.18 }],
-  ['soft', 'Suave', { brightness: .74, saturate: .72, contrast: 1.02 }],
 ];
 
 const DISCORD_ICONS = [
-  ['default', 'Default*', 'D', '#5865f2', '#8b5cf6'],
-  ['sakura', 'Sakura', 'S', '#ff8fb8', '#ff4d8d'],
-  ['wham', 'Wham', 'W', '#facc15', '#f97316'],
-  ['fuming', 'Fuming', 'F', '#ef4444', '#7f1d1d'],
-  ['holo', 'Holo', 'H', '#22d3ee', '#a78bfa'],
-  ['sunset', 'Sunset Ave', 'A', '#fb923c', '#e11d48'],
-  ['galactic', 'Galactic Chrome', 'G', '#94a3b8', '#38bdf8'],
-  ['pastel', 'Pastel', 'P', '#fbcfe8', '#bfdbfe'],
-  ['uwu', 'UwU', 'U', '#f9a8d4', '#c4b5fd'],
-  ['prismatic', 'Prismatic Waves', '≋', '#34d399', '#60a5fa'],
-  ['d64', 'D64', '64', '#f43f5e', '#8b5cf6'],
-  ['wonderhoy', 'wonderhoy', '★', '#fde047', '#f472b6'],
-  ['custom', 'Custom 🖼️', 'C', '#39f0ff', '#d4ff3f'],
+  ['default', 'Default*', '', '#b51930', '#f6a13a'],
+  ['custom', 'Custom 🖼️', 'C', '#f6a13a', '#b51930'],
 ];
 
 const FONTS = [
@@ -131,13 +120,13 @@ const DEFAULT_THEME_CONFIG = {
   theme: 'hu-tao',
   customBackground: 'https://i.imgur.com/example.jpg',
   useCustomBackground: false,
-  overlay: { enabled: true, color: '#14060a', opacity: 35 },
+  overlay: { enabled: true, color: '#1a070b', opacity: 35 },
   blur: 'none',
   brightness: 'enhanced',
-  popupColor: '#1a0a0c',
+  popupColor: '#14080a',
   popupOpacity: 86,
-  themeColor: '#e2533f',
-  discordIcon: 'custom',
+  themeColor: '#b51930',
+  discordIcon: 'default',
   customIcon: HUTAO_ICON_URL,
   hideTopBar: false,
   font: 'default',
@@ -213,7 +202,7 @@ function discordIconImage(cfg) {
     const url = safeImageUrl(cfg.customIcon);
     if (url) return { image: url, label: 'Custom 🖼️' };
   }
-  return { image: svgIconDataUri(def[2], def[3], def[4]), label: def[1] };
+  return { image: HUTAO_ICON_URL, label: 'Default*' };
 }
 
 function applyFontToApp(fontId) {
@@ -433,7 +422,7 @@ const TAG_WALLPAPERS = {
   default: ['Videos/Sailing Through Starlit Dreams.webp', 'Videos/High Heaven.webp', 'Videos/Neon Solitude.webp'],
 };
 
-const NEWTAB = 'looni://inicio';
+const NEWTAB = 'hugao://inicio';
 
 const state = {
   catalog: null,
@@ -459,7 +448,8 @@ const state = {
 const STORAGE_KEY = 'lunys-themes-app-state-v1';
 const LEGACY_STORAGE_KEY = 'stylus-themes-app-state-v6';
 const OLD_NEWTAB = 'stylus://inicio';
-const LEGACY_NEWTAB = 'lunys://inicio';
+const LEGACY_NEWTABS = ['lunys://inicio', 'looni://inicio'];
+const isLegacyNewtab = (u) => u === OLD_NEWTAB || LEGACY_NEWTABS.includes(u);
 
 const ADD_SITE_COLORS = [
   ['#c8ff2e', '#3df5ff'],
@@ -574,15 +564,16 @@ function loadState() {
     if (BLUR_OPTIONS.some(([id]) => id === oldBlur)) migrated.blur = oldBlur;
     state.themeConfig = migrated;
   }
-  // Padrão antigo (pop-up #000000 a 70% / #1e1e1e a 80%) migra para o padrão Hu Tao (#1a0a0c a 86%).
+  // Padrões antigos migram para a paleta Hu Tao atual, sem apagar customizações.
   if (state.themeConfig && typeof state.themeConfig === 'object') {
-    const legacyPopup = (String(state.themeConfig.popupColor || '').toLowerCase() === '#000000' && Number(state.themeConfig.popupOpacity) === 70)
-      || (String(state.themeConfig.popupColor || '').toLowerCase() === '#1e1e1e' && Number(state.themeConfig.popupOpacity) === 80);
-    const customPopup = raw?.themeConfig?.popupColor !== undefined && !['#000000', '#1e1e1e'].includes(raw.themeConfig.popupColor);
-    if (legacyPopup || (!customPopup && !raw?.themeConfig)) {
-      state.themeConfig.popupColor = '#1a0a0c';
+    const legacyPopups = ['#000000:70', '#1e1e1e:80', '#1a0a0c:86'];
+    const popKey = `${String(state.themeConfig.popupColor || '').toLowerCase()}:${Number(state.themeConfig.popupOpacity)}`;
+    if (legacyPopups.includes(popKey)) {
+      state.themeConfig.popupColor = '#14080a';
       state.themeConfig.popupOpacity = 86;
     }
+    const legacyAccents = ['#487572', '#e2533f'];
+    if (legacyAccents.includes(String(state.themeConfig.themeColor || '').toLowerCase())) state.themeConfig.themeColor = '#b51930';
   }
   state.themeConfig = normalizeThemeConfig(state.themeConfig);
   state.wallpaper = {
@@ -592,11 +583,11 @@ function loadState() {
   if (!['tema', 'background', 'cores', 'icone', 'interface', 'fonte', 'cursores', 'simulacao'].includes(state.cfgTab)) state.cfgTab = 'tema';
   if (!['all', 'principais', 'loja', 'base'].includes(state.cursorFilter)) state.cursorFilter = 'all';
 
-  // Migra URLs internas antigas (stylus://inicio / lunys://inicio -> looni://inicio).
-  if (state.url === OLD_NEWTAB || state.url === LEGACY_NEWTAB) state.url = NEWTAB;
+  // Migra URLs internas antigas (stylus:// / lunys:// / looni:// -> hugao://inicio).
+  if (isLegacyNewtab(state.url)) state.url = NEWTAB;
   for (const t of Array.isArray(state.tabs) ? state.tabs : []) {
-    if (t.url === OLD_NEWTAB || t.url === LEGACY_NEWTAB) t.url = NEWTAB;
-    if (Array.isArray(t.history)) t.history = t.history.map((u) => (u === OLD_NEWTAB || u === LEGACY_NEWTAB ? NEWTAB : u));
+    if (isLegacyNewtab(t.url)) t.url = NEWTAB;
+    if (Array.isArray(t.history)) t.history = t.history.map((u) => (isLegacyNewtab(u) ? NEWTAB : u));
   }
   ensureTabs();
 }
@@ -1003,8 +994,8 @@ function pageTikTok(host) {
 function pageTelegram(host) {
   return `
 <div class="tg">
-  <aside class="tg-side"><div class="brand"><i></i> Tele</div><div class="input-demo">Pesquisar</div><div class="nav on">Looni Extension</div><div class="nav">Canal de novidades</div><div class="nav">Arte & CSS</div><div class="nav">Off-topic</div></aside>
-  <main class="tg-chat"><header class="tg-head"><b>Looni Extension</b><span class="muted">1 234 inscritos</span></header><div class="tg-msgs">
+  <aside class="tg-side"><div class="brand"><i></i> Tele</div><div class="input-demo">Pesquisar</div><div class="nav on">Hu Gao Extension</div><div class="nav">Canal de novidades</div><div class="nav">Arte & CSS</div><div class="nav">Off-topic</div></aside>
+  <main class="tg-chat"><header class="tg-head"><b>Hu Gao Extension</b><span class="muted">1 234 inscritos</span></header><div class="tg-msgs">
     <div class="card">Novo tema instalado em ${host}: painéis com fundo personalizado e fonte customizada.</div>
     <div class="card">A loja está toda gratuita — wallpapers, rotativos, skins e cursores do VThemes.</div>
     <div class="card">Teste o simulador do app visual para ver o tema antes de instalar.</div>
@@ -1073,6 +1064,7 @@ function catalogCursor(id) {
     uri: cursorDataUri(item),
     hx: Number.isFinite(item.cursor.hx) ? item.cursor.hx : 4,
     hy: Number.isFinite(item.cursor.hy) ? item.cursor.hy : 2,
+    pack: Array.isArray(item.cursor.pack) ? item.cursor.pack : [],
     tag: item.tag,
     section: item.section,
     sourceUrl: item.sourceUrl,
@@ -1147,7 +1139,7 @@ function pageStart() {
   <div class="bg-glow"></div>
   <div class="start-inner">
     <div class="topline">
-      <span class="tl-tag"><b>LY</b>// volt noir</span>
+      <span class="tl-tag"><b>HG</b>// hu tao</span>
       <span class="tl-tag dim">amoled · sessão local</span>
       <span class="tl-line"></span>
       <span class="tl-clock">${clock}<i>brt</i></span>
@@ -1351,24 +1343,13 @@ function parseInputUrl(raw) {
    Aplicação de tema no iframe
    ===================================================================== */
 
-/* ---------- Discord do xibata: CSS padrão mapeado pelos Ajustes ---------- */
+/* ---------- Hu Tao × Discord: CSS padrão mapeado pelos Ajustes ---------- */
 
 const XIBATA_THEME_ID = 'site-theme:discord-xibata';
-const XIBATA_DEFAULT_BG = 'https://raw.githubusercontent.com/leeszo/Stylus-Themes-Websites/main/Backgrounds/Videos/Sailing%20Through%20Starlit%20Dreams.webp';
-const XIBATA_DEFAULT_ICON = 'https://i.imgur.com/Xyd0svE.png';
+const XIBATA_DEFAULT_BG = 'https://vsthemes.org/uploads/posts/2023-05/1685472189_image.webp';
+const XIBATA_DEFAULT_ICON = HUTAO_ICON_URL;
 const XIBATA_ICON_URLS = {
   default: XIBATA_DEFAULT_ICON,
-  sakura: 'https://i.imgur.com/FcgzZ4Z.png',
-  wham: 'https://i.imgur.com/C0r1hTL.png',
-  fuming: 'https://i.imgur.com/OmiWDzy.png',
-  holo: 'https://i.imgur.com/PcnaSTQ.png',
-  sunset: 'https://i.imgur.com/2PVWG77.png',
-  galactic: 'https://i.imgur.com/OATcKyt.png',
-  pastel: 'https://i.imgur.com/uNyNp0v.png',
-  uwu: 'https://i.imgur.com/TAZX1mo.png',
-  prismatic: 'https://i.imgur.com/V65Erca.png',
-  d64: 'https://i.imgur.com/6zjlbQu.png',
-  wonderhoy: 'https://i.imgur.com/SuNQymM.png',
 };
 const XIBATA_FONT_NAMES = {
   default: 'gg sans',
@@ -1390,13 +1371,7 @@ const XIBATA_TOP_BAR_CSS = [
 ].join('\n');
 
 function xibataBrightnessFilter(id) {
-  switch (id) {
-    case 'normal': return 'filter: brightness(100%);';
-    case 'vivid': return 'filter: brightness(116%) saturate(1.28) contrast(1.08);';
-    case 'soft': return 'filter: brightness(86%) saturate(.9);';
-    case 'enhanced':
-    default: return 'filter: brightness(110%) saturate(1.06) contrast(1.04);';
-  }
+  return 'filter: brightness(110%) saturate(1.06) contrast(1.04);';
 }
 
 function hexWithAlpha(hex, opacityPct) {
@@ -1414,7 +1389,7 @@ function xibataThemeValues(cfg = state.themeConfig) {
     ? (customIcon || XIBATA_DEFAULT_ICON)
     : (XIBATA_ICON_URLS[cfg.discordIcon] || XIBATA_DEFAULT_ICON);
   const blur = blurPx(cfg.blur);
-  const accent = normalizeHex(cfg.themeColor, '#487572');
+  const accent = normalizeHex(cfg.themeColor, '#b51930');
   return {
     bg: customBg || defaultBg,
     'bg-custom': customBg || cfg.customBackground,
@@ -1535,9 +1510,11 @@ function configCssForPreview() {
 function injectDocument(bodyHtml, themeCss, cursorId, extraCss) {
   const doc = frame.contentDocument || frame.contentWindow.document;
   const cursor = resolveCursor(cursorId);
-  const cursorCss = cursor?.uri
-    ? `*, *::before, *::after { cursor: url("${cursor.uri}") ${cursor.hx} ${cursor.hy}, auto !important; }`
-    : '';
+  const cursorCss = cursor?.pack?.length && window.UserCSS?.cursorPackCss
+    ? window.UserCSS.cursorPackCss(cursor.pack)
+    : cursor?.uri
+      ? `*, *::before, *::after { cursor: url("${cursor.uri}") ${cursor.hx} ${cursor.hy}, auto !important; }`
+      : '';
   const safe = (css) => String(css || '').replace(/<\/style/gi, '<\\/style');
   const cfgCss = configCssForPreview();
   const cls = state.themeConfig.hideTopBar ? ' class="hide-top-bar"' : '';
@@ -1584,21 +1561,19 @@ function applyWallpaperLayer() {
 
 const KIND_CHIPS = [
   ['all', 'Tudo'],
-  ['site-theme', 'Temas públicos'],
-  ['wallpaper', 'Wallpapers'],
-  ['live-wallpaper', 'Rotativos'],
-  ['discord-skin', 'Skins Discord'],
+  ['site-theme', 'Temas'],
+  ['discord-skin', 'Discord'],
+  ['telegram-skin', 'Telegram'],
   ['cursor', 'Cursores'],
+  ['needs', 'Precisa finalizar'],
 ];
 
 const SECTION_CHIPS = [
   ['all', 'Todas as seções'],
   ['temas', 'Temas públicos'],
-  ['principais', 'Principais'],
-  ['loja', 'Loja'],
-  ['rotativos', 'Rotativos'],
-  ['cursors-principais', 'Cursores principais'],
-  ['cursors-loja', 'Cursores loja'],
+  ['discord', 'Discord'],
+  ['telegram', 'Telegram'],
+  ['cursores', 'Cursores'],
 ];
 
 function downloadFile(name, content) {
@@ -1650,12 +1625,11 @@ function clearFocus() {
   renderAll();
 }
 
-const STORE_KIND_ORDER = ['site-theme', 'wallpaper', 'live-wallpaper', 'discord-skin', 'cursor'];
+const STORE_KIND_ORDER = ['site-theme', 'discord-skin', 'telegram-skin', 'cursor'];
 const STORE_KIND_LABEL = {
-  'site-theme': 'Temas públicos',
-  'wallpaper': 'Wallpapers',
-  'live-wallpaper': 'Rotativos',
-  'discord-skin': 'Skins Discord',
+  'site-theme': 'Temas',
+  'discord-skin': 'Discord',
+  'telegram-skin': 'Telegram',
   'cursor': 'Cursores',
 };
 
@@ -1668,11 +1642,11 @@ function storeCard(item, index, focused) {
   thumb.dataset.idx = String(index + 1).padStart(3, '0');
   thumb.style.setProperty('--c1', item.accents?.[0] || '#6366f1');
   thumb.style.setProperty('--c2', item.accents?.[1] || '#a855f7');
-  if (item.kind === 'site-theme' && item.previewImage) {
+  if (item.previewImage && item.kind !== 'cursor') {
     thumb.classList.add('has-banner');
     const bimg = document.createElement('img');
     bimg.className = 'store-thumb-img';
-    bimg.src = item.previewImage;
+    bimg.src = catalogAsset(item.previewImage);
     bimg.alt = '';
     bimg.loading = 'lazy';
     bimg.referrerPolicy = 'no-referrer';
@@ -1680,12 +1654,27 @@ function storeCard(item, index, focused) {
     thumb.append(bimg);
   }
   if (isCursor && item.cursor?.svg) {
-    const cimg = document.createElement('img');
-    cimg.className = 'cursor-thumb-img' + (item.tag === 'animated' ? ' is-animated' : '');
-    cimg.src = cursorDataUri(item);
-    cimg.alt = '';
-    cimg.draggable = false;
-    thumb.append(cimg);
+    const pack = Array.isArray(item.cursor.pack) ? item.cursor.pack : [];
+    if (pack.length > 1) {
+      const box = document.createElement('span');
+      box.className = 'store-pack';
+      for (const s of pack.filter((x) => x.state !== 'default').slice(0, 4)) {
+        const pi = document.createElement('img');
+        pi.src = `data:image/svg+xml,${encodeURIComponent(s.svg)}`;
+        pi.alt = s.label;
+        pi.title = s.label;
+        pi.draggable = false;
+        box.append(pi);
+      }
+      thumb.append(box);
+    } else {
+      const cimg = document.createElement('img');
+      cimg.className = 'cursor-thumb-img' + (item.tag === 'animated' ? ' is-animated' : '');
+      cimg.src = cursorDataUri(item);
+      cimg.alt = '';
+      cimg.draggable = false;
+      thumb.append(cimg);
+    }
   }
   const info = document.createElement('div');
   info.className = 'store-info';
@@ -1697,7 +1686,7 @@ function storeCard(item, index, focused) {
   const meta = document.createElement('div');
   meta.className = 'store-meta';
   const sectionLabel = item.section === 'cursors-principais' ? 'principal' : item.section === 'cursors-loja' ? 'loja' : item.section;
-  meta.textContent = [item.kindLabel, sectionLabel, (item.tags || [])[0]].filter(Boolean).join(' · ');
+  meta.textContent = [...new Set([item.kindLabel, item.group, (item.tags || [])[0]].filter(Boolean))].join(' · ');
 
   const actions = document.createElement('div');
   actions.className = 'store-actions';
@@ -1738,7 +1727,11 @@ function renderStorePanel() {
   const chipBox = $('#kindChips');
   chipBox.innerHTML = '';
   for (const [kind, label] of KIND_CHIPS) {
-    const count = kind === 'all' ? state.catalog.items.length : state.catalog.items.filter((i) => i.kind === kind).length;
+    const count = kind === 'all'
+      ? state.catalog.items.length
+      : kind === 'needs'
+        ? state.catalog.items.filter((i) => i.needsFinish).length
+        : state.catalog.items.filter((i) => i.kind === kind).length;
     const b = document.createElement('button');
     b.className = 'chip' + (state.store.kind === kind ? ' active' : '');
     b.textContent = `${label} (${count})`;
@@ -1757,7 +1750,10 @@ function renderStorePanel() {
 
   const q = state.store.q.toLowerCase();
   const items = state.catalog.items.filter((i) => {
-    if (state.store.kind !== 'all' && i.kind !== state.store.kind) return false;
+    if (state.store.kind !== 'all') {
+      if (state.store.kind === 'needs') { if (!i.needsFinish) return false; }
+      else if (i.kind !== state.store.kind) return false;
+    }
     if (state.store.section !== 'all' && i.section !== state.store.section) return false;
     if (!q) return true;
     return `${i.name} ${i.kindLabel} ${i.section} ${(i.tags || []).join(' ')} ${(i.domains || []).join(' ')}`.toLowerCase().includes(q);
@@ -1775,7 +1771,11 @@ function renderStorePanel() {
 
   const groups = [];
   if (state.store.kind === 'all' && !q) {
-    for (const kind of STORE_KIND_ORDER) {
+    const kinds = [
+      ...STORE_KIND_ORDER.filter((k) => items.some((i) => i.kind === k)),
+      ...[...new Set(items.map((i) => i.kind))].filter((k) => !STORE_KIND_ORDER.includes(k)),
+    ];
+    for (const kind of kinds) {
       const subset = items.filter((i) => i.kind === kind);
       if (subset.length) groups.push([kind, subset]);
     }
@@ -1826,7 +1826,7 @@ function togglePublicLike(id) {
 }
 
 function publicPostCard(item) {
-  const [c1, c2] = item.accents || ['#487572', '#d4ff3f'];
+  const [c1, c2] = item.accents || ['#b51930', '#f6a13a'];
   const liked = publicLiked(item.id);
   const card = document.createElement('article');
   card.className = 'post-card';
@@ -1842,7 +1842,7 @@ function publicPostCard(item) {
   const who = document.createElement('div');
   who.className = 'post-who';
   const author = document.createElement('b');
-  author.textContent = item.postedBy || item.author || 'Looni Extension';
+  author.textContent = item.postedBy || item.author || 'Hu Gao Extension';
   const sub = document.createElement('span');
   sub.textContent = [item.handle, formatPostDate(item.postedAt)].filter(Boolean).join(' · ') || 'comunidade';
   who.append(author, sub);
@@ -1859,7 +1859,7 @@ function publicPostCard(item) {
   cover.className = 'post-cover' + (item.previewImage ? ' has-img' : '');
   cover.title = 'Ver detalhes do tema';
   if (item.previewImage) {
-    cover.style.backgroundImage = `linear-gradient(180deg, rgba(5,5,6,.2), rgba(5,5,6,.86)), ${cssUrl(item.previewImage)}`;
+    cover.style.backgroundImage = `linear-gradient(180deg, rgba(5,5,6,.2), rgba(5,5,6,.86)), ${cssUrl(catalogAsset(item.previewImage))}`;
     cover.style.backgroundSize = 'cover';
     cover.style.backgroundPosition = 'center';
   }
@@ -1964,6 +1964,19 @@ function cursorCard(entry) {
   trail.className = 'cursor-trail';
   trail.textContent = 'Aa';
   tile.append(img, trail);
+  if (Array.isArray(entry.pack) && entry.pack.length > 1) {
+    const mini = document.createElement('span');
+    mini.className = 'cursor-pack-mini';
+    for (const s of entry.pack.filter((x) => x.state !== 'default').slice(0, 4)) {
+      const pi = document.createElement('img');
+      pi.src = `data:image/svg+xml,${encodeURIComponent(s.svg)}`;
+      pi.alt = s.label;
+      pi.title = s.label;
+      pi.draggable = false;
+      mini.append(pi);
+    }
+    tile.append(mini);
+  }
   const name = document.createElement('b');
   name.className = 'cursor-name';
   name.textContent = entry.name;
@@ -2020,7 +2033,7 @@ function renderCursorPack() {
   if (!grid) return;
   const pack = cursorItemList().map((item) => {
     const c = catalogCursor(item.id);
-    return { id: item.id, name: item.name, uri: c.uri, hx: c.hx, hy: c.hy, tag: item.tag, section: item.section, sourceUrl: item.sourceUrl };
+    return { id: item.id, name: item.name, uri: c.uri, hx: c.hx, hy: c.hy, pack: c.pack, tag: item.tag, section: item.section, sourceUrl: item.sourceUrl };
   });
   const base = CURSORS.map((c) => ({
     id: c.id, name: c.name, uri: c.uri || '', hx: c.hx || 0, hy: c.hy || 0,
@@ -2193,7 +2206,7 @@ function populateSettings() {
       b.style.setProperty('--sw2', t.swatch[1]);
       b.style.setProperty('--sw3', t.swatch[2]);
       const catalogItem = (state.catalog?.items || []).find((i) => i.id === t.siteThemeId);
-      const banner = catalogItem?.previewImage || '';
+      const banner = catalogAsset(catalogItem?.previewImage || '');
       b.innerHTML = `<span class="theme-swatch${banner ? ' has-img' : ''}">${banner ? `<img src="${esc(banner)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<i></i><i></i><i></i>'}</span><span class="theme-meta"><b>${esc(t.name)}</b><em>${esc(t.asset.split('/').pop().replace(/\.webp$/i, ''))}</em></span>`;
       b.addEventListener('click', () => {
         state.themeConfig.theme = t.id;
@@ -2535,7 +2548,7 @@ function openDetail(item) {
     postMeta.className = 'post-detail-meta';
     const liked = publicLiked(item.id);
     const bits = [
-      `Postado por ${item.postedBy || item.author || 'Looni Extension'}`,
+      `Postado por ${item.postedBy || item.author || 'Hu Gao Extension'}`,
       item.handle || '',
       item.postedAt ? formatPostDate(item.postedAt) : '',
       `♥ ${(Number(item.likes) || 0) + (liked ? 1 : 0)}`,
@@ -2608,11 +2621,11 @@ function setPanel(name, opts = {}) {
     if (el) el.classList.toggle('hidden', p !== name);
   }
   const meta = {
-    loja: ['01', 'Loja', '// deck volt noir'],
+    loja: ['01', 'Loja', '// deck hu tao'],
     publicos: ['02', 'Temas públicos', '// posts da comunidade'],
     favoritos: ['03', 'Favoritos', '// atalhos salvos'],
     ajustes: ['04', 'Ajustes', '// aparência e simulação'],
-  }[name] || ['01', 'Loja', '// deck volt noir'];
+  }[name] || ['01', 'Loja', '// deck hu tao'];
   const idxEl = $('#panelIndex');
   if (idxEl) idxEl.textContent = meta[0];
   const titleEl = $('#panelTitle');
@@ -2708,7 +2721,7 @@ function buildSuggestions(q) {
       const host = themeHostFor(i);
       out.push({
         kind: 'theme', label: i.name,
-        sub: i.source === 'repo' ? `${i.kindLabel} · por ${i.postedBy || i.author || 'Looni'}` : `${i.kindLabel} · VThemes`,
+        sub: i.source === 'repo' ? `${i.kindLabel} · por ${i.postedBy || i.author || 'Hu Gao'}` : `${i.kindLabel} · VThemes`,
         icon: (i.name.trim()[0] || '?').toUpperCase(),
         host,
         c1: i.accents?.[0] || '#6366f1', c2: i.accents?.[1] || '#a855f7',
@@ -2948,7 +2961,7 @@ function renderFavPanel() {
     const ico = themeIconEl(item, 'fav-ico');
     const main = document.createElement('button'); main.className = 'fav-main'; main.type = 'button';
     const b = document.createElement('b'); b.textContent = item.name;
-    const sp = document.createElement('span'); sp.textContent = item.source === 'repo' ? `${item.kindLabel} · por ${item.postedBy || item.author || 'Looni'}` : `${item.kindLabel} · VThemes`;
+    const sp = document.createElement('span'); sp.textContent = item.source === 'repo' ? `${item.kindLabel} · por ${item.postedBy || item.author || 'Hu Gao'}` : `${item.kindLabel} · VThemes`;
     main.append(b, sp);
     main.addEventListener('click', () => openDetail(item));
     const apply = document.createElement('button'); apply.className = 'icon-btn'; apply.textContent = '▶'; apply.title = 'Aplicar / simular';
@@ -3049,7 +3062,7 @@ function bindChrome() {
     composePage();
     populateSettings();
     updateSummary(currentThemeForUrl(state.url), parseInputUrl(state.url), '');
-    toast('Padrão Looni / VOLT NOIR restaurado.');
+    toast('Padrão Hu Tao restaurado.');
   });
 
   $('#modalClose').addEventListener('click', closeDetail);

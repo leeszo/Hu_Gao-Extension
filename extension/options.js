@@ -1,4 +1,4 @@
-import { parseMetadata, parseBlocks, normalizeUsercss, matchesUrl, cursorCss, compileForUrl } from './lib/usercss.js';
+import { parseMetadata, parseBlocks, normalizeUsercss, matchesUrl, cursorCss, cursorPackCss, compileForUrl } from './lib/usercss.js';
 import { normalizeHost, siteHostForItem, hostFromStyle, siteIconEl } from './lib/siteIcons.js';
 
 const KEY = 'styles';
@@ -219,7 +219,7 @@ function templateForHost(host) {
   const domain = host || 'exemplo.com';
   return `/* ==UserStyle==
 @name         Meu tema — ${domain}
-@namespace    looni-extension
+@namespace    hugao-extension
 @version      1.0.0
 @description  Estilo personalizado para ${domain}
 @var color    accent "Cor de destaque" #8b5cf6
@@ -338,14 +338,14 @@ function applyLook() {
   const amoled = state.settings.look === 'amoled';
   document.documentElement.dataset.look = amoled ? 'amoled' : 'volt';
   const b = $('#lookToggle');
-  if (b) b.textContent = amoled ? 'Aparência: AMOLED · Hu Tao' : 'Aparência: VOLT NOIR';
+  if (b) b.textContent = amoled ? 'Aparência: AMOLED · Hu Tao' : 'Aparência: Hu Tao · Noite';
 }
 
 async function toggleLook() {
   state.settings.look = state.settings.look === 'amoled' ? 'volt' : 'amoled';
   applyLook();
   await persistSettings();
-  toast(state.settings.look === 'amoled' ? 'AMOLED limpo com tensão Hu Tao.' : 'VOLT NOIR restaurado.');
+  toast(state.settings.look === 'amoled' ? 'AMOLED limpo com tensão Hu Tao.' : 'Hu Tao · Noite (contraponto ao AMOLED) aplicado.');
 }
 
 function renderFont() {
@@ -513,7 +513,7 @@ function updateCssPreview(style) {
     .mock button{padding:5px 9px;border:1px solid #3a3a3e;background:#111;color:inherit}
     .mock input{padding:5px 8px;border:1px solid #3a3a3e;background:#111;color:inherit;flex:1}
   </style><style>${String(res.css || '').replace(/<\/style/gi, '<\\/style')}</style></head><body>
-    <div class="mock"><header><b>Looni</b><span># geral</span></header>
+    <div class="mock"><header><b>Hu Gao</b><span># geral</span></header>
       <h1>Tema em prévia</h1><p>O CSS abaixo é o seu tema compilado com os valores atuais.</p>
       <div class="card"><b>Mensagem</b><span>menu, cartão e pop-up de exemplo</span></div>
       <div class="row"><button>Botão</button><input placeholder="campo de texto"></div>
@@ -625,14 +625,14 @@ function downloadMigratedCss() {
 
 const KIND_CHIPS = [
   ['all', 'Tudo'],
-  ['site-theme', 'Temas públicos'],
-  ['wallpaper', 'Wallpapers'],
-  ['live-wallpaper', 'Rotativos'],
-  ['discord-skin', 'Skins Discord'],
+  ['site-theme', 'Temas'],
+  ['discord-skin', 'Discord'],
+  ['telegram-skin', 'Telegram'],
   ['cursor', 'Cursores'],
+  ['needs', 'Precisa finalizar'],
 ];
 
-// Envolve o UserCSS global do Discord do xibata em domain("discord.com") para
+// Envolve o UserCSS global do Hu Tao × Discord em domain("discord.com") para
 // a extensão não pintar o wallpaper do Discord em todos os sites. Os demais
 // Temas públicos continuam globais (como o arquivo .user.css do catálogo).
 function scopeThemeCode(item) {
@@ -645,20 +645,38 @@ function scopeThemeCode(item) {
   return `${meta}\n\n@-moz-document domain("discord.com") {\n${body}\n}\n`;
 }
 
+// Valores Hu Tao padrão do tema embutido (wallpaper e ícone locais da extensão).
+function defaultThemeValues() {
+  const bg = chrome.runtime.getURL('Backgrounds/Videos/hu-tao.jpg');
+  const icon = chrome.runtime.getURL('assets/hutao-home.png');
+  return {
+    bg,
+    'bg-custom': bg,
+    icon,
+    'icon-custom': icon,
+    themecolor: '#b51930',
+    popupcolor: 'rgba(20, 8, 10, .86)',
+    'bg-overlay': '#1a070b59',
+  };
+}
+
 // Instala um Tema público do catálogo. Reinstalar/ativar atualiza o código.
 async function installCatalogTheme(item) {
-  if (!item || item.kind !== 'site-theme' || !item.code) return;
+  if (!item || !item.code) return;
   const sourceId = 'tema:' + item.id;
   const code = scopeThemeCode(item);
   const scoped = item.id === XIBATA_THEME_ID;
+  const domain = scoped ? 'discord.com' : (item.domains || [])[0] || '';
   const existing = state.styles.find((s) => s.sourceId === sourceId);
+  let target = existing;
   if (existing) {
     existing.code = code;
     existing.name = item.name;
     existing.enabled = true;
+    if (scoped && !Object.keys(existing.values || {}).length) existing.values = defaultThemeValues();
     existing.updatedAt = Date.now();
   } else {
-    state.styles.unshift({
+    target = {
       id: uid(),
       name: item.name,
       category: 'site',
@@ -666,11 +684,12 @@ async function installCatalogTheme(item) {
       sourceId,
       sourceUrl: item.sourceUrl,
       host: '',
-      values: {},
+      values: scoped ? defaultThemeValues() : {},
       enabled: true,
       createdAt: Date.now(),
       updatedAt: Date.now(),
-    });
+    };
+    state.styles.unshift(target);
   }
   await persist();
   renderStyles();
@@ -678,7 +697,19 @@ async function installCatalogTheme(item) {
   renderPublic();
   toast(scoped
     ? `Tema instalado: ${item.name} — aplicado no discord.com.`
-    : `Tema instalado: ${item.name} — vale em todos os sites.`);
+    : domain
+      ? `Tema instalado: ${item.name} — aplicado em ${domain}.`
+      : `Tema instalado: ${item.name} — vale em todos os sites.`);
+  return target;
+}
+
+// Instala (se preciso) e abre o editor de variáveis ao lado da prévia.
+async function customizeCatalogTheme(item) {
+  const style = await installCatalogTheme(item);
+  if (!style) return;
+  state.cssStyleId = style.id;
+  state.cssValues = {};
+  location.hash = '#css';
 }
 
 function cursorUri(item) {
@@ -712,7 +743,9 @@ async function installCatalogCursor(item) {
   const sourceId = 'cursor:' + item.id;
   const hx = Number.isFinite(item.cursor.hx) ? item.cursor.hx : 4;
   const hy = Number.isFinite(item.cursor.hy) ? item.cursor.hy : 2;
-  const code = cursorCss(cursorUri(item), `${hx} ${hy}`);
+  const code = item.cursor?.pack?.length
+    ? cursorPackCss(item.cursor.pack)
+    : cursorCss(cursorUri(item), `${hx} ${hy}`);
   for (const s of state.styles) {
     if (s.category === 'cursor' && s.sourceId !== sourceId && s.enabled) {
       s.enabled = false;
@@ -767,7 +800,11 @@ function renderStore() {
   const chips = $('#kindChips');
   chips.innerHTML = '';
   for (const [kind, label] of KIND_CHIPS) {
-    const count = kind === 'all' ? catalog.items.length : catalog.items.filter((i) => i.kind === kind).length;
+    const count = kind === 'all'
+      ? catalog.items.length
+      : kind === 'needs'
+        ? catalog.items.filter((i) => i.needsFinish).length
+        : catalog.items.filter((i) => i.kind === kind).length;
     chips.append(h('button', {
       class: 'chip' + (state.storeKind === kind ? ' active' : ''),
       onclick: () => { state.storeKind = kind; renderStore(); },
@@ -776,7 +813,8 @@ function renderStore() {
 
   const q = state.storeQuery.toLowerCase();
   const items = catalog.items.filter((i) => {
-    if (state.storeKind !== 'all' && i.kind !== state.storeKind) return false;
+    if (state.storeKind === 'needs') { if (!i.needsFinish) return false; }
+    else if (state.storeKind !== 'all' && i.kind !== state.storeKind) return false;
     if (!q) return true;
     return `${i.name} ${i.kindLabel} ${i.section} ${(i.tags || []).join(' ')} ${(i.domains || []).join(' ')}`.toLowerCase().includes(q);
   });
@@ -792,12 +830,16 @@ function renderStore() {
     const isTheme = item.kind === 'site-theme';
     const isCursor = item.kind === 'cursor';
     const activeCursor = isCursor ? cursorStyleFor(item) : null;
+    const installed = state.styles.some((s) => s.sourceId === 'tema:' + item.id);
     let actions;
     if (isTheme) {
-      actions = [h('button', {
-        class: 'btn small primary',
-        onclick: () => installCatalogTheme(item),
-      }, state.styles.some((s) => s.sourceId === 'tema:' + item.id) ? 'Reinstalar' : 'Instalar')];
+      actions = [
+        h('button', {
+          class: 'btn small primary',
+          onclick: () => installCatalogTheme(item),
+        }, installed ? 'Reinstalar' : 'Instalar'),
+        h('button', { class: 'btn small ghost', title: 'Abrir o editor de variáveis ao lado da prévia', onclick: () => customizeCatalogTheme(item) }, 'Personalizar'),
+      ];
     } else if (isCursor) {
       actions = [
         activeCursor && activeCursor.enabled
@@ -805,20 +847,35 @@ function renderStore() {
           : h('button', { class: 'btn small primary', onclick: () => installCatalogCursor(item) }, activeCursor ? 'Reativar cursor' : 'Usar cursor'),
         h('a', { class: 'btn small ghost', href: item.sourceUrl, target: '_blank', rel: 'noopener' }, 'VThemes'),
       ];
+    } else if (item.code) {
+      actions = [
+        h('button', { class: 'btn small primary', onclick: () => installCatalogTheme(item) }, installed ? 'Reinstalar' : 'Instalar'),
+        h('button', { class: 'btn small ghost', title: 'Abrir o editor de variáveis ao lado da prévia', onclick: () => customizeCatalogTheme(item) }, 'Personalizar'),
+        h('a', { class: 'btn small ghost', href: item.sourceUrl, target: '_blank', rel: 'noopener' }, 'VThemes'),
+      ];
     } else {
-      actions = [h('a', { class: 'btn small ghost', href: item.sourceUrl, target: '_blank', rel: 'noopener' }, 'Ver no VThemes')];
+      actions = [
+        h('span', { class: 'pill' }, 'Precisa finalizar'),
+        h('a', { class: 'btn small ghost', href: item.sourceUrl, target: '_blank', rel: 'noopener' }, 'Ver no VThemes'),
+      ];
     }
 
-    const metaBits = [item.kindLabel, item.id === XIBATA_THEME_ID ? 'discord.com' : item.global ? 'todos os sites' : item.section, ...(item.tags || []).slice(0, 2)];
+    const metaBits = [item.kindLabel, item.group || (item.id === XIBATA_THEME_ID ? 'discord.com' : item.global ? 'todos os sites' : item.section), ...(item.tags || []).slice(0, 2)];
     const uri = isCursor ? cursorUri(item) : '';
-    const banner = isTheme && item.previewImage
+    const pack = isCursor ? (item.cursor?.pack || []) : [];
+    const banner = !isCursor && item.previewImage
       ? h('img', { class: 'thumb-img', src: item.previewImage, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', onerror: (e) => e.target.remove() })
-      : isTheme && item.code
+      : !isCursor && item.code
         ? h('pre', { class: 'thumb-css' }, cssSnippet(item.code))
         : null;
-    const thumb = h('div', { class: 'theme-thumb' + (isCursor ? ' cursor-thumb' : '') + (banner ? ' has-banner' : ''), style: `--c1:${item.accents?.[0] || '#d4ff3f'};--c2:${item.accents?.[1] || '#39f0ff'}` },
+    const packEl = pack.length
+      ? h('div', { class: 'cursor-pack' }, pack.map((s) => h('img', { class: 'cursor-pack-ico', src: `data:image/svg+xml,${encodeURIComponent(s.svg)}`, alt: s.label, title: s.label, draggable: 'false' })))
+      : uri
+        ? h('img', { class: 'cursor-prev' + (item.tag === 'animated' ? ' is-animated' : ''), src: uri, alt: '', draggable: 'false' })
+        : null;
+    const thumb = h('div', { class: 'theme-thumb' + (isCursor ? ' cursor-thumb' : '') + (pack.length ? ' has-pack' : '') + (banner ? ' has-banner' : ''), style: `--c1:${item.accents?.[0] || '#b51930'};--c2:${item.accents?.[1] || '#f6a13a'}` },
       banner,
-      uri ? h('img', { class: 'cursor-prev' + (item.tag === 'animated' ? ' is-animated' : ''), src: uri, alt: '', draggable: 'false' }) : null,
+      packEl,
       h('span', { class: 'kind' }, activeCursor && activeCursor.enabled ? 'Cursor ativo' : item.kindLabel));
     frag.append(h('article', { class: 'theme-card' + (isCursor ? ' cursor-card' : '') },
       thumb,
@@ -867,8 +924,8 @@ function renderPublic() {
     return;
   }
   for (const item of items) {
-    const c1 = item.accents?.[0] || '#487572';
-    const c2 = item.accents?.[1] || '#d4ff3f';
+    const c1 = item.accents?.[0] || '#b51930';
+    const c2 = item.accents?.[1] || '#f6a13a';
     const liked = state.publicLikes.includes(item.id);
     const likeCount = (Number(item.likes) || 0) + (liked ? 1 : 0);
     const installed = state.styles.some((s) => s.sourceId === 'tema:' + item.id);
@@ -881,7 +938,7 @@ function renderPublic() {
     const head = h('header', { class: 'post-head' },
       avatar,
       h('div', { class: 'post-who' },
-        h('b', {}, item.postedBy || item.author || 'Looni Extension'),
+        h('b', {}, item.postedBy || item.author || 'Hu Gao Extension'),
         h('span', {}, [item.handle, formatPostDate(item.postedAt)].filter(Boolean).join(' · ') || 'comunidade')),
       badge);
     const cover = h('div', {
@@ -1072,7 +1129,7 @@ async function init() {
   });
 
   $('#bkExport').addEventListener('click', () => {
-    download('looni-extension-backup.json', JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), styles: state.styles }, null, 2), 'application/json');
+    download('hugao-extension-backup.json', JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), styles: state.styles }, null, 2), 'application/json');
   });
   $('#bkFile').addEventListener('change', async (e) => {
     const file = e.target.files?.[0];

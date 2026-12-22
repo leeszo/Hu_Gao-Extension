@@ -3,14 +3,14 @@
 // - catalog/sources/vsthemes.txt  -> wallpapers, skins, cursores (link externo)
 // - catalog/themes/*.user.css     -> Temas convertidos dos arquivos de Themes-websites/
 //                                    para UserCSS global (sem @-moz-document): valem em todos os sites
-import { readFile, writeFile, mkdir, copyFile } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, copyFile, readdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cursorVisualFor } from './cursor-visuals.mjs';
+import { cursorPackFor } from './cursor-visuals.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const sourcesFile = path.join(root, 'catalog/sources/vsthemes.txt');
+const importedDir = path.join(root, 'catalog/vthemes');
 const themesDir = path.join(root, 'catalog/themes');
 const themesManifest = path.join(themesDir, 'manifest.json');
 const outFile = path.join(root, 'catalog/store.json');
@@ -98,8 +98,16 @@ const KIND_LABEL = {
   wallpaper: 'Wallpaper',
   'live-wallpaper': 'Wallpaper rotativo',
   'discord-skin': 'Skin Discord',
-  cursor: 'Cursor',
+  'telegram-skin': 'Skin Telegram',
+  cursor: 'Cursor pack',
   'site-theme': 'Temas públicos',
+};
+
+// Grupos da loja (tags), no estilo das categorias do VThemes.
+const GROUP_ACCENTS = {
+  Discord: ['#b51930', '#f6a13a'],
+  Telegram: ['#2aabee', '#7dd3fc'],
+  Cursores: ['#d2452a', '#ffb020'],
 };
 
 function slugToTitle(slug) {
@@ -116,7 +124,7 @@ const THEME_ACCENTS = {
   'chatgpt': ['#10a37f', '#8be9c4'],
   'deepseek': ['#2563eb', '#93c5fd'],
   'discord': ['#5865f2', '#a855f7'],
-  'discord-xibata': ['#487572', '#d4ff3f'],
+  'discord-xibata': ['#b51930', '#f6a13a'],
   'github': ['#30363d', '#8b949e'],
   'instagram-dark': ['#1f1f1f', '#f59e0b'],
   'instagram': ['#f59e0b', '#ec4899'],
@@ -161,52 +169,96 @@ function previewImageFor(code) {
   return best && best[0] >= 5 ? best[1] : '';
 }
 
-async function buildVsthemes() {
-  const raw = await readFile(sourcesFile, 'utf8');
+// Itens importados do VThemes (catalog/vthemes/*.json, gerados por
+// scripts/vsthemes-import.mjs): o CSS original fica preservado e a versão
+// migrada mantém só cores/backgrounds. Cursores entram com o pack completo.
+async function buildImported() {
+  if (!existsSync(importedDir)) return [];
+  const files = (await readdir(importedDir)).filter((f) => f.endsWith('.json'));
   const items = [];
-  const seen = new Set();
-  for (const line of raw.split(/\r?\n/)) {
-    const clean = line.trim();
-    if (!clean || clean.startsWith('#')) continue;
-    const [kind, section, url] = clean.split(';').map((s) => s.trim());
-    if (!kind || !section || !url) throw new Error(`linha inválida: ${clean}`);
-    if (seen.has(url)) continue;
-    seen.add(url);
-
-    const u = new URL(url);
-    const parts = u.pathname.split('/').filter(Boolean); // en, wallpapers, anime, 867-hatsune-miku.html
-    const tag = parts[2] || 'default';
-    const file = parts[3] || '';
-    const idPart = file.replace(/\.html$/, '');
-    const m = idPart.match(/^(\d+)-(.+)$/);
-    const slug = m ? m[2] : idPart;
-    const tags = [tag, kind === 'live-wallpaper' ? 'animated' : null].filter(Boolean);
-    const [c1, c2] = accentFor(tags, kind);
-
+  for (const file of files) {
+    const src = JSON.parse(await readFile(path.join(importedDir, file), 'utf8'));
+    const isCursor = src.kind === 'cursor';
+    const pack = isCursor ? cursorPackFor(src.slug) : null;
+    const needsFinish = !isCursor && !src.code;
+    const [c1, c2] = GROUP_ACCENTS[src.group] || TAG_ACCENTS.default;
     items.push({
-      id: `${kind}:${idPart}`,
-      kind,
-      kindLabel: KIND_LABEL[kind] || kind,
-      name: slugToTitle(slug),
-      slug,
-      tag,
-      tags,
-      section,
+      id: `vsthemes:${src.numId}`,
+      kind: src.kind,
+      kindLabel: KIND_LABEL[src.kind] || src.kind,
+      group: src.group,
+      name: src.name,
+      slug: src.slug,
+      tag: String(src.group || 'tema').toLowerCase(),
+      tags: [String(src.group || '').toLowerCase(), ...(isCursor ? ['cursor', 'pack'] : ['usercss', src.domain].filter(Boolean))],
+      section: String(src.group || '').toLowerCase(),
       accents: [c1, c2],
+      previewImage: src.previewImage || '',
       source: 'vsthemes',
-      sourceUrl: url,
-      installable: false, // link externo: assets pertencem ao vsthemes
+      description: isCursor
+        ? `Pack de cursor ${src.name} (VThemes): 13 estados (normal, link, texto, ocupado, precisão, mover, redimensionar, proibido, ajuda) aplicados juntos. O banner mostra o pack inteiro.`
+        : needsFinish
+          ? `${src.name}: página do VThemes importada, mas o arquivo do tema não está acessível (o VThemes exige captcha). Precisa finalizar: baixar o arquivo manualmente ou colar o CSS no editor.`
+          : `${src.name}: CSS do VThemes migrado para UserCSS. O layout do site foi descartado; ficam cores, backgrounds, sombras e tipografia. O CSS original está preservado.`,
+      author: src.author || 'VThemes',
+      postedBy: src.author || 'VThemes',
+      handle: '@vsthemes',
+      postedAt: '2026-12-22',
+      likes: 0,
+      installs: 0,
+      postId: `post-vsthemes-${src.numId}`,
+      badge: needsFinish ? 'Precisa finalizar' : isCursor ? 'Pack completo' : 'Migrado',
+      publicPost: false,
+      publicName: src.name,
+      version: '1.0.0',
+      domains: src.domain ? [src.domain] : [],
+      scope: src.domain ? 'site' : 'global',
+      global: !src.domain,
+      originalScope: src.domain ? [`domain("${src.domain}") `] : [],
+      originalFile: src.originalFile || '',
+      code: src.code || '',
+      originalCode: src.originalCode || '',
+      sourceUrl: src.sourceUrl,
+      installable: isCursor || !!src.code,
+      needsFinish,
       license: 'Ver página original no VThemes',
-      ...(kind === 'cursor' ? { cursor: cursorVisualFor(slug) } : {}),
+      ...(isCursor ? { cursor: { ...pack[0], pack } } : {}),
     });
   }
-  return items;
+  return items.sort((a, b) => String(a.group).localeCompare(String(b.group)) || a.name.localeCompare(b.name));
 }
 
 // Temas enviados (Themes-websites/) já convertidos para UserCSS global em
 // catalog/themes/*.user.css (manifest.json lista os 16). Somente esses temas
 // entram como "Temas públicos" — todos valem para qualquer site (sem @-moz-document)
 // e carregam metadados de post (autor, data, curtidas, instalações, selo).
+// Banner local de cada Tema do repositório (wallpaper usado pelo próprio CSS),
+// para nenhum tema ficar sem print mesmo quando a imagem externa do CSS caiu.
+const LOCAL_BANNERS = {
+  'chatgpt': 'Love You.webp',
+  'deepseek': 'Finding Warmth in Silence.webp',
+  'discord': 'Jinx_and_Silco_Arcane.webp',
+  'github': 'Waiting Under the Rain.webp',
+  'instagram': 'Lost Girl in Quiet Time.webp',
+  'instagram-dark': 'Stormbound.webp',
+  'pinterest': 'Neon Solitude.webp',
+  'pixel-dark-souls-roblox': 'Emberfall.webp',
+  'roblox-spinning-icon': 'Final Percent.webp',
+  'sala-do-futuro': 'High Heaven.webp',
+  'telegram': 'Black Singularity.webp',
+  'tik-tok': 'Shadow Serpent.webp',
+  'whatsapp': 'Waiting in the Rain.webp',
+  'youtube-cyberyadix': 'last_seraph.webp',
+  'youtube-retrowave': 'Sailing Through Starlit Dreams.webp',
+};
+
+function bannerFor(t, code) {
+  if (t.slug === 'discord-xibata') return 'Backgrounds/Videos/hu-tao.jpg';
+  const local = LOCAL_BANNERS[t.slug];
+  if (local && existsSync(path.join(root, 'extension/Backgrounds/Videos', local))) return 'Backgrounds/Videos/' + local;
+  return previewImageFor(code);
+}
+
 async function buildSiteThemes() {
   if (!existsSync(themesManifest)) throw new Error('catalog/themes/manifest.json ausente');
   const manifest = JSON.parse(await readFile(themesManifest, 'utf8'));
@@ -227,11 +279,11 @@ async function buildSiteThemes() {
       tags,
       section: 'temas',
       accents: THEME_ACCENTS[t.slug] || TAG_ACCENTS.default,
-      previewImage: previewImageFor(code),
+      previewImage: bannerFor(t, code),
       source: 'repo',
       description: t.description,
       author: t.postedBy || t.author || '',
-      postedBy: t.postedBy || t.author || 'Looni Extension',
+      postedBy: t.postedBy || t.author || 'Hu Gao Extension',
       handle: t.handle || '',
       postedAt: t.postedAt || '',
       likes: Number.isFinite(Number(t.likes)) ? Number(t.likes) : 0,
@@ -255,26 +307,35 @@ async function buildSiteThemes() {
   return items;
 }
 
-const vsthemes = await buildVsthemes();
+const imported = await buildImported();
 const siteThemes = await buildSiteThemes();
+const groups = [...new Set(imported.map((i) => i.group))].map((label) => ({
+  id: String(label).toLowerCase(),
+  label,
+  count: imported.filter((i) => i.group === label).length,
+}));
+const needsFinish = imported.filter((i) => i.needsFinish).length;
+const cursors = imported.filter((i) => i.kind === 'cursor').length;
 const catalog = {
-  name: 'Looni Extension Store',
-  version: 4,
+  name: 'Hu Gao Extension Store',
+  version: 5,
   generatedAt: new Date().toISOString(),
   counts: {
-    total: vsthemes.length + siteThemes.length,
-    vsthemes: vsthemes.length,
+    total: imported.length + siteThemes.length,
+    vsthemes: imported.length,
     siteThemes: siteThemes.length,
+    cursors,
+    needsFinish,
   },
+  groups,
   sections: {
     temas: 'Temas públicos',
-    principais: 'Principais',
-    loja: 'Loja',
-    rotativos: 'Rotativos com interação',
-    'cursors-principais': 'Cursores principais',
-    'cursors-loja': 'Cursores da loja',
+    discord: 'Discord',
+    telegram: 'Telegram',
+    cursores: 'Cursores',
+    'precisa-finalizar': 'Precisa finalizar',
   },
-  items: [...siteThemes, ...vsthemes],
+  items: [...siteThemes, ...imported],
 };
 
 if (!existsSync(path.join(root, 'catalog'))) throw new Error('pasta catalog ausente');
@@ -305,9 +366,8 @@ await writeFile(
   path.join(appData, 'lib/usercss.global.js'),
   '/* gerado por scripts/build-catalog.mjs — não editar */\n(function () {\n' +
     parserSrc.replace(/^export /gm, '') +
-    '\nwindow.UserCSS = { parseMetadata, parseBlocks, matchesUrl, applyVars, compileForUrl, normalizeUsercss, cursorCss };\n})();\n',
+    '\nwindow.UserCSS = { parseMetadata, parseBlocks, matchesUrl, applyVars, compileForUrl, normalizeUsercss, cursorCss, cursorPackCss };\n})();\n',
   'utf8'
 );
 
-const cursorCount = catalog.items.filter((i) => i.kind === 'cursor').length;
-console.log(`catalog/store.json -> ${catalog.counts.total} itens (${catalog.counts.siteThemes} Temas globais de catalog/themes, ${catalog.counts.vsthemes} VThemes de catalog/sources/vsthemes.txt, ${cursorCount} cursores com SVG próprio)`);
+console.log(`catalog/store.json -> ${catalog.counts.total} itens (${catalog.counts.siteThemes} Temas de catalog/themes, ${catalog.counts.vsthemes} importados do VThemes em catalog/vthemes, ${catalog.counts.cursors} cursor packs, ${catalog.counts.needsFinish} precisando finalizar)`);

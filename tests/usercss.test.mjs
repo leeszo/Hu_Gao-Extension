@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  parseMetadata, parseBlocks, matchesUrl, compileForUrl, applyVars, normalizeUsercss, cursorCss,
+  parseMetadata, parseBlocks, matchesUrl, compileForUrl, applyVars, normalizeUsercss, cursorCss, cursorPackCss,
 } from '../extension/lib/usercss.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -100,12 +100,26 @@ test('cursorCss gera regra com hotspot', () => {
   assert.match(css, /cursor: url\("data:image\/svg\+xml,abc"\) 4 6, auto !important;/);
 });
 
-test('catálogo contém os 58 itens VThemes + os 16 Temas públicos de catalog/themes', async () => {
+test('cursorPackCss aplica cada estado do pack no elemento certo', () => {
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg"></svg>';
+  const pack = [
+    { state: 'default', label: 'Normal', svg, hx: 4, hy: 2 },
+    { state: 'pointer', label: 'Link', svg, hx: 4, hy: 2 },
+    { state: 'text', label: 'Texto', svg, hx: 4, hy: 2 },
+  ];
+  const css = cursorPackCss(pack);
+  assert.match(css, /\*, \*::before, \*::after \{ cursor: url\("data:image\/svg\+xml,/);
+  assert.match(css, /a, button, \[role="button"\][^{]*\{ cursor: url\("data:image\/svg\+xml,[^)]+"\) 4 2, pointer !important; \}/);
+  assert.match(css, /textarea, \[contenteditable="true"\] \{ cursor: url\("data:image\/svg\+xml,[^)]+"\) 4 2, text !important; \}/);
+  assert.equal(cursorPackCss([]), '');
+});
+
+test('catálogo contém os itens curados do VThemes + os 16 Temas de catalog/themes', async () => {
   const catalog = JSON.parse(await readFile(path.join(root, 'catalog/store.json'), 'utf8'));
-  const lines = (await readFile(path.join(root, 'catalog/sources/vsthemes.txt'), 'utf8'))
+  const curated = (await readFile(path.join(root, 'catalog/sources/curated.txt'), 'utf8'))
     .split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
-  const urls = new Set(lines.map((l) => l.split(';').map((s) => s.trim())[2]));
-  assert.equal(urls.size, 58);
+  const urls = new Set(curated);
+  assert.equal(urls.size, 53);
 
   const manifest = JSON.parse(await readFile(path.join(root, 'catalog/themes/manifest.json'), 'utf8'));
   assert.equal(manifest.themes.length, 16);
@@ -116,8 +130,17 @@ test('catálogo contém os 58 itens VThemes + os 16 Temas públicos de catalog/t
   assert.equal(siteThemes.length, manifest.themes.length);
   assert.equal(catalog.items.length, urls.size + manifest.themes.length);
   for (const item of vsthemes) {
-    assert.equal(item.installable, false);
     assert.ok(urls.has(item.sourceUrl), `URL fora da lista: ${item.sourceUrl}`);
+    assert.ok(item.previewImage, `item VThemes sem banner: ${item.id}`);
+    if (item.kind === 'cursor') {
+      assert.ok(item.cursor.pack.length >= 10, `pack incompleto: ${item.id}`);
+    } else if (item.code) {
+      assert.equal(item.installable, true);
+      assert.ok(item.originalCode, `original não preservado: ${item.id}`);
+      assert.doesNotMatch(item.code, /@import/i);
+    } else {
+      assert.equal(item.needsFinish, true, `item sem CSS deveria precisar finalizar: ${item.id}`);
+    }
   }
   for (const item of siteThemes) {
     assert.equal(item.source, 'repo');
@@ -140,23 +163,24 @@ test('catálogo contém os 58 itens VThemes + os 16 Temas públicos de catalog/t
   }
   assert.equal(catalog.counts.total, catalog.items.length);
   assert.equal(catalog.counts.siteThemes, 16);
-  assert.equal(catalog.counts.vsthemes, 58);
-  const withBanner = siteThemes.filter((i) => i.previewImage);
-  assert.ok(withBanner.length >= 10, `poucos Temas com banner de imagem: ${withBanner.length}`);
-  assert.match(siteThemes.find((i) => i.slug === 'discord-xibata').previewImage, /Sailing%20Through%20Starlit%20Dreams\.webp$/);
+  assert.equal(catalog.counts.vsthemes, 53);
+  assert.equal(catalog.counts.cursors, 16);
+  const withBanner = vsthemes.filter((i) => i.previewImage);
+  assert.equal(withBanner.length, vsthemes.length, 'todo item importado precisa de banner');
+  assert.match(siteThemes.find((i) => i.slug === 'discord-xibata').previewImage, /hu-tao\.jpg$/);
   const publicPosts = siteThemes.filter((i) => i.publicPost);
-  assert.equal(publicPosts.length, 1, 'a área Temas públicos deve ter só o post do Discord do xibata');
+  assert.equal(publicPosts.length, 1, 'a área Temas públicos deve ter só o post do Hu Tao × Discord');
   assert.equal(publicPosts[0].slug, 'discord-xibata');
   assert.equal(publicPosts[0].publicName, 'xibata do ander');
 });
 
-test('Discord do xibata é o CSS padrão: 11 variáveis @advanced e tokens resolvidos', async () => {
+test('Discord Hu Tao é o CSS padrão: 11 variáveis @advanced e tokens resolvidos', async () => {
   const catalog = JSON.parse(await readFile(path.join(root, 'catalog/store.json'), 'utf8'));
   const item = catalog.items.find((i) => i.id === 'site-theme:discord-xibata');
   assert.ok(item, 'tema padrão ausente');
   const { meta, vars } = parseMetadata(item.code);
-  assert.equal(meta.name, 'Discord do xibata');
-  assert.equal(meta.author, 'xibata do ander');
+  assert.equal(meta.name, 'Hu Tao × Discord');
+  assert.match(meta.author, /maykotto/i);
   const names = vars.map((v) => `${v.name}:${v.type}`);
   for (const want of ['bg:select', 'bg-custom:text', 'bg-overlay:color', 'bg-blur:select', 'bg-bright:select', 'popupcolor:color', 'themecolor:color', 'icon:select', 'icon-custom:text', 'top-bar:select', 'font:select']) {
     assert.ok(names.includes(want), `variável ausente: ${want}`);
@@ -164,10 +188,11 @@ test('Discord do xibata é o CSS padrão: 11 variáveis @advanced e tokens resol
   const def = compileForUrl(item.code, 'https://exemplo.com/', {});
   assert.equal(def.matched, true);
   assert.doesNotMatch(def.css, /\/\*\[\[/);
-  assert.match(def.css, /Sailing%20Through%20Starlit%20Dreams\.webp/);
-  assert.match(def.css, /Xyd0svE\.png/);
-  assert.match(def.css, /rgba\(30, 30, 30, \.8\)/);
-  assert.match(def.css, /#487572/);
+  assert.match(def.css, /vsthemes\.org\/uploads\/posts\/2023-05\/1685472189_image\.webp/);
+  assert.match(def.css, /v8zScXl\.png/);
+  assert.match(def.css, /rgba\(20, 8, 10, \.86\)/);
+  assert.match(def.css, /#b51930/);
+  assert.match(def.css, /border-radius: var\(--hu-round\)/);
   const custom = compileForUrl(item.code, 'https://exemplo.com/', {
     bg: 'https://meu.site/fundo.png', 'bg-custom': 'https://meu.site/fundo.png', 'bg-overlay': '#11223380',
     'bg-blur': 'backdrop-filter: blur(5px);', 'bg-bright': 'filter: brightness(100%);',

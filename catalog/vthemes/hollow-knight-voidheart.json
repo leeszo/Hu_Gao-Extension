@@ -1,0 +1,15 @@
+{
+  "id": "vsthemes:28192-hollow-knight-voidheart",
+  "kind": "discord-skin",
+  "group": "Discord",
+  "name": "Hollow Knight Voidheart",
+  "slug": "hollow-knight-voidheart",
+  "numId": "28192",
+  "sourceUrl": "https://vsthemes.org/en/skins/discord/28192-hollow-knight-voidheart.html",
+  "source": "vsthemes",
+  "domain": "discord.com",
+  "previewImage": "Backgrounds/VThemes/hollow-knight-voidheart.webp",
+  "hasCss": false,
+  "originalFile": "catalog/vthemes/original/hollow-knight-voidheart.css",
+  "installable": false
+}

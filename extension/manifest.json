@@ -1,18 +1,18 @@
 {
   "manifest_version": 3,
-  "name": "Looni Extension",
-  "short_name": "Looni",
+  "name": "Hu Gao Extension",
+  "short_name": "Hu Gao",
   "version": "2.5.0",
-  "description": "Looni Extension: estilos CSS por site, variáveis visuais, Font, cursor packs com escopo global ou por site, loja VThemes, Temas públicos, app completo embutido e editor ao vivo. Aparência AMOLED Hu Tao e Discord do xibata como CSS padrão.",
+  "description": "Hu Gao Extension: estilos CSS por site, variáveis visuais, Font, cursor packs com escopo global ou por site, loja VThemes, Temas públicos, app completo embutido e editor ao vivo. Aparência AMOLED Hu Tao e Hu Tao × Discord como CSS padrão.",
   "permissions": ["storage", "tabs", "scripting"],
   "host_permissions": ["<all_urls>"],
   "web_accessible_resources": [
-    { "resources": ["Backgrounds/Videos/hu-tao.svg", "assets/hutao-icon.png"], "matches": ["<all_urls>"] }
+    { "resources": ["Backgrounds/Videos/hu-tao.jpg", "assets/hutao-home.png"], "matches": ["<all_urls>"] }
   ],
   "background": { "service_worker": "background.js", "type": "module" },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Looni",
+    "default_title": "Hu Gao",
     "default_icon": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
   },
   "options_page": "options.html",

@@ -1,28 +1,31 @@
 /* ==UserStyle==
-@name         Discord do xibata
-@namespace    looni-extension
-@author       xibata do ander
-@version      3.1.0
-@description  Tema AMOLED para Discord com wallpaper em camadas, painéis transparentes, pop-ups em vidro, cor de tema, ícone do home, top bar e fonte configuráveis. Base do CSS padrão do Looni Extension, melhorada com fallbacks e mais variáveis do Discord.
-@license      Uso livre no repositório
+@name         Hu Tao × Discord
+@namespace    hugao-extension
+@author       Hu Tao CSS: maykotto (VThemes) · adaptação: Hu Gao Extension
+@version      4.0.0
+@description  Tema Hu Tao para Discord: fundo com a arte do VThemes, janela flutuante arredondada, painéis de vidro tintado, pop-ups, ícone do home, top bar e fonte configuráveis. Base do CSS padrão da Hu Gao Extension.
+@license      Hu Tao CSS original: VThemes (maykotto). Adaptação: uso livre no repositório.
 @preprocessor uso
 
 @advanced dropdown bg "Background" {
-	bg-meu      "Sailing Dreams (Padrão)"  <<<EOT https://raw.githubusercontent.com/leeszo/Stylus-Themes-Websites/main/Backgrounds/Videos/Sailing%20Through%20Starlit%20Dreams.webp EOT;
-	bg-custom   "Custom 🖼️"                <<<EOT /*[[bg-custom]]*\/ EOT;
+	bg-hu-tao   "Hu Tao (Padrão)"         <<<EOT https://vsthemes.org/uploads/posts/2023-05/1685472189_image.webp EOT;
+	bg-custom   "Custom 🖼️"              <<<EOT /*[[bg-custom]]*\/ EOT;
 }
-@advanced text   bg-custom   "Custom Background"          "https://i.imgur.com/example.jpg"
-@advanced color  bg-overlay  "Background Overlay (Filtro)" #00000040
+@advanced text   bg-custom   "Custom Background"         "https://i.imgur.com/example.jpg"
+@advanced color  bg-overlay  "Background Overlay (Filtro)" #1a070b59
 @advanced dropdown bg-blur "Background Blur" {
 	blur-off  "Sem Blur*"    <<<EOT EOT;
+	blur-4    "4px"         <<<EOT backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); EOT;
+	blur-10   "10px"        <<<EOT backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); EOT;
+	blur-20   "20px"        <<<EOT backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); EOT;
 }
 @advanced dropdown bg-bright "Brilho da Imagem" {
 	bright-110 "Melhorado*"   <<<EOT filter: brightness(110%) saturate(1.06) contrast(1.04); EOT;
 }
-@advanced color  popupcolor "Pop-up Color"  rgba(30, 30, 30, .8)
-@advanced color  themecolor "Theme Color"   #487572
+@advanced color  popupcolor "Pop-up Color"  rgba(20, 8, 10, .86)
+@advanced color  themecolor "Theme Color"   #b51930
 @advanced dropdown icon "Discord Icon" {
-	i-default   "Default*"        <<<EOT https://i.imgur.com/Xyd0svE.png EOT;
+	i-default   "Default*"        <<<EOT https://i.imgur.com/v8zScXl.png EOT;
 	i-custom    "Custom 🖼️"       <<<EOT /*[[icon-custom]]*\/ EOT;
 }
 @advanced text   icon-custom "Custom Icon" "https://i.imgur.com/example.jpg"
@@ -39,13 +42,14 @@
 ==/UserStyle== */
 
 /* =====================================================================
-   Looni Extension // Temas públicos — Discord do xibata
-   Base: UserStyle "Discord do xibata" (xibata do ander), adaptado para
-   UserCSS global (sem restrição de domínio) e melhorado com:
-   - wallpaper em camadas (html::before) + overlay/blur (html::after);
-   - AMOLED puro (#000) com painéis transparentes;
-   - fallbacks de cor e mais variáveis do Discord;
-   - simulador do app (.d-home) e regras de pop-up.
+   Hu Gao Extension // Hu Tao × Discord
+   Base: CSS "Hu Tao" do VThemes (https://vsthemes.org/en/skins/discord/67117-css-hu-tao.html)
+   por maykotto, que usa Frosted Glass + Radial Status + Horizontal Server List.
+   Migrado para UserCSS com variáveis e melhorado:
+   - wallpaper em camadas (html::before) + gradiente/tinta do tema (html::after);
+   - janela flutuante com padding e cantos arredondados (25px), como o original;
+   - colunas com brilho próprio (serverlist, esquerda, meio, direita);
+   - pop-ups em vidro, ícone do home, top bar, fonte e simulador do app.
    ===================================================================== */
 
 :root {
@@ -54,8 +58,16 @@
 	--theme-color-text: color-mix(in hsl, var(--theme-color), white 50%);
 	--style-font: "/*[[font]]*/";
 	--surface-color: rgba(0, 0, 0, .5);
-	--theme-overlay: /*[[bg-overlay]]*/;
-	--theme-bg: url("/*[[bg]]*/");
+	--hu-overlay: /*[[bg-overlay]]*/;
+	--hu-bg: url("/*[[bg]]*/");
+	--hu-pad: 13px;
+	--hu-round: 25px;
+	--hu-gradient: linear-gradient(185deg, rgba(54, 29, 29, .62), rgba(181, 25, 48, .34));
+	--hu-tint: rgba(255, 51, 159, .05);
+	--hu-serverlist: rgba(0, 0, 0, .48);
+	--hu-left: rgba(0, 0, 0, .70);
+	--hu-middle: rgba(0, 0, 0, .30);
+	--hu-right: rgba(0, 0, 0, .44);
 }
 .theme-light {
 	--theme-color-text: var(--theme-color);
@@ -71,7 +83,7 @@ html::before {
 	inset: -16px;
 	z-index: -2;
 	pointer-events: none;
-	background: #000 var(--theme-bg) center center / cover no-repeat !important;
+	background: #000 var(--hu-bg) center center / cover no-repeat !important;
 	/*[[bg-bright]]*/
 }
 html::after {
@@ -80,7 +92,7 @@ html::after {
 	inset: 0;
 	z-index: -1;
 	pointer-events: none;
-	background: var(--theme-overlay) !important;
+	background: var(--hu-gradient), var(--hu-tint), var(--hu-overlay) !important;
 	/*[[bg-blur]]*/
 }
 body {
@@ -89,19 +101,39 @@ body {
 	background: transparent !important;
 	--font-primary: var(--style-font), "gg sans", "Noto Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
 	--font-display: var(--style-font), "gg sans", "Noto Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+	color: #f6ecec;
 }
 
+/*////////////// JANELA FLUTUANTE (Frosted Glass) //////////////*/
+#app-mount .layer__960e4,
+#app-mount .app_a01fb1 {
+	top: var(--hu-pad);
+	right: var(--hu-pad);
+	bottom: var(--hu-pad);
+	left: var(--hu-pad);
+	padding-top: 0;
+	overflow: hidden;
+	border-radius: var(--hu-round);
+}
+#app-mount .bg__960e4 {
+	background: transparent !important;
+}
+#app-mount .bg__960e4::before {
+	content: none !important;
+}
+
+/*////////////// PAINÉIS //////////////*/
 .theme-light,
 .theme-dark,
 .theme-darker,
 .theme-darkest {
-	/*////////////// BACKGROUND COLORS //////////////*/
 	--background-base-low: transparent;
 	--background-base-lower: transparent;
 	--background-base-lowest: transparent;
 	--chat-background-default: transparent;
 	--background-primary: transparent;
-	--background-secondary: transparent;
+	--background-secondary: rgba(0, 0, 0, .3);
+	--background-secondary-alt: transparent;
 	--background-tertiary: transparent;
 	--bg-surface-overlay: var(--popup-color);
 	--bg-surface-raised: var(--popup-color);
@@ -113,23 +145,39 @@ body {
 	--background-surface-higher: var(--popup-color);
 
 	/*////////////// THEME COLOR //////////////*/
-	/* buttons */
 	--control-primary-background-default: var(--theme-color);
 	--control-primary-background-hover: color-mix(in hsl, var(--theme-color), black 25%);
 	--spoiler-hidden-background: var(--theme-color);
 	--spoiler-hidden-background-hover: color-mix(in hsl, var(--theme-color), black 30%);
 	--radio-background-selected-default: var(--theme-color);
-
-	/* misc */
 	--background-brand: var(--theme-color);
 	--background-feedback-notification: var(--theme-color);
 	--brand-500: var(--theme-color);
 	--input-border-active: var(--theme-color);
-
-	/* text */
 	--text-link: var(--theme-color-text) !important;
 	--brand-360: var(--theme-color-text) !important;
 	--text-brand: var(--theme-color-text) !important;
+}
+
+/* colunas com brilho próprio, como no CSS original */
+nav[class*="guilds_"] {
+	background: transparent !important;
+}
+nav[class*="guilds_"] div[class*="tree_"] {
+	background-color: var(--hu-serverlist) !important;
+}
+div[class*="sidebar_"] {
+	background: var(--hu-left) !important;
+}
+main[class*="chat_"],
+div[class*="chatContent_"] {
+	background: var(--hu-middle) !important;
+}
+aside[class*="membersWrap"] {
+	background: var(--hu-right) !important;
+}
+div[class*="container_"] header[class*="header_"] {
+	background: transparent !important;
 }
 
 /* fallback para navegadores sem color-mix */
@@ -139,10 +187,10 @@ body {
 
 /*////////////// TEXT //////////////*/
 body {
-	color: #f4f2e9;
+	color: #f6ecec;
 }
 
-/*////////////// DISCORD DM LOGO //////////////*/
+/*////////////// DISCORD HOME ICON //////////////*/
 div[data-list-item-id="guildsnav___home"] svg {
 	opacity: 0;
 }
@@ -152,28 +200,16 @@ div[data-list-item-id="guildsnav___home"] div {
 	background-image: url("/*[[icon]]*/");
 }
 
-/* simulador do app */
-.d-home {
-	background: var(--theme-color) !important;
-}
-.d-home div {
-	background-size: cover !important;
-	background-position: center !important;
-	background-image: url("/*[[icon]]*/") !important;
-}
-
 /*////////////// SHOW/HIDE TOP BAR //////////////*/
 /*[[top-bar]]*/
 
 /*////////////// MISC //////////////*/
-/* theme color */
 ::selection {
 	background: var(--theme-color);
 	color: #fff;
 	text-shadow: 2px 2px 3px rgba(0, 0, 0, .3);
 }
 
-/* scrollbar */
 ::-webkit-scrollbar { width: 9px; height: 9px; }
 ::-webkit-scrollbar-track { background: #000 !important; }
 ::-webkit-scrollbar-thumb {
@@ -182,14 +218,13 @@ div[data-list-item-id="guildsnav___home"] div {
 	border: 2px solid #000;
 }
 
-/* pop-up backgrounds */
+/* pop-ups */
 div[data-mana-component="layer-modal"],
 section[aria-label="Application Launcher"],
 div[class^="topicsDropdown"],
 div[class^="chatTarget"] {
 	background: var(--popup-color) !important;
 }
-/* push summary divider above label */
 div[class^="summary"] {
 	padding-top: 1rem !important;
 }
@@ -203,4 +238,43 @@ input, textarea, select {
 input:focus, textarea:focus, select:focus {
 	border-color: var(--theme-color) !important;
 	box-shadow: 0 0 0 2px color-mix(in srgb, var(--theme-color) 35%, transparent) !important;
+}
+
+/* =====================================================================
+   Simulador do app (página Discord simulada)
+   ===================================================================== */
+.discord {
+	padding: var(--hu-pad);
+	gap: 0;
+}
+.d-guilds {
+	background: var(--hu-serverlist) !important;
+	border-radius: var(--hu-round) 0 0 var(--hu-round);
+}
+.d-channels {
+	background: var(--hu-left) !important;
+}
+.d-chat {
+	background: var(--hu-middle) !important;
+}
+.d-header {
+	background: rgba(0, 0, 0, .22) !important;
+}
+.d-input {
+	background: var(--popup-color) !important;
+}
+.d-home {
+	background: var(--theme-color) !important;
+}
+.d-home div {
+	background-size: cover !important;
+	background-position: center !important;
+	background-image: url("/*[[icon]]*/") !important;
+}
+.d-chan.active {
+	background: color-mix(in srgb, var(--theme-color) 35%, transparent) !important;
+	box-shadow: inset 2px 0 0 var(--theme-color) !important;
+}
+.d-user {
+	background: rgba(255, 255, 255, .05) !important;
 }

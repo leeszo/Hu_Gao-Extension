@@ -182,10 +182,145 @@ export const CURSOR_VISUALS = {
       over: `<path d="M20 20.5 l6.5 6.5 M26.5 20.5 l-6.5 6.5" stroke="#0c0a09" stroke-width="2" stroke-linecap="square"/>`,
     }),
   },
+  'bubblecore': {
+    hx: 4, hy: 2,
+    svg: arrow({
+      fill: '#ffe4f4', stroke: '#b04a86', sw: 1.8,
+      over: `<g stroke="#c25e9a" stroke-width=".9"><circle cx="22" cy="21" r="3.4" fill="#ffc2e6"/><circle cx="26.4" cy="25.2" r="2.6" fill="#f9a8d4"/><circle cx="19.4" cy="26" r="2" fill="#fbcfe8"/></g><circle cx="21.2" cy="20.2" r=".9" fill="#fff"/>`,
+    }),
+  },
+  'castorice': {
+    hx: 4, hy: 2,
+    svg: arrow({
+      fill: 'url(#cas)', stroke: '#2b1240', sw: 1.8,
+      defs: `<defs><linearGradient id="cas" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5e6ff"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs>`,
+      over: `<path d="M23 20 c-4 -4 2 -7 4 -3 c2 4 -2 5 -4 3 z" fill="#c4b5fd" stroke="#4c1d95" stroke-width=".8"/><path d="M25 27 c-3 -1 -4 -4 -1 -6 c3 1 3 4 1 6 z" fill="#a78bfa" stroke="#4c1d95" stroke-width=".8"/><circle cx="24.6" cy="23.6" r="1" fill="#fde68a"/>`,
+    }),
+  },
+  'fu-hua-honkai-impact': {
+    hx: 4, hy: 2,
+    svg: arrow({
+      fill: '#fff1f1', stroke: '#8c1c24', sw: 1.8,
+      over: `<path d="M23 26 c-5 -2 -6 -8 -1 -11 c1 3 4 3 4 6 c2 -2 2 -4 1 -6 c5 4 4 9 -4 11 z" fill="#f97316" stroke="#9a1b1b" stroke-width=".9"/><path d="M22.8 24.8 c-2 -1 -1.6 -4 .2 -5.4 c.6 1.8 2 2 1.6 3.6 c-.2 1 -1 1.6 -1.8 1.8 z" fill="#fde047"/>`,
+    }),
+  },
+  'furina-genshin-impact': {
+    hx: 4, hy: 2,
+    svg: arrow({
+      fill: '#eef6ff', stroke: '#1e3a8a', sw: 1.8,
+      over: `<path d="M23 25.5 c-3 -3 -3 -7 1 -9 c4 2 4 6 1 9 z" fill="#60a5fa" stroke="#1e40af" stroke-width=".8"/><path d="M24 17.5 l3 -2.5 -1 3.2 z" fill="#dbeafe" stroke="#1e40af" stroke-width=".7"/><circle cx="23.8" cy="22.4" r=".9" fill="#f8fafc"/>`,
+    }),
+  },
+  'ketro-v2': {
+    hx: 4, hy: 2,
+    svg: arrow({
+      fill: '#0b0b0c', stroke: '#e5e7eb', sw: 1.4,
+      over: `<path d="M21 21 h7 M21 24 h7 M21 27 h5" stroke="#e5e7eb" stroke-width="1.2" stroke-linecap="round"/><path d="M24.5 19.5 l2.5 2.5 -2.5 2.5" fill="none" stroke="#f97316" stroke-width="1.2"/>`,
+    }),
+  },
+  'minecraft-cursore': {
+    hx: 4, hy: 2,
+    svg: arrow({
+      fill: '#8b5a2b', stroke: '#1f2937', sw: 2,
+      over: `<rect x="19" y="19" width="5" height="5" fill="#3f7d20"/><rect x="24" y="19" width="5" height="5" fill="#4f9a2a"/><rect x="19" y="24" width="5" height="5" fill="#6b4226"/><rect x="24" y="24" width="5" height="5" fill="#8b5a2b"/><rect x="20.5" y="20.5" width="2" height="2" fill="#7ec850"/>`,
+    }),
+  },
+  'osage-chan': {
+    hx: 4, hy: 2,
+    svg: arrow({
+      fill: '#f8fafc', stroke: '#111827', sw: 1.8,
+      over: `<path d="M19.5 24 c0 -4 4 -6 7 -3.4 c2.6 2.2 .8 6.6 -3 6.4 c-2 -.1 -4 -1.2 -4 -3 z" fill="#f1f5f9" stroke="#111827" stroke-width=".8"/><circle cx="23" cy="23.8" r=".8" fill="#111827"/><circle cx="25.8" cy="23.8" r=".8" fill="#111827"/><path d="M24 26 q.8 .7 1.6 0" stroke="#111827" stroke-width=".7" fill="none"/><path d="M21.5 19.5 l1.5 -2 1.5 2 z" fill="#ef4444"/>`,
+    }),
+  },
+  'purple-neon-glass': {
+    hx: 4, hy: 2,
+    svg: arrow({
+      fill: 'url(#pneon)', stroke: '#f0abfc', sw: 1.4,
+      defs: `<defs><linearGradient id="pneon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a855f7" stop-opacity=".85"/><stop offset="1" stop-color="#22d3ee" stop-opacity=".6"/></linearGradient></defs>`,
+      over: `<rect x="20" y="20" width="7" height="7" rx="1.4" fill="rgba(168,85,247,.25)" stroke="#e879f9" stroke-width="1"/><path d="M22 22 h3 M22 24.5 h3" stroke="#f5d0fe" stroke-width=".9"/>`,
+    }),
+  },
+  'rainbow-unicorn': {
+    hx: 4, hy: 2,
+    svg: arrow({
+      fill: 'url(#rb)', stroke: '#7c3aed', sw: 1.6,
+      defs: `<defs><linearGradient id="rb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f472b6"/><stop offset=".5" stop-color="#fde047"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>`,
+      over: `<path d="M23 18 l1.4 4 h4.2 l-3.4 2.6 1.3 4.2 -3.5 -2.6 -3.5 2.6 1.3 -4.2 -3.4 -2.6 h4.2 z" fill="#fff" stroke="#a855f7" stroke-width=".8"/><path d="M23 18 l1.4 4 h-2.8 z" fill="#fde047"/>`,
+    }),
+  },
+  'rimuru-tempest-slime': {
+    hx: 4, hy: 2,
+    svg: arrow({
+      fill: 'url(#rim)', stroke: '#0c4a6e', sw: 1.8,
+      defs: `<defs><linearGradient id="rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bae6fd"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs>`,
+      over: `<path d="M18.5 24 c0 -5 5 -7.5 9 -5 c3 2 1.8 7.4 -2.6 7.6 c-3 .1 -6.4 -1 -6.4 -2.6 z" fill="#38bdf8" stroke="#0c4a6e" stroke-width=".9"/><circle cx="22.4" cy="23.2" r=".9" fill="#0c4a6e"/><circle cx="26" cy="23.2" r=".9" fill="#0c4a6e"/><path d="M23.4 25.4 q.9 .8 1.8 0" stroke="#0c4a6e" stroke-width=".7" fill="none"/>`,
+    }),
+  },
+  'windows-11-cursors-concept': {
+    hx: 4, hy: 2,
+    svg: arrow({
+      fill: '#ffffff', stroke: '#1f2937', sw: 1.7,
+      under: `<path d="${P}" fill="#2563eb" opacity=".35" transform="translate(1.4 1.4)"/>`,
+      over: `<circle cx="24" cy="24" r="3.2" fill="#3b82f6" stroke="#dbeafe" stroke-width="1.1"/><path d="M22.6 24 h2.8 M24 22.6 v2.8" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/>`,
+    }),
+  },
 };
 
 export function cursorVisualFor(slug) {
   const visual = CURSOR_VISUALS[slug];
   if (!visual) throw new Error(`sem visual de cursor para o slug: ${slug}`);
   return { svg: visual.svg, hx: visual.hx, hy: visual.hy };
+}
+
+// ---------------------------------------------------------------------
+// Pack completo: o mesmo cursor do pack em todos os estados do CSS
+// (normal, link, texto, ocupado, precisão, redimensionar…). O banner da
+// loja mostra o pack inteiro e a instalação aplica cada estado.
+// ---------------------------------------------------------------------
+const GLYPHS = {
+  pointer: '<path d="M4 3 v6.2 l1.8-1.6 1.2 2.8 1.5-.6-1.2-2.8 2.4-.2z" fill="#fff"/>',
+  text: '<path d="M3.6 3 h4.8 M6 3 v6 M3.6 9 h4.8" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/>',
+  wait: '<path d="M3.6 3 h4.8 M3.6 9 h4.8 M4.1 3 c0 2.2 3.8 2.4 3.8 6 M7.9 3 c0 2.2-3.8 2.4-3.8 6" fill="none" stroke="#fff" stroke-width=".9" stroke-linejoin="round"/>',
+  progress: '<path d="M6 2.2 a3.8 3.8 0 1 0 3.8 3.8" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/>',
+  crosshair: '<circle cx="6" cy="6" r="2.3" fill="none" stroke="#fff" stroke-width=".9"/><path d="M6 1.2 v1.8 M6 9 v1.8 M1.2 6 h1.8 M9 6 h1.8" stroke="#fff" stroke-width=".9"/>',
+  move: '<path d="M6 1.4 l1.6 1.6 M6 1.4 l-1.6 1.6 M6 10.6 l1.6-1.6 M6 10.6 l-1.6-1.6 M1.4 6 l1.6-1.6 M1.4 6 l1.6 1.6 M10.6 6 l-1.6-1.6 M10.6 6 l-1.6 1.6" fill="none" stroke="#fff" stroke-width=".9"/>',
+  ns: '<path d="M6 1.6 l1.5 1.7 M6 1.6 l-1.5 1.7 M6 10.4 l1.5-1.7 M6 10.4 l-1.5-1.7 M6 2 v8" fill="none" stroke="#fff" stroke-width=".9"/>',
+  ew: '<path d="M1.6 6 l1.7 1.5 M1.6 6 l1.7-1.5 M10.4 6 l-1.7 1.5 M10.4 6 l-1.7-1.5 M2 6 h8" fill="none" stroke="#fff" stroke-width=".9"/>',
+  nwse: '<path d="M2 2 h2.2 M2 2 v2.2 M10 10 h-2.2 M10 10 v-2.2 M3 3 l6 6" fill="none" stroke="#fff" stroke-width=".9"/>',
+  nesw: '<path d="M10 2 h-2.2 M10 2 v2.2 M2 10 h2.2 M2 10 v-2.2 M9 3 l-6 6" fill="none" stroke="#fff" stroke-width=".9"/>',
+  'not-allowed': '<circle cx="6" cy="6" r="3.8" fill="none" stroke="#fff" stroke-width=".9"/><path d="M3.3 8.7 L8.7 3.3" stroke="#fff" stroke-width=".9"/>',
+  help: '<text x="6" y="8.8" text-anchor="middle" font-size="7.4" font-family="Segoe UI, Arial, sans-serif" font-weight="700" fill="#fff">?</text>',
+};
+
+export const CURSOR_STATES = [
+  ['default', 'Normal', 'auto'],
+  ['pointer', 'Link', 'pointer'],
+  ['text', 'Texto', 'text'],
+  ['wait', 'Ocupado', 'wait'],
+  ['progress', 'Carregando', 'progress'],
+  ['crosshair', 'Precisão', 'crosshair'],
+  ['move', 'Mover', 'move'],
+  ['ns', 'Vertical', 'ns-resize'],
+  ['ew', 'Horizontal', 'ew-resize'],
+  ['nwse', 'Diagonal', 'nwse-resize'],
+  ['nesw', 'Diagonal 2', 'nesw-resize'],
+  ['not-allowed', 'Proibido', 'not-allowed'],
+  ['help', 'Ajuda', 'help'],
+];
+
+function badge(glyph, color) {
+  return `<g transform="translate(17 17)"><circle cx="6" cy="6" r="5.6" fill="rgba(6,3,4,.72)" stroke="${color}" stroke-width="1"/>${GLYPHS[glyph] || ''}</g>`;
+}
+
+export function cursorPackFor(slug) {
+  const base = cursorVisualFor(slug);
+  const color = (base.svg.match(/(?:fill|stroke)="(#[0-9a-f]{3,8})"/i) || [])[1] || '#d2452a';
+  return CURSOR_STATES.map(([state, label, css]) => ({
+    state,
+    label,
+    css,
+    hx: base.hx,
+    hy: base.hy,
+    svg: state === 'default' ? base.svg : base.svg.replace(/<\/svg>\s*$/, badge(state, color) + '</svg>'),
+  }));
 }

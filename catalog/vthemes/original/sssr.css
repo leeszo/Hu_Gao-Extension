@@ -1,0 +1,27 @@
+/**
+ * @name Soviet Union Anime
+ * @author Request
+ * @version auto updates
+ * @description Theme was created in generator https://vsthemes.org/generator/
+ * @source https://vsthemes.org/en/skins/discord/27052-sssr.html
+ * @authorLink https://vsthemes.org/user/Request/
+ * @authorId 2
+*/
+@import url(https://vsthemes.org/uploads/generator/client/BasicBackground.css);
+:root {
+    --transparencycolor: 48,0,0;
+    --transparencyalpha: 0.05;
+    --messagetransparency: 0.15;
+    --guildchanneltransparency: 0.2;
+    --memberlistransparency: 0;
+    --accentcolor: 148,0,0;
+    --background: url("https://vsthemes.org/uploads/posts/2021-02/1613936669_76e6ce29ed008a4c4e134b93ce12acb148e6ba20r1-1388-975v2_uhq.webp");
+    --backdrop: rgba(0,0,0,0.2);
+    --backgroundblur: 0px;
+    --popoutblur: 0px;
+    --backdropblur: 0px;
+    --version1_0_5:none;
+    --backgroundsize: cover;
+    --popoutsize: cover;
+    --backdropsize: cover;
+}

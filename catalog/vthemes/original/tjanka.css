@@ -1,0 +1,49 @@
+/**
+ * @name Anime
+ * @author Xasya
+ * @version ersion
+ * @description Тянка
+ * @authorLink https://dsc.bio/Xasya
+ * @authorId 629971688620163093
+ * (ru) spizdino vot tyt: https://vsthemes.org/pictures/anime/14000-dark-anime-girl.html
+*/
+@import url(https://nfld99.github.io/Better-Discord/Source_Code/Addons/Use_Fonts/DiscordFont.css);
+@import url(https://8xs4qxklp8.execute-api.us-east-2.amazonaws.com/release/gorawgit?giturl=/puckzxz/NotAnotherAnimeTheme/master/css/scsl.css);
+:root {
+    --background-image: url(https://i.ibb.co/fQMsk0D/1582033419-dark-anime-girl-vsthemes-ru-17.jpg);
+    --friends-icon: url(https://i.ibb.co/kx2mNcf/1582033419-dark-anime-girl-vsthemes-ru-27.jpg);
+    --friends-icon-position: top center;
+    --friends-icon-zoom: 350%;
+    --main-color: rgb(67, 181, 129); 
+    --main-transparency: rgba(0, 0, 0, 0.4);
+    --unread-server-animation: rainbow;
+    --hover-list-bg-color: rgba(255,255,255, .15);
+    --border-lines-color: hsla(0,0%,100%,.1);
+    --scroll-bar-color: rgba(255,255,255, .15);
+    --font-size: 16px;
+    --selected-text-voice-color: #f6f6f7;
+    --text-hover-color: #b9bbbe;
+    --voice-hover-color: #f6f6f7;
+    --unread-text-color: #dcddde;
+    --options-transparency: transparent;
+}
+.typeWindows-1za-n7 {
+    position:relative;
+}
+.wordmark-2iDDfm {
+    display:flex;
+    align-items:center;
+    padding:0 6px;
+    height:calc(100% + 4px);
+    top:-4px;
+    width:fit-content;
+    font-size:14px;
+    font-weight:600;
+    font-family: 'Discord';
+}
+.wordmark-2iDDfm > svg {
+    display:none;
+}
+.wordmark-2iDDfm:after {
+    content:'discord, by Xasya';
+}

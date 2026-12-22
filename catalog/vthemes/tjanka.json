@@ -1,0 +1,18 @@
+{
+  "id": "vsthemes:25483-tjanka",
+  "kind": "discord-skin",
+  "group": "Discord",
+  "name": "Tjanka",
+  "slug": "tjanka",
+  "numId": "25483",
+  "sourceUrl": "https://vsthemes.org/en/skins/discord/25483-tjanka.html",
+  "source": "vsthemes",
+  "domain": "discord.com",
+  "previewImage": "Backgrounds/VThemes/tjanka.webp",
+  "hasCss": true,
+  "originalFile": "catalog/vthemes/original/tjanka.css",
+  "installable": true,
+  "author": "Xasya",
+  "code": "/* ==UserStyle==\n@name         Tjanka\n@namespace    hugao-extension\n@author       Xasya\n@version      1.0.0\n@description  Тянка\n@license      Ver página original no VThemes\n@preprocessor uso\n\n@advanced text   bg     \"Background (URL)\" \"https://i.ibb.co/fQMsk0D/1582033419-dark-anime-girl-vsthemes-ru-17.jpg\"\n@advanced color  accent \"Accent\" \"#f6f6f7\"\n==/UserStyle== */\n\n/* Migrado do VThemes: https://vsthemes.org/en/skins/discord/25483-tjanka.html\n   Original preservado em catalog/vthemes/original/. A regra de layout do site\n   foi descartada; ficam cores, backgrounds, sombras e tipografia. */\n\n@-moz-document domain(\"discord.com\") {\n:root {\n  --background-image: url(/*[[bg]]*/);\n  --friends-icon: url(https://i.ibb.co/kx2mNcf/1582033419-dark-anime-girl-vsthemes-ru-27.jpg);\n  --friends-icon-position: top center;\n  --friends-icon-zoom: 350%;\n  --main-color: rgb(67, 181, 129);\n  --main-transparency: rgba(0, 0, 0, 0.4);\n  --unread-server-animation: rainbow;\n  --hover-list-bg-color: rgba(255,255,255, .15);\n  --border-lines-color: hsla(0,0%,100%,.1);\n  --scroll-bar-color: rgba(255,255,255, .15);\n  --font-size: 16px;\n  --selected-text-voice-color: #f6f6f7;\n  --text-hover-color: #b9bbbe;\n  --voice-hover-color: #f6f6f7;\n  --unread-text-color: #dcddde;\n  --options-transparency: transparent;\n}\n.wordmark-2iDDfm {\n  font-family: 'Discord';\n}\n\n  :root { --vst-accent: /*[[accent]]*/; }\n  a, [role=\"link\"], button[class*=\"link\"] { color: var(--vst-accent) !important; }\n  ::selection { background: var(--vst-accent) !important; color: #fff !important; }\n}\n",
+  "originalCode": "/**\n * @name Anime\n * @author Xasya\n * @version ersion\n * @description Тянка\n * @authorLink https://dsc.bio/Xasya\n * @authorId 629971688620163093\n * (ru) spizdino vot tyt: https://vsthemes.org/pictures/anime/14000-dark-anime-girl.html\n*/\n@import url(https://nfld99.github.io/Better-Discord/Source_Code/Addons/Use_Fonts/DiscordFont.css);\n@import url(https://8xs4qxklp8.execute-api.us-east-2.amazonaws.com/release/gorawgit?giturl=/puckzxz/NotAnotherAnimeTheme/master/css/scsl.css);\n:root {\n    --background-image: url(https://i.ibb.co/fQMsk0D/1582033419-dark-anime-girl-vsthemes-ru-17.jpg);\n    --friends-icon: url(https://i.ibb.co/kx2mNcf/1582033419-dark-anime-girl-vsthemes-ru-27.jpg);\n    --friends-icon-position: top center;\n    --friends-icon-zoom: 350%;\n    --main-color: rgb(67, 181, 129); \n    --main-transparency: rgba(0, 0, 0, 0.4);\n    --unread-server-animation: rainbow;\n    --hover-list-bg-color: rgba(255,255,255, .15);\n    --border-lines-color: hsla(0,0%,100%,.1);\n    --scroll-bar-color: rgba(255,255,255, .15);\n    --font-size: 16px;\n    --selected-text-voice-color: #f6f6f7;\n    --text-hover-color: #b9bbbe;\n    --voice-hover-color: #f6f6f7;\n    --unread-text-color: #dcddde;\n    --options-transparency: transparent;\n}\n.typeWindows-1za-n7 {\n    position:relative;\n}\n.wordmark-2iDDfm {\n    display:flex;\n    align-items:center;\n    padding:0 6px;\n    height:calc(100% + 4px);\n    top:-4px;\n    width:fit-content;\n    font-size:14px;\n    font-weight:600;\n    font-family: 'Discord';\n}\n.wordmark-2iDDfm > svg {\n    display:none;\n}\n.wordmark-2iDDfm:after {\n    content:'discord, by Xasya';\n}"
+}

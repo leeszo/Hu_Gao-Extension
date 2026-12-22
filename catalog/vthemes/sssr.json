@@ -1,0 +1,18 @@
+{
+  "id": "vsthemes:27052-sssr",
+  "kind": "discord-skin",
+  "group": "Discord",
+  "name": "SSSR",
+  "slug": "sssr",
+  "numId": "27052",
+  "sourceUrl": "https://vsthemes.org/en/skins/discord/27052-sssr.html",
+  "source": "vsthemes",
+  "domain": "discord.com",
+  "previewImage": "Backgrounds/VThemes/sssr.webp",
+  "hasCss": true,
+  "originalFile": "catalog/vthemes/original/sssr.css",
+  "installable": true,
+  "author": "Request",
+  "code": "/* ==UserStyle==\n@name         SSSR\n@namespace    hugao-extension\n@author       Request\n@version      1.0.0\n@description  Theme was created in generator https://vsthemes.org/generator/\n@license      Ver página original no VThemes\n@preprocessor uso\n\n@advanced text   bg     \"Background (URL)\" \"https://vsthemes.org/uploads/posts/2021-02/1613936669_76e6ce29ed008a4c4e134b93ce12acb148e6ba20r1-1388-975v2_uhq.webp\"\n@advanced color  accent \"Accent\" \"#b51930\"\n==/UserStyle== */\n\n/* Migrado do VThemes: https://vsthemes.org/en/skins/discord/27052-sssr.html\n   Original preservado em catalog/vthemes/original/. A regra de layout do site\n   foi descartada; ficam cores, backgrounds, sombras e tipografia. */\n\n@-moz-document domain(\"discord.com\") {\n:root {\n  --transparencycolor: 48,0,0;\n  --transparencyalpha: 0.05;\n  --messagetransparency: 0.15;\n  --guildchanneltransparency: 0.2;\n  --memberlistransparency: 0;\n  --accentcolor: 148,0,0;\n  --background: url(\"/*[[bg]]*/\");\n  --backdrop: rgba(0,0,0,0.2);\n  --backgroundblur: 0px;\n  --popoutblur: 0px;\n  --backdropblur: 0px;\n  --version1_0_5:none;\n  --backgroundsize: cover;\n  --popoutsize: cover;\n  --backdropsize: cover;\n}\n\n  :root { --vst-accent: /*[[accent]]*/; }\n  a, [role=\"link\"], button[class*=\"link\"] { color: var(--vst-accent) !important; }\n  ::selection { background: var(--vst-accent) !important; color: #fff !important; }\n}\n",
+  "originalCode": "/**\n * @name Soviet Union Anime\n * @author Request\n * @version auto updates\n * @description Theme was created in generator https://vsthemes.org/generator/\n * @source https://vsthemes.org/en/skins/discord/27052-sssr.html\n * @authorLink https://vsthemes.org/user/Request/\n * @authorId 2\n*/\n@import url(https://vsthemes.org/uploads/generator/client/BasicBackground.css);\n:root {\n    --transparencycolor: 48,0,0;\n    --transparencyalpha: 0.05;\n    --messagetransparency: 0.15;\n    --guildchanneltransparency: 0.2;\n    --memberlistransparency: 0;\n    --accentcolor: 148,0,0;\n    --background: url(\"https://vsthemes.org/uploads/posts/2021-02/1613936669_76e6ce29ed008a4c4e134b93ce12acb148e6ba20r1-1388-975v2_uhq.webp\");\n    --backdrop: rgba(0,0,0,0.2);\n    --backgroundblur: 0px;\n    --popoutblur: 0px;\n    --backdropblur: 0px;\n    --version1_0_5:none;\n    --backgroundsize: cover;\n    --popoutsize: cover;\n    --backdropsize: cover;\n}"
+}

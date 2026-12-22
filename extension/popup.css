@@ -5,8 +5,8 @@
   --line: #1e1e21;
   --text: #f4f2e9;
   --muted: #9a9a8f;
-  --accent: #d4ff3f;
-  --accent-2: #39f0ff;
+  --accent: #d2452a;
+  --accent-2: #f6a13a;
   --cut: 6px;
   --font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   --font-mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
@@ -18,11 +18,11 @@ body {
   width: 360px;
   min-height: 420px;
   background:
-    radial-gradient(100% 60% at 100% 0%, rgba(212, 255, 63, .08) 0%, transparent 55%),
-    linear-gradient(rgba(255, 255, 255, .02) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, .02) 1px, transparent 1px),
+    linear-gradient(185deg, rgba(54, 29, 29, .6), rgba(181, 25, 48, .25) 55%, rgba(7, 3, 4, .92)),
+    radial-gradient(90% 70% at 85% 8%, rgba(255, 51, 159, .16), transparent 60%),
+    url('Backgrounds/Videos/hu-tao.jpg') center / cover no-repeat,
     var(--bg);
-  background-size: auto, 22px 22px, 22px 22px, auto;
+  background-size: auto, auto, cover, auto;
   color: var(--text);
   font: 13px/1.4 var(--font-ui);
 }
@@ -47,7 +47,7 @@ body {
 .badge {
   flex: 0 0 auto;
   font-size: 10px; padding: 2px 7px; border-radius: 0;
-  background: rgba(212, 255, 63, .1); color: var(--accent); border: 1px solid rgba(212, 255, 63, .35);
+  background: rgba(210, 69, 42, .14); color: var(--accent); border: 1px solid rgba(246, 161, 58, .4);
 }
 .site-icon {
   width: 36px; height: 36px; border-radius: 10px; flex: 0 0 auto;
@@ -104,7 +104,7 @@ button.primary {
   padding: 10px; box-shadow: 0 0 22px -12px var(--accent);
 }
 button.ghost { background: transparent; padding: 6px 10px; font-size: 12px; }
-button.primary.add { background: #0d0e10; color: var(--accent-2); border: 1px solid rgba(57, 240, 255, .45); box-shadow: none; }
+button.primary.add { background: #0d0e10; color: var(--accent-2); border: 1px solid rgba(246, 161, 58, .45); box-shadow: none; }
 .row button { flex: 1; }
 
 /* ícones de sites + add site por URL */
@@ -123,7 +123,7 @@ button.primary.add { background: #0d0e10; color: var(--accent-2); border: 1px so
 .item .pop-ico { width: 24px; height: 24px; border-radius: 7px; }
 .item .pop-ico > b { font-size: 10px; }
 .item .pop-ico > img { padding: 3px; }
-button.primary.add { background: #0d0e10; color: var(--accent-2); border: 1px solid rgba(57, 240, 255, .45); box-shadow: none; }
+button.primary.add { background: #0d0e10; color: var(--accent-2); border: 1px solid rgba(246, 161, 58, .45); box-shadow: none; }
 
 .site-ico { border-radius: 0; clip-path: polygon(0 0, calc(100% - 4px) 0, 100% 4px, 100% 100%, 4px 100%, 0 calc(100% - 4px)); }
 .site-ico > b { color: #050506; text-shadow: none; }

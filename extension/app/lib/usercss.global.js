@@ -214,7 +214,7 @@ function compileForUrl(code, url, values = {}) {
 function normalizeUsercss(code, fallbackName = 'Novo estilo') {
   let out = (code || '').trim();
   if (!META_RE.test(out)) {
-    out = `/* ==UserStyle==\n@name         ${fallbackName}\n@namespace    looni-extension\n@version      1.0.0\n==/UserStyle== */\n\n${out}`;
+    out = `/* ==UserStyle==\n@name         ${fallbackName}\n@namespace    hugao-extension\n@version      1.0.0\n==/UserStyle== */\n\n${out}`;
   }
   return out + '\n';
 }
@@ -230,5 +230,32 @@ function cursorCss(dataUri, hotspot = '2 2') {
   ].join('\n');
 }
 
-window.UserCSS = { parseMetadata, parseBlocks, matchesUrl, applyVars, compileForUrl, normalizeUsercss, cursorCss };
+// Pack completo: aplica cada estado do cursor (normal, link, texto, ocupado,
+// precisão, mover, redimensionar, proibido, ajuda) no elemento certo.
+function cursorPackCss(pack, fallback = 'auto') {
+  if (!Array.isArray(pack) || !pack.length) return '';
+  const state = (id) => pack.find((s) => s.state === id);
+  const at = (s) => `url("data:image/svg+xml,${encodeURIComponent(s.svg)}") ${s.hx} ${s.hy}`;
+  const d = state('default') || pack[0];
+  const out = [`*, *::before, *::after { cursor: ${at(d)}, ${fallback} !important; }`];
+  const p = state('pointer');
+  if (p) out.push(`a, button, [role="button"], summary, label, select, input[type="checkbox"], input[type="radio"] { cursor: ${at(p)}, pointer !important; }`);
+  const t = state('text');
+  if (t) out.push(`input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, [contenteditable="true"] { cursor: ${at(t)}, text !important; }`);
+  const w = state('wait');
+  if (w) out.push(`[aria-busy="true"], .loading, progress { cursor: ${at(w)}, wait !important; }`);
+  const na = state('not-allowed');
+  if (na) out.push(`[disabled], :disabled, [aria-disabled="true"] { cursor: ${at(na)}, not-allowed !important; }`);
+  const mv = state('move');
+  if (mv) out.push(`[draggable="true"] { cursor: ${at(mv)}, move !important; }`);
+  const ch = state('crosshair');
+  if (ch) out.push(`img[usemap] { cursor: ${at(ch)}, crosshair !important; }`);
+  const ew = state('ew');
+  if (ew) out.push(`input[type="range"] { cursor: ${at(ew)}, ew-resize !important; }`);
+  const help = state('help');
+  if (help) out.push(`abbr[title], dfn[title] { cursor: ${at(help)}, help !important; }`);
+  return out.join('\n');
+}
+
+window.UserCSS = { parseMetadata, parseBlocks, matchesUrl, applyVars, compileForUrl, normalizeUsercss, cursorCss, cursorPackCss };
 })();

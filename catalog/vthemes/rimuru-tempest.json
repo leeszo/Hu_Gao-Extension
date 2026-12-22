@@ -1,0 +1,18 @@
+{
+  "id": "vsthemes:29780-rimuru-tempest",
+  "kind": "discord-skin",
+  "group": "Discord",
+  "name": "Rimuru Tempest",
+  "slug": "rimuru-tempest",
+  "numId": "29780",
+  "sourceUrl": "https://vsthemes.org/en/skins/discord/29780-rimuru-tempest.html",
+  "source": "vsthemes",
+  "domain": "discord.com",
+  "previewImage": "Backgrounds/VThemes/rimuru-tempest.webp",
+  "hasCss": true,
+  "originalFile": "catalog/vthemes/original/rimuru-tempest.css",
+  "installable": true,
+  "author": "Request",
+  "code": "/* ==UserStyle==\n@name         Rimuru Tempest\n@namespace    hugao-extension\n@author       Request\n@version      1.0.0\n@description  Theme was created in generator https://vsthemes.org/generator/\n@license      Ver página original no VThemes\n@preprocessor uso\n\n@advanced text   bg     \"Background (URL)\" \"https://vsthemes.org/uploads/posts/2021-03/1616867333_anm6009.webp\"\n@advanced color  accent \"Accent\" \"#b51930\"\n==/UserStyle== */\n\n/* Migrado do VThemes: https://vsthemes.org/en/skins/discord/29780-rimuru-tempest.html\n   Original preservado em catalog/vthemes/original/. A regra de layout do site\n   foi descartada; ficam cores, backgrounds, sombras e tipografia. */\n\n@-moz-document domain(\"discord.com\") {\n:root {\n  --transparencycolor: 6,32,54;\n  --transparencyalpha: 0.2;\n  --messagetransparency: 0.5;\n  --guildchanneltransparency: 0.3;\n  --memberlistransparency: 0.3;\n  --accentcolor: 38,151,255;\n  --background: url(\"/*[[bg]]*/\");\n  --backdrop: rgba(0,0,0,0.2);\n  --backgroundblur: 0px;\n  --popoutblur: 0px;\n  --backdropblur: 0px;\n  --version1_0_5:none;\n  --backgroundsize: cover;\n  --popoutsize: cover;\n  --backdropsize: cover;\n}\n\n  :root { --vst-accent: /*[[accent]]*/; }\n  a, [role=\"link\"], button[class*=\"link\"] { color: var(--vst-accent) !important; }\n  ::selection { background: var(--vst-accent) !important; color: #fff !important; }\n}\n",
+  "originalCode": "/**\n * @name Rimuru Tempest, blue version\n * @author Request\n * @version auto updates\n * @description Theme was created in generator https://vsthemes.org/generator/\n * @source https://vsthemes.org/en/skins/discord/29780-rimuru-tempest.html\n * @authorLink https://vsthemes.org/user/Request/\n * @authorId 2\n*/\n@import url(https://vsthemes.org/uploads/generator/client/BasicBackground.css);\n:root {\n    --transparencycolor: 6,32,54;\n    --transparencyalpha: 0.2;\n    --messagetransparency: 0.5;\n    --guildchanneltransparency: 0.3;\n    --memberlistransparency: 0.3;\n    --accentcolor: 38,151,255;\n    --background: url(\"https://vsthemes.org/uploads/posts/2021-03/1616867333_anm6009.webp\");\n    --backdrop: rgba(0,0,0,0.2);\n    --backgroundblur: 0px;\n    --popoutblur: 0px;\n    --backdropblur: 0px;\n    --version1_0_5:none;\n    --backgroundsize: cover;\n    --popoutsize: cover;\n    --backdropsize: cover;\n}"
+}

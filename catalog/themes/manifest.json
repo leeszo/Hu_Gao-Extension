@@ -89,8 +89,8 @@
     },
     {
       "slug": "discord-xibata",
-      "name": "Discord do xibata",
-      "description": "Tema padrão do Looni Extension: Discord com wallpaper Sailing Dreams, painéis transparentes, pop-ups em vidro, cor de tema, ícone do home, top bar e fonte configuráveis. Melhorado com fallbacks de cor, mais variáveis do Discord e suporte ao simulador do app.",
+      "name": "Hu Tao × Discord",
+      "description": "Tema padrão da Hu Gao Extension: Discord com a arte Hu Tao do VThemes, janela flutuante arredondada, painéis de vidro tintado, pop-ups, cor de tema, ícone do home, top bar e fonte configuráveis. O CSS original (maykotto) fica preservado; a versão migrada melhora fallbacks, variáveis e o simulador do app.",
       "author": "xibata do ander",
       "postedBy": "xibata do ander",
       "handle": "@xibata",
@@ -101,13 +101,14 @@
       "badge": "Padrão",
       "tags": [
         "discord",
+        "hu tao",
         "padrão",
         "wallpaper",
         "glass",
         "fonte",
         "ícone"
       ],
-      "version": "3.0.0",
+      "version": "4.0.0",
       "file": "discord-xibata.user.css",
       "originalFile": "Discord do xibata (UserCSS)",
       "originalScope": [

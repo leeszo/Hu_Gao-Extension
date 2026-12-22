@@ -1,0 +1,15 @@
+{
+  "id": "vsthemes:44374-silent-anime",
+  "kind": "telegram-skin",
+  "group": "Telegram",
+  "name": "Silent Anime",
+  "slug": "silent-anime",
+  "numId": "44374",
+  "sourceUrl": "https://vsthemes.org/en/skins/telegram/44374-silent-anime.html",
+  "source": "vsthemes",
+  "domain": "telegram.org",
+  "previewImage": "Backgrounds/VThemes/silent-anime.webp",
+  "hasCss": false,
+  "originalFile": "catalog/vthemes/original/silent-anime.css",
+  "installable": false
+}

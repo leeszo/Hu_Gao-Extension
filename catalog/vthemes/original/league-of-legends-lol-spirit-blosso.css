@@ -1,0 +1,27 @@
+/**
+ * @name League of Legends [LOL] : Spirit Blossom Ahri
+ * @author TereruNaYo
+ * @version auto updates
+ * @description Theme was created in generator https://vsthemes.org/generator/
+ * @source https://vsthemes.org/en/skins/discord/46141-league-of-legends-lol-spirit-blosso.html
+ * @authorLink https://vsthemes.org/user/TereruNaYo/
+ * @authorId 65141
+*/
+@import url(https://vsthemes.org/uploads/generator/client/BasicBackground.css);
+:root {
+    --transparencycolor: 0,0,0;
+    --transparencyalpha: 0.1;
+    --messagetransparency: 0.3;
+    --guildchanneltransparency: 0.35;
+    --memberlistransparency: 0.05;
+    --accentcolor: 238,128,211;
+    --background: url("https://vsthemes.org/uploads/posts/2021-11/1635947687_league-of-legends-lol-spirit-blossom-ahri-fantasy-fa-wallpaper-2880x1800_8.jpg");
+    --backdrop: rgba(0,0,0,0.2);
+    --backgroundblur: 0px;
+    --popoutblur: 0px;
+    --backdropblur: 0px;
+    --version1_0_5:none;
+    --backgroundsize: cover;
+    --popoutsize: cover;
+    --backdropsize: cover;
+}

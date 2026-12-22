@@ -5,23 +5,33 @@ const KEY = 'styles';
 const SETTINGS_KEY = 'settings';
 const SEED_VERSION_KEY = 'seedVersion';
 const SEED_FLAGS_KEY = 'seedFlags';
-const SEED_VERSION = 5;
+const SEED_VERSION = 6;
 const XIBATA_THEME_ID = 'site-theme:discord-xibata';
 const XIBATA_SEED_SOURCE = 'tema:' + XIBATA_THEME_ID;
 
-// Hu Tao como padrão da extensão (o CSS do catálogo continua intacto).
+// Hu Tao é a base visual da extensão (o CSS do catálogo continua intacto).
 function xibataSeedValues() {
-  const bg = chrome.runtime.getURL('Backgrounds/Videos/hu-tao.svg');
-  const icon = chrome.runtime.getURL('assets/hutao-icon.png');
+  const bg = chrome.runtime.getURL('Backgrounds/Videos/hu-tao.jpg');
+  const icon = chrome.runtime.getURL('assets/hutao-home.png');
   return {
     bg,
     'bg-custom': bg,
     icon,
     'icon-custom': icon,
-    themecolor: '#e2533f',
-    popupcolor: 'rgba(26, 10, 12, .86)',
-    'bg-overlay': '#14060a59',
+    themecolor: '#b51930',
+    popupcolor: 'rgba(20, 8, 10, .86)',
+    'bg-overlay': '#1a070b59',
   };
+}
+
+// Valores que eram só o padrão antigo (Sailing Dreams/Hu Tao v1): podem ser
+// substituídos no upgrade sem apagar personalizações reais do usuário.
+function isLegacySeedValues(values) {
+  if (!values || typeof values !== 'object') return false;
+  const bg = String(values.bg || '');
+  const icon = String(values.icon || '');
+  return /hu-tao\.svg$/.test(bg) || /hutao-icon\.png$/.test(icon)
+    || String(values.themecolor || '').toLowerCase() === '#e2533f';
 }
 const applied = new Map(); // tabId -> { key, css }
 const pending = new Map();
@@ -29,7 +39,7 @@ const pending = new Map();
 function templateForHost(host) {
   return `/* ==UserStyle==
 @name         Meu tema — ${host}
-@namespace    looni-extension
+@namespace    hugao-extension
 @version      1.0.0
 @description  Estilo personalizado para ${host}
 @var color    accent "Cor de destaque" #8b5cf6
@@ -102,7 +112,7 @@ function fontChunk(settings) {
   return `html, body, button, input, select, textarea, a { font-family: ${stack} !important; }`;
 }
 
-// A extensão instala uma única vez o CSS padrão "Discord do xibata" (seed v4),
+// A extensão instala uma única vez o CSS padrão "Hu Tao × Discord" (seed v6),
 // escopado para discord.com para não pintar wallpaper nos demais sites. Os
 // estilos padrão antigos gravados por versões anteriores são removidos,
 // preservando os estilos criados pelo usuário.
@@ -146,7 +156,7 @@ async function discordXibataSeed() {
       updatedAt: Date.now(),
     };
   } catch (e) {
-    console.warn('seed Discord do xibata falhou', e);
+    console.warn('seed Hu Tao × Discord falhou', e);
     return null;
   }
 }
@@ -168,7 +178,7 @@ async function seedIfEmpty() {
         ...prev,
         name: fresh.name,
         code: fresh.code,
-        values: Object.keys(prev.values || {}).length ? prev.values : fresh.values,
+        values: isLegacySeedValues(prev.values) || !Object.keys(prev.values || {}).length ? fresh.values : prev.values,
         updatedAt: Date.now(),
       };
     }

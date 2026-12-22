@@ -1,0 +1,15 @@
+{
+  "id": "vsthemes:70650-monolith",
+  "kind": "cursor",
+  "group": "Cursores",
+  "name": "Monolith",
+  "slug": "monolith",
+  "numId": "70650",
+  "sourceUrl": "https://vsthemes.org/en/cursors/black/70650-monolith.html",
+  "source": "vsthemes",
+  "domain": "",
+  "previewImage": "Backgrounds/VThemes/monolith.webp",
+  "hasCss": false,
+  "originalFile": "catalog/vthemes/original/monolith.css",
+  "installable": true
+}
