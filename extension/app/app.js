@@ -57,7 +57,7 @@ const catalogAsset = (p) => {
   if (!v) return '';
   return /^([a-z][a-z0-9+.-]*:|\/)/i.test(v) ? v : '../' + v;
 };
-const HUTAO_ICON_URL = new URL('../assets/hutao-home.png', location.href).href;
+const HUTAO_ICON_URL = new URL('../assets/hu-gao-face.png', location.href).href;
 
 /* =====================================================================
    Tema / Background / Cores / Ícone / Interface / Fonte
@@ -68,7 +68,7 @@ const HUTAO_ICON_URL = new URL('../assets/hutao-home.png', location.href).href;
 // Stylus) têm siteThemeId e valem para todos os sites. O padrão "Sailing
 // Dreams" aponta para o CSS do Hu Tao × Discord.
 const THEME_PRESETS = [
-  { id: 'hu-tao', name: 'Hu Tao (Padrão)', siteThemeId: 'site-theme:discord-xibata', asset: 'Videos/hu-tao.jpg', swatch: ['#1a070b', '#b51930', '#f6a13a'] },
+  { id: 'hu-tao', name: 'Hu Tao (Padrão)', siteThemeId: 'site-theme:discord-xibata', asset: 'Videos/hu-tao.jpg', swatch: ['#1a070b', '#eeb740', '#b51930'] },
   { id: 'sailing-dreams', name: 'Sailing Dreams', siteThemeId: 'site-theme:discord-xibata', asset: 'Videos/Sailing Through Starlit Dreams.webp', swatch: ['#071a2f', '#2f7fd1', '#f3d58c'] },
   { id: 'chatgpt', name: 'ChatGPT', siteThemeId: 'site-theme:chatgpt', asset: 'Videos/Love You.webp', swatch: ['#07231c', '#10a37f', '#8be9c4'] },
   { id: 'deepseek', name: 'DeepSeek', siteThemeId: 'site-theme:deepseek', asset: 'Videos/Finding Warmth in Silence.webp', swatch: ['#091a3a', '#2563eb', '#93c5fd'] },
@@ -123,9 +123,9 @@ const DEFAULT_THEME_CONFIG = {
   overlay: { enabled: true, color: '#1a070b', opacity: 35 },
   blur: 'none',
   brightness: 'enhanced',
-  popupColor: '#14080a',
-  popupOpacity: 86,
-  themeColor: '#b51930',
+  popupColor: '#180a0c',
+  popupOpacity: 88,
+  themeColor: '#eeb740',
   discordIcon: 'default',
   customIcon: HUTAO_ICON_URL,
   hideTopBar: false,
@@ -436,7 +436,7 @@ const state = {
   cursor: 'default',
   cursorFilter: 'all',
   customCursors: {},
-  appearance: { accent: 'acid', reduceMotion: false, layout: 'deck' },
+  appearance: { accent: 'hutao', reduceMotion: false, layout: 'deck' },
   favorites: { sites: [], themes: [] },
   publicLikes: [],
   customSites: [],
@@ -514,6 +514,7 @@ function themeMatchingUrl() {
 }
 
 const ACCENTS = [
+  ['hutao', 'Hu Gao', '#eeb740', '#b51930'],
   ['acid', 'Ácido', '#d4ff3f', '#39f0ff'],
   ['mint', 'Menta', '#00ffa3', '#3df5ff'],
   ['magenta', 'Magenta', '#ff2e88', '#b18cff'],
@@ -535,9 +536,9 @@ function loadState() {
     raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY) || 'null');
     if (raw) Object.assign(state, raw, { catalog: state.catalog });
   } catch {}
-  state.appearance = { accent: 'acid', reduceMotion: false, layout: 'deck', ...(state.appearance || {}) };
+  state.appearance = { accent: 'hutao', reduceMotion: false, layout: 'deck', ...(state.appearance || {}) };
   if (!ACCENTS.some(([id]) => id === state.appearance.accent)) state.appearance.accent = 'acid';
-  if (!['deck', 'compact', 'focus'].includes(state.appearance.layout)) state.appearance.layout = 'deck';
+  if (!['deck', 'compact', 'focus', 'hutao', 'hutao-stage'].includes(state.appearance.layout)) state.appearance.layout = 'deck';
   state.favorites = { sites: [], themes: [], ...(state.favorites || {}) };
   if (!Array.isArray(state.favorites.sites)) state.favorites.sites = [];
   if (!Array.isArray(state.favorites.themes)) state.favorites.themes = [];
@@ -566,14 +567,14 @@ function loadState() {
   }
   // Padrões antigos migram para a paleta Hu Tao atual, sem apagar customizações.
   if (state.themeConfig && typeof state.themeConfig === 'object') {
-    const legacyPopups = ['#000000:70', '#1e1e1e:80', '#1a0a0c:86'];
+    const legacyPopups = ['#000000:70', '#1e1e1e:80', '#1a0a0c:86', '#14080a:86'];
     const popKey = `${String(state.themeConfig.popupColor || '').toLowerCase()}:${Number(state.themeConfig.popupOpacity)}`;
     if (legacyPopups.includes(popKey)) {
-      state.themeConfig.popupColor = '#14080a';
-      state.themeConfig.popupOpacity = 86;
+      state.themeConfig.popupColor = '#180a0c';
+      state.themeConfig.popupOpacity = 88;
     }
-    const legacyAccents = ['#487572', '#e2533f'];
-    if (legacyAccents.includes(String(state.themeConfig.themeColor || '').toLowerCase())) state.themeConfig.themeColor = '#b51930';
+    const legacyAccents = ['#487572', '#e2533f', '#b51930'];
+    if (legacyAccents.includes(String(state.themeConfig.themeColor || '').toLowerCase())) state.themeConfig.themeColor = '#eeb740';
   }
   state.themeConfig = normalizeThemeConfig(state.themeConfig);
   state.wallpaper = {
@@ -593,8 +594,8 @@ function loadState() {
 }
 
 function applyAppearance() {
-  const ap = state.appearance || (state.appearance = { accent: 'acid', reduceMotion: false, layout: 'deck' });
-  document.documentElement.dataset.accent = ap.accent || 'acid';
+  const ap = state.appearance || (state.appearance = { accent: 'hutao', reduceMotion: false, layout: 'deck' });
+  document.documentElement.dataset.accent = ap.accent || 'hutao';
   document.documentElement.dataset.layout = ap.layout || 'deck';
   document.documentElement.classList.toggle('reduce-motion', !!ap.reduceMotion);
   applyFontToApp(state.themeConfig?.font || 'default');
@@ -1139,7 +1140,7 @@ function pageStart() {
   <div class="bg-glow"></div>
   <div class="start-inner">
     <div class="topline">
-      <span class="tl-tag"><b>HG</b>// hu tao</span>
+      <span class="tl-tag"><b>HG</b>// hu gao</span>
       <span class="tl-tag dim">amoled · sessão local</span>
       <span class="tl-line"></span>
       <span class="tl-clock">${clock}<i>brt</i></span>
@@ -2368,7 +2369,7 @@ function populateSettings() {
   const layoutPicks = $('#layoutPicks');
   if (layoutPicks) {
     layoutPicks.innerHTML = '';
-    for (const [id, label] of [['deck', 'Deck'], ['compact', 'Compacto'], ['focus', 'Foco']]) {
+    for (const [id, label] of [['deck', 'Deck'], ['compact', 'Compacto'], ['focus', 'Foco'], ['hutao', 'Hu Gao'], ['hutao-stage', 'Hu Gao · Palco']]) {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'layout-pick' + (state.appearance.layout === id ? ' active' : '');
@@ -2616,11 +2617,11 @@ function setPanel(name, opts = {}) {
     if (el) el.classList.toggle('hidden', p !== name);
   }
   const meta = {
-    loja: ['01', 'Loja', '// deck hu tao'],
+    loja: ['01', 'Loja', '// deck hu gao'],
     publicos: ['02', 'Temas públicos', '// posts da comunidade'],
     favoritos: ['03', 'Favoritos', '// atalhos salvos'],
     ajustes: ['04', 'Ajustes', '// aparência e simulação'],
-  }[name] || ['01', 'Loja', '// deck hu tao'];
+  }[name] || ['01', 'Loja', '// deck hu gao'];
   const idxEl = $('#panelIndex');
   if (idxEl) idxEl.textContent = meta[0];
   const titleEl = $('#panelTitle');
@@ -3047,7 +3048,7 @@ function bindChrome() {
   });
 
   $('#resetTheme').addEventListener('click', () => {
-    state.appearance = { accent: 'acid', reduceMotion: false, layout: 'deck' };
+    state.appearance = { accent: 'hutao', reduceMotion: false, layout: 'deck' };
     state.themeConfig = cloneThemeConfig();
     state.wallpaper = { mode: 'kenburns', simulated: null };
     bgProbe = { url: '', ok: false, pending: false };
@@ -3057,7 +3058,7 @@ function bindChrome() {
     composePage();
     populateSettings();
     updateSummary(currentThemeForUrl(state.url), parseInputUrl(state.url), '');
-    toast('Padrão Hu Tao restaurado.');
+    toast('Padrão restaurado.');
   });
 
   $('#modalClose').addEventListener('click', closeDetail);

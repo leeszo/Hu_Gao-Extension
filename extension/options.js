@@ -338,14 +338,14 @@ function applyLook() {
   const amoled = state.settings.look === 'amoled';
   document.documentElement.dataset.look = amoled ? 'amoled' : 'volt';
   const b = $('#lookToggle');
-  if (b) b.textContent = amoled ? 'Aparência: AMOLED · Hu Tao' : 'Aparência: Hu Tao · Noite';
+  if (b) b.textContent = amoled ? 'Aparência: AMOLED · Hu Gao' : 'Aparência: Hu Gao · Noite';
 }
 
 async function toggleLook() {
   state.settings.look = state.settings.look === 'amoled' ? 'volt' : 'amoled';
   applyLook();
   await persistSettings();
-  toast(state.settings.look === 'amoled' ? 'AMOLED limpo com tensão Hu Tao.' : 'Hu Tao · Noite (contraponto ao AMOLED) aplicado.');
+  toast(state.settings.look === 'amoled' ? 'AMOLED limpo com tensão Hu Gao.' : 'Hu Gao · Noite aplicado.');
 }
 
 function renderFont() {
@@ -648,14 +648,14 @@ function scopeThemeCode(item) {
 // Valores Hu Tao padrão do tema embutido (wallpaper e ícone locais da extensão).
 function defaultThemeValues() {
   const bg = chrome.runtime.getURL('Backgrounds/Videos/hu-tao.jpg');
-  const icon = chrome.runtime.getURL('assets/hutao-home.png');
+  const icon = chrome.runtime.getURL('assets/hu-gao-face.png');
   return {
     bg,
     'bg-custom': bg,
     icon,
     'icon-custom': icon,
-    themecolor: '#b51930',
-    popupcolor: 'rgba(20, 8, 10, .86)',
+    themecolor: '#eeb740',
+    popupcolor: 'rgba(24, 10, 12, .88)',
     'bg-overlay': '#1a070b59',
   };
 }

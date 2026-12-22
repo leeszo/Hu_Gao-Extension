@@ -24,7 +24,7 @@ const required = [
   'extension/icons/icon16.png', 'extension/icons/icon48.png', 'extension/icons/icon128.png',
   'extension/app/index.html', 'extension/app/app.js', 'extension/app/app.css', 'extension/app/manifest.webmanifest', 'extension/app/sw.js',
   'extension/app/store.json', 'extension/app/lib/usercss.js', '.github/workflows/pages.yml',
-  'extension/Backgrounds/Videos/hu-tao.jpg', 'extension/assets/hutao-home.png',
+  'extension/Backgrounds/Videos/hu-tao.jpg', 'extension/assets/hu-gao-face.png',
   'extension/app/icons/icon192.png', 'extension/app/icons/icon512.png',
   'catalog/store.json', 'catalog/sources/curated.txt', 'catalog/themes/manifest.json',
   'scripts/build-catalog.mjs', 'scripts/cursor-visuals.mjs', 'scripts/serve.mjs',
@@ -254,7 +254,7 @@ ok(extJs.includes('function renderCssView') && extJs.includes('function saveCssV
 ok(extJs.includes('function migrateCss') && extJs.includes('function downloadMigratedCss') && extJs.includes('originalCode'), 'extensão sem a migração de CSS preservando o original');
 ok(extJs.includes('function applyLook') && extJs.includes('function toggleLook'), 'extensão sem a aparência AMOLED · Hu Tao');
 ok(extBg.includes('settings.extraCss'), 'background não injeta o CSS extra global');
-ok(extBg.includes('xibataSeedValues') && extBg.includes('#b51930') && extBg.includes('hu-tao.jpg'), 'seed do Discord sem os valores Hu Tao padrão');
+ok(extBg.includes('xibataSeedValues') && extBg.includes('#eeb740') && extBg.includes('hu-tao.jpg'), 'seed do Discord sem os valores Hu Tao padrão');
 ok(Array.isArray(manifest.web_accessible_resources) && JSON.stringify(manifest.web_accessible_resources).includes('hu-tao.jpg'), 'manifest sem web_accessible_resources do wallpaper Hu Tao');
 ok(extJs.includes("look: 'amoled'"), 'aparência AMOLED · Hu Tao deve ser o padrão');
 

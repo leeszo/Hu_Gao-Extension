@@ -2,13 +2,13 @@
 @name         Hu Tao × Discord
 @namespace    hugao-extension
 @author       Hu Tao CSS: maykotto (VThemes) · adaptação: Hu Gao Extension
-@version      4.0.0
-@description  Tema Hu Tao para Discord: fundo com a arte do VThemes, janela flutuante arredondada, painéis de vidro tintado, pop-ups, ícone do home, top bar e fonte configuráveis. Base do CSS padrão da Hu Gao Extension.
+@version      5.0.0
+@description  Tema Hu Tao para Discord (v5 do VThemes, por TereruNaYo): fundo em alta resolução, janela flutuante arredondada, painéis de vidro quente com detalhes dourados, pop-ups, ícone do home, top bar e fonte configuráveis. Base do CSS padrão da Hu Gao Extension.
 @license      Hu Tao CSS original: VThemes (maykotto). Adaptação: uso livre no repositório.
 @preprocessor uso
 
 @advanced dropdown bg "Background" {
-	bg-hu-tao   "Hu Tao (Padrão)"         <<<EOT https://vsthemes.org/uploads/posts/2023-05/1685472189_image.webp EOT;
+	bg-hu-tao   "Hu Tao (Padrão)"         <<<EOT https://vsthemes.org/uploads/posts/2021-09/1632181526_1139633.webp EOT;
 	bg-custom   "Custom 🖼️"              <<<EOT /*[[bg-custom]]*\/ EOT;
 }
 @advanced text   bg-custom   "Custom Background"         "https://i.imgur.com/example.jpg"
@@ -22,10 +22,10 @@
 @advanced dropdown bg-bright "Brilho da Imagem" {
 	bright-110 "Melhorado*"   <<<EOT filter: brightness(110%) saturate(1.06) contrast(1.04); EOT;
 }
-@advanced color  popupcolor "Pop-up Color"  rgba(20, 8, 10, .86)
-@advanced color  themecolor "Theme Color"   #b51930
+@advanced color  popupcolor "Pop-up Color"  rgba(24, 10, 12, .88)
+@advanced color  themecolor "Theme Color"   #eeb740
 @advanced dropdown icon "Discord Icon" {
-	i-default   "Default*"        <<<EOT https://i.imgur.com/v8zScXl.png EOT;
+	i-default   "Default*"        <<<EOT data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='16'%20height='16'%20shape-rendering='crispEdges'%3E%3Crect%20x='4'%20y='1'%20width='6'%20height='1'%20fill='%231b1013'/%3E%3Crect%20x='12'%20y='1'%20width='2'%20height='1'%20fill='%23cf3230'/%3E%3Crect%20x='2'%20y='2'%20width='2'%20height='1'%20fill='%231b1013'/%3E%3Crect%20x='4'%20y='2'%20width='6'%20height='1'%20fill='%232a1b22'/%3E%3Crect%20x='10'%20y='2'%20width='2'%20height='1'%20fill='%231b1013'/%3E%3Crect%20x='12'%20y='2'%20width='2'%20height='1'%20fill='%23cf3230'/%3E%3Crect%20x='14'%20y='2'%20width='1'%20height='1'%20fill='%23f0b23c'/%3E%3Crect%20x='1'%20y='3'%20width='1'%20height='1'%20fill='%231b1013'/%3E%3Crect%20x='2'%20y='3'%20width='10'%20height='1'%20fill='%232a1b22'/%3E%3Crect%20x='12'%20y='3'%20width='1'%20height='1'%20fill='%231b1013'/%3E%3Crect%20x='13'%20y='3'%20width='1'%20height='1'%20fill='%23cf3230'/%3E%3Crect%20x='14'%20y='3'%20width='1'%20height='1'%20fill='%23f0b23c'/%3E%3Crect%20x='1'%20y='4'%20width='1'%20height='1'%20fill='%231b1013'/%3E%3Crect%20x='2'%20y='4'%20width='10'%20height='1'%20fill='%232a1b22'/%3E%3Crect%20x='12'%20y='4'%20width='1'%20height='1'%20fill='%231b1013'/%3E%3Crect%20x='13'%20y='4'%20width='2'%20height='1'%20fill='%23cf3230'/%3E%3Crect%20x='1'%20y='5'%20width='1'%20height='1'%20fill='%231b1013'/%3E%3Crect%20x='2'%20y='5'%20width='11'%20height='1'%20fill='%234a2a2a'/%3E%3Crect%20x='13'%20y='5'%20width='1'%20height='1'%20fill='%231b1013'/%3E%3Crect%20x='1'%20y='6'%20width='1'%20height='1'%20fill='%231b1013'/%3E%3Crect%20x='2'%20y='6'%20width='2'%20height='1'%20fill='%234a2a2a'/%3E%3Crect%20x='4'%20y='6'%20width='8'%20height='1'%20fill='%23f6d3c2'/%3E%3Crect%20x='12'%20y='6'%20width='1'%20height='1'%20fill='%234a2a2a'/%3E%3Crect%20x='13'%20y='6'%20width='1'%20height='1'%20fill='%231b1013'/%3E%3Crect%20x='1'%20y='7'%20width='1'%20height='1'%20fill='%231b1013'/%3E%3Crect%20x='2'%20y='7'%20width='1'%20height='1'%20fill='%234a2a2a'/%3E%3Crect%20x='3'%20y='7'%20width='1'%20height='1'%20fill='%23f6d3c2'/%3E%3Crect%20x='4'%20y='7'%20width='2'%20height='1'%20fill='%23c62f38'/%3E%3Crect%20x='6'%20y='7'%20width='4'%20height='1'%20fill='%23f6d3c2'/%3E%3Crect%20x='10'%20y='7'%20width='2'%20height='1'%20fill='%23c62f38'/%3E%3Crect%20x='12'%20y='7'%20width='1'%20height='1'%20fill='%23f6d3c2'/%3E%3Crect%20x='13'%20y='7'%20width='1'%20height='1'%20fill='%234a2a2a'/%3E%3Crect%20x='14'%20y='7'%20width='1'%20height='1'%20fill='%231b1013'/%3E%3Crect%20x='1'%20y='8'%20width='1'%20height='1'%20fill='%231b1013'/%3E%3Crect%20x='2'%20y='8'%20width='1'%20height='1'%20fill='%234a2a2a'/%3E%3Crect%20x='3'%20y='8'%20width='2'%20height='1'%20fill='%23f6d3c2'/%3E%3Crect%20x='5'%20y='8'%20width='1'%20height='1'%20fill='%23fff3ea'/%3E%3Crect%20x='6'%20y='8'%20width='4'%20height='1'%20fill='%23f6d3c2'/%3E%3Crect%20x='10'%20y='8'%20width='1'%20height='1'%20fill='%23fff3ea'/%3E%3Crect%20x='11'%20y='8'%20width='1'%20height='1'%20fill='%23f6d3c2'/%3E%3Crect%20x='12'%20y='8'%20width='1'%20height='1'%20fill='%234a2a2a'/%3E%3Crect%20x='13'%20y='8'%20width='1'%20height='1'%20fill='%231b1013'/%3E%3Crect%20x='1'%20y='9'%20width='1'%20height='1'%20fill='%231b1013'/%3E%3Crect%20x='2'%20y='9'%20width='11'%20height='1'%20fill='%23f6d3c2'/%3E%3Crect%20x='13'%20y='9'%20width='1'%20height='1'%20fill='%231b1013'/%3E%3Crect%20x='1'%20y='10'%20width='1'%20height='1'%20fill='%231b1013'/%3E%3Crect%20x='2'%20y='10'%20width='2'%20height='1'%20fill='%23f6d3c2'/%3E%3Crect%20x='4'%20y='10'%20width='1'%20height='1'%20fill='%23ee8f8f'/%3E%3Crect%20x='5'%20y='10'%20width='6'%20height='1'%20fill='%23f6d3c2'/%3E%3Crect%20x='11'%20y='10'%20width='1'%20height='1'%20fill='%23ee8f8f'/%3E%3Crect%20x='12'%20y='10'%20width='2'%20height='1'%20fill='%23f6d3c2'/%3E%3Crect%20x='14'%20y='10'%20width='1'%20height='1'%20fill='%231b1013'/%3E%3Crect%20x='1'%20y='11'%20width='1'%20height='1'%20fill='%231b1013'/%3E%3Crect%20x='2'%20y='11'%20width='5'%20height='1'%20fill='%23f6d3c2'/%3E%3Crect%20x='7'%20y='11'%20width='2'%20height='1'%20fill='%237d2530'/%3E%3Crect%20x='9'%20y='11'%20width='5'%20height='1'%20fill='%23f6d3c2'/%3E%3Crect%20x='14'%20y='11'%20width='1'%20height='1'%20fill='%231b1013'/%3E%3Crect%20x='1'%20y='12'%20width='1'%20height='1'%20fill='%231b1013'/%3E%3Crect%20x='2'%20y='12'%20width='12'%20height='1'%20fill='%23f6d3c2'/%3E%3Crect%20x='14'%20y='12'%20width='1'%20height='1'%20fill='%231b1013'/%3E%3Crect%20x='2'%20y='13'%20width='1'%20height='1'%20fill='%231b1013'/%3E%3Crect%20x='3'%20y='13'%20width='10'%20height='1'%20fill='%23f6d3c2'/%3E%3Crect%20x='13'%20y='13'%20width='1'%20height='1'%20fill='%231b1013'/%3E%3Crect%20x='3'%20y='14'%20width='2'%20height='1'%20fill='%231b1013'/%3E%3Crect%20x='5'%20y='14'%20width='6'%20height='1'%20fill='%23f1e8df'/%3E%3Crect%20x='11'%20y='14'%20width='2'%20height='1'%20fill='%231b1013'/%3E%3Crect%20x='2'%20y='15'%20width='1'%20height='1'%20fill='%231b1013'/%3E%3Crect%20x='3'%20y='15'%20width='10'%20height='1'%20fill='%23a81e2c'/%3E%3Crect%20x='13'%20y='15'%20width='1'%20height='1'%20fill='%231b1013'/%3E%3C/svg%3E EOT;
 	i-custom    "Custom 🖼️"       <<<EOT /*[[icon-custom]]*\/ EOT;
 }
 @advanced text   icon-custom "Custom Icon" "https://i.imgur.com/example.jpg"
@@ -62,12 +62,15 @@
 	--hu-bg: url("/*[[bg]]*/");
 	--hu-pad: 13px;
 	--hu-round: 25px;
-	--hu-gradient: linear-gradient(185deg, rgba(54, 29, 29, .62), rgba(181, 25, 48, .34));
-	--hu-tint: rgba(255, 51, 159, .05);
-	--hu-serverlist: rgba(0, 0, 0, .48);
-	--hu-left: rgba(0, 0, 0, .70);
+	--hu-gradient: linear-gradient(185deg, rgba(54, 29, 29, .46), rgba(120, 18, 32, .30));
+	--hu-tint: rgba(238, 183, 64, .05);
+	--hu-serverlist: rgba(0, 0, 0, .20);
+	--hu-left: rgba(0, 0, 0, .20);
 	--hu-middle: rgba(0, 0, 0, .30);
-	--hu-right: rgba(0, 0, 0, .44);
+	--hu-right: rgba(0, 0, 0, .05);
+	--hu-gold: #eeb740;
+	--hu-red: #b51930;
+	--hu-backdrop: rgba(0, 0, 0, .20);
 }
 .theme-light {
 	--theme-color-text: var(--theme-color);
@@ -277,4 +280,67 @@ input:focus, textarea:focus, select:focus {
 }
 .d-user {
 	background: rgba(255, 255, 255, .05) !important;
+}
+
+/* =====================================================================
+   Polimento Hu Tao v5: vidro quente, dourado e detalhes do VThemes
+   ===================================================================== */
+#app-mount .layer__960e4 {
+	box-shadow: 0 30px 90px -40px #000, inset 0 0 0 1px rgba(238, 183, 64, .14);
+}
+#app-mount .container__2637a,
+#app-mount .privateChannels_e6b769,
+#app-mount .scroller__99e7c {
+	background: transparent !important;
+}
+#app-mount .message__5126c:hover {
+	background: rgba(238, 183, 64, .05) !important;
+}
+#app-mount .mentioned__5126c {
+	background: rgba(181, 25, 48, .10) !important;
+}
+#app-mount .member__5d473:hover {
+	background: rgba(238, 183, 64, .06) !important;
+}
+#app-mount .content_d125d2,
+#app-mount .markup__75297 {
+	color: #f4e9e6;
+}
+#app-mount .avatar__083a2 {
+	box-shadow: 0 0 0 2px rgba(238, 183, 64, .18);
+}
+#app-mount .button__201d5 {
+	border-radius: 10px;
+}
+#app-mount .lookFilled__201d5.colorBrand__201d5 {
+	background: linear-gradient(135deg, var(--hu-red), color-mix(in srgb, var(--hu-red), var(--hu-gold) 45%)) !important;
+}
+#app-mount .lookFilled__201d5.colorBrand__201d5:hover {
+	filter: brightness(1.1);
+}
+#app-mount .popout__76f04,
+#app-mount .messagesPopoutWrap_e8b59c {
+	border-radius: 16px;
+	border: 1px solid rgba(238, 183, 64, .16);
+}
+
+/* simulador do app */
+.discord {
+	border-radius: calc(var(--hu-round) - 8px);
+}
+.d-msg {
+	border-radius: 10px;
+	padding: 6px 8px;
+}
+.d-msg:hover {
+	background: rgba(238, 183, 64, .05);
+}
+.d-header {
+	border-bottom: 1px solid rgba(238, 183, 64, .14) !important;
+}
+.d-chan.active {
+	color: #ffe9b8 !important;
+}
+.d-input:focus {
+	border-color: rgba(238, 183, 64, .4) !important;
 }

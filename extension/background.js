@@ -12,14 +12,14 @@ const XIBATA_SEED_SOURCE = 'tema:' + XIBATA_THEME_ID;
 // Hu Tao é a base visual da extensão (o CSS do catálogo continua intacto).
 function xibataSeedValues() {
   const bg = chrome.runtime.getURL('Backgrounds/Videos/hu-tao.jpg');
-  const icon = chrome.runtime.getURL('assets/hutao-home.png');
+  const icon = chrome.runtime.getURL('assets/hu-gao-face.png');
   return {
     bg,
     'bg-custom': bg,
     icon,
     'icon-custom': icon,
-    themecolor: '#b51930',
-    popupcolor: 'rgba(20, 8, 10, .86)',
+    themecolor: '#eeb740',
+    popupcolor: 'rgba(24, 10, 12, .88)',
     'bg-overlay': '#1a070b59',
   };
 }
@@ -30,8 +30,8 @@ function isLegacySeedValues(values) {
   if (!values || typeof values !== 'object') return false;
   const bg = String(values.bg || '');
   const icon = String(values.icon || '');
-  return /hu-tao\.svg$/.test(bg) || /hutao-icon\.png$/.test(icon)
-    || String(values.themecolor || '').toLowerCase() === '#e2533f';
+  return /hu-tao\.svg$/.test(bg) || /hutao-icon\.png$/.test(icon) || /hutao-home\.png$/.test(icon)
+    || ['#e2533f', '#b51930'].includes(String(values.themecolor || '').toLowerCase());
 }
 const applied = new Map(); // tabId -> { key, css }
 const pending = new Map();

@@ -188,10 +188,10 @@ test('Discord Hu Tao é o CSS padrão: 11 variáveis @advanced e tokens resolvid
   const def = compileForUrl(item.code, 'https://exemplo.com/', {});
   assert.equal(def.matched, true);
   assert.doesNotMatch(def.css, /\/\*\[\[/);
-  assert.match(def.css, /vsthemes\.org\/uploads\/posts\/2023-05\/1685472189_image\.webp/);
-  assert.match(def.css, /v8zScXl\.png/);
-  assert.match(def.css, /rgba\(20, 8, 10, \.86\)/);
-  assert.match(def.css, /#b51930/);
+  assert.match(def.css, /vsthemes\.org\/uploads\/posts\/2021-09\/1632181526_1139633\.webp/);
+  assert.match(def.css, /data:image\/svg\+xml/);
+  assert.match(def.css, /rgba\(24, 10, 12, \.88\)/);
+  assert.match(def.css, /#eeb740/);
   assert.match(def.css, /border-radius: var\(--hu-round\)/);
   const custom = compileForUrl(item.code, 'https://exemplo.com/', {
     bg: 'https://meu.site/fundo.png', 'bg-custom': 'https://meu.site/fundo.png', 'bg-overlay': '#11223380',

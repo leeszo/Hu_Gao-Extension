@@ -206,3 +206,10 @@ button.primary.add { background: #0d0e10; color: var(--accent-2); border: 1px so
 
 
 
+
+.brand .dot {
+  width: 22px; height: 22px; border-radius: 7px;
+  background: url("assets/hu-gao-face.png") center / cover no-repeat;
+  box-shadow: none;
+  image-rendering: pixelated;
+}

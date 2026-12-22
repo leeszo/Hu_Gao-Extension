@@ -20,7 +20,7 @@
   --font-display: "Bahnschrift", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
 }
 
-:root[data-accent="acid"] { --accent: #d4ff3f; --accent-2: #39f0ff; }
+:root[data-accent="hutao"] { --accent: #eeb740; --accent-2: #b51930; }`n:root[data-accent="acid"] { --accent: #d4ff3f; --accent-2: #39f0ff; }
 :root[data-accent="mint"] { --accent: #00ffa3; --accent-2: #3df5ff; }
 :root[data-accent="magenta"] { --accent: #ff2e88; --accent-2: #b18cff; }
 :root[data-accent="ice"] { --accent: #3df5ff; --accent-2: #8b8cff; }
@@ -1340,7 +1340,7 @@ input[type="range"] { accent-color: var(--accent); }
   --font-display: "Bahnschrift", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
   --grid: rgba(255, 255, 255, .022);
 }
-:root[data-accent="acid"] { --accent: #d4ff3f; --accent-2: #39f0ff; }
+:root[data-accent="hutao"] { --accent: #eeb740; --accent-2: #b51930; }`n:root[data-accent="acid"] { --accent: #d4ff3f; --accent-2: #39f0ff; }
 :root[data-accent="mint"] { --accent: #38ffc0; --accent-2: #35e8ff; }
 :root[data-accent="magenta"] { --accent: #ff4d9d; --accent-2: #b18cff; }
 :root[data-accent="ice"] { --accent: #35e8ff; --accent-2: #8b8cff; }
@@ -2345,3 +2345,52 @@ body {
   display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; width: 26px;
 }
 .cursor-pack-mini img { width: 100%; height: 11px; object-fit: contain; }
+
+/* ---------- rosto Hu Gao (pixel art) na marca do app ---------- */
+.brand-mark {
+  padding: 0;
+  background: #140609;
+  overflow: hidden;
+}
+.brand-mark img {
+  width: 24px; height: 24px;
+  image-rendering: pixelated;
+  display: block;
+}
+
+/* ---------- layout Hu Gao: painel à esquerda, trilho à direita ---------- */
+:root[data-layout="hutao"] .workspace { grid-template-columns: 368px minmax(0, 1fr) 58px; }
+:root[data-layout="hutao"] .panel {
+  order: -1;
+  border-left: 0;
+  border-right: 1px solid rgba(246, 161, 58, .14);
+}
+:root[data-layout="hutao"] .rail {
+  order: 1;
+  border-right: 0;
+  border-left: 1px solid rgba(246, 161, 58, .14);
+}
+:root[data-layout="hutao"] .stage::after { opacity: .8; }
+@media (max-width: 980px) {
+  :root[data-layout="hutao"] .workspace { grid-template-columns: 58px minmax(0, 1fr) 368px; }
+  :root[data-layout="hutao"] .panel { order: 0; border-left: 1px solid rgba(246, 161, 58, .14); border-right: 0; }
+  :root[data-layout="hutao"] .rail { order: 0; border-right: 1px solid rgba(246, 161, 58, .14); border-left: 0; }
+}
+
+/* ---------- segundo layout Hu Gao: palco largo, painel à esquerda ---------- */
+:root[data-layout="hutao-stage"] .workspace { grid-template-columns: 340px minmax(0, 1fr); }
+:root[data-layout="hutao-stage"] .panel {
+  order: -1;
+  border-left: 0;
+  border-right: 1px solid rgba(246, 161, 58, .14);
+}
+:root[data-layout="hutao-stage"] .rail { display: none; }
+@media (max-width: 980px) {
+  :root[data-layout="hutao-stage"] .workspace { grid-template-columns: 58px minmax(0, 1fr) 368px; }
+  :root[data-layout="hutao-stage"] .panel { order: 0; border-left: 1px solid rgba(246, 161, 58, .14); border-right: 0; }
+  :root[data-layout="hutao-stage"] .rail { display: flex; }
+}
+/* respiro entre as abas do painel */
+.panel-tabs { gap: 6px; }
+.panel-tabs button { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.panel-tabs button { margin: 0; }
