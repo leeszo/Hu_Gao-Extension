@@ -1,13 +1,18 @@
 #!/usr/bin/env node
 // Gera catalog/store.json (loja unificada) a partir das fontes locais.
 // - catalog/sources/vsthemes.txt  -> wallpapers, skins, cursores (link externo)
+// - catalog/themes/*.user.css     -> Temas convertidos dos arquivos de Themes-websites/
+//                                    para UserCSS global (sem @-moz-document): valem em todos os sites
 import { readFile, writeFile, mkdir, copyFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { cursorVisualFor } from './cursor-visuals.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const sourcesFile = path.join(root, 'catalog/sources/vsthemes.txt');
+const themesDir = path.join(root, 'catalog/themes');
+const themesManifest = path.join(themesDir, 'manifest.json');
 const outFile = path.join(root, 'catalog/store.json');
 
 const TITLE_OVERRIDES = {
@@ -106,6 +111,25 @@ function slugToTitle(slug) {
     .join(' ');
 }
 
+// Paleta de destaque de cada Tema (usada nos cards da loja e no app).
+const THEME_ACCENTS = {
+  'chatgpt': ['#10a37f', '#8be9c4'],
+  'deepseek': ['#2563eb', '#93c5fd'],
+  'discord': ['#5865f2', '#a855f7'],
+  'github': ['#30363d', '#8b949e'],
+  'instagram-dark': ['#1f1f1f', '#f59e0b'],
+  'instagram': ['#f59e0b', '#ec4899'],
+  'pinterest': ['#e11d48', '#fb7185'],
+  'pixel-dark-souls-roblox': ['#ff7a18', '#1a0d08'],
+  'roblox-spinning-icon': ['#e2231a', '#f59e0b'],
+  'sala-do-futuro': ['#7c3aed', '#22d3ee'],
+  'telegram': ['#0284c7', '#7dd3fc'],
+  'tik-tok': ['#25f4ee', '#fe2c55'],
+  'whatsapp': ['#16a34a', '#4ade80'],
+  'youtube-cyberyadix': ['#ff003c', '#00f0ff'],
+  'youtube-retrowave': ['#ff71ce', '#01cdfe'],
+};
+
 function accentFor(tags, kind) {
   for (const t of tags) if (TAG_ACCENTS[t]) return TAG_ACCENTS[t];
   if (kind === 'cursor') return ['#39f0ff', '#d4ff3f'];
@@ -150,29 +174,70 @@ async function buildVsthemes() {
       sourceUrl: url,
       installable: false, // link externo: assets pertencem ao vsthemes
       license: 'Ver página original no VThemes',
+      ...(kind === 'cursor' ? { cursor: cursorVisualFor(slug) } : {}),
+    });
+  }
+  return items;
+}
+
+// Temas enviados (Themes-websites/) já convertidos para UserCSS global em
+// catalog/themes/*.user.css (manifest.json lista os 15). Somente esses temas
+// entram como "Temas" — todos valem para qualquer site (sem @-moz-document).
+async function buildSiteThemes() {
+  if (!existsSync(themesManifest)) throw new Error('catalog/themes/manifest.json ausente');
+  const manifest = JSON.parse(await readFile(themesManifest, 'utf8'));
+  const items = [];
+  for (const t of manifest.themes || []) {
+    const code = await readFile(path.join(themesDir, t.file), 'utf8');
+    if (/@-moz-document/i.test(code)) throw new Error(`tema ainda restrito por @-moz-document: ${t.file}`);
+    items.push({
+      id: `site-theme:${t.slug}`,
+      kind: 'site-theme',
+      kindLabel: KIND_LABEL['site-theme'],
+      name: t.name,
+      slug: t.slug,
+      tag: 'tema',
+      tags: ['css', 'usercss', 'tema', 'global', 'todos os sites'],
+      section: 'temas',
+      accents: THEME_ACCENTS[t.slug] || TAG_ACCENTS.default,
+      source: 'repo',
+      description: t.description,
+      author: t.author || '',
+      version: t.version || '',
+      domains: [],
+      scope: 'global',
+      global: true,
+      originalScope: t.originalScope || [],
+      originalFile: 'Themes-websites/' + t.originalFile,
+      code,
+      sourceUrl: 'catalog/themes/' + t.file,
+      installable: true,
+      license: 'Uso livre no repositório',
     });
   }
   return items;
 }
 
 const vsthemes = await buildVsthemes();
+const siteThemes = await buildSiteThemes();
 const catalog = {
-  name: 'Stylus Themes Store',
-  version: 2,
+  name: 'Lunys Themes Store',
+  version: 3,
   generatedAt: new Date().toISOString(),
   counts: {
-    total: vsthemes.length,
+    total: vsthemes.length + siteThemes.length,
     vsthemes: vsthemes.length,
-    siteThemes: 0,
+    siteThemes: siteThemes.length,
   },
   sections: {
+    temas: 'Temas',
     principais: 'Principais',
     loja: 'Loja',
     rotativos: 'Rotativos com interação',
     'cursors-principais': 'Cursores principais',
     'cursors-loja': 'Cursores da loja',
   },
-  items: vsthemes,
+  items: [...siteThemes, ...vsthemes],
 };
 
 if (!existsSync(path.join(root, 'catalog'))) throw new Error('pasta catalog ausente');
@@ -194,7 +259,7 @@ await copyFile(path.join(root, 'extension/lib/usercss.js'), path.join(appData, '
 await writeFile(
   path.join(appData, 'store.js'),
   '/* gerado por scripts/build-catalog.mjs — não editar */\n' +
-    'window.STYLUS_STORE = ' + JSON.stringify(catalog) + ';\n',
+    'window.LUNYS_STORE = ' + JSON.stringify(catalog) + ';\n',
   'utf8'
 );
 const parserSrc = await readFile(path.join(appData, 'lib/usercss.js'), 'utf8');
@@ -206,4 +271,5 @@ await writeFile(
   'utf8'
 );
 
-console.log(`catalog/store.json -> ${catalog.counts.total} itens VThemes (somente os listados em catalog/sources/vsthemes.txt)`);
+const cursorCount = catalog.items.filter((i) => i.kind === 'cursor').length;
+console.log(`catalog/store.json -> ${catalog.counts.total} itens (${catalog.counts.siteThemes} Temas globais de catalog/themes, ${catalog.counts.vsthemes} VThemes de catalog/sources/vsthemes.txt, ${cursorCount} cursores com SVG próprio)`);

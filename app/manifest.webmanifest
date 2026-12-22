@@ -1,7 +1,7 @@
 {
-  "name": "Stylus Themes // VOLT NOIR",
-  "short_name": "Stylus Themes",
-  "description": "Deck visual VOLT NOIR: simulador de navegador + loja gratuita de temas CSS, wallpapers e cursores.",
+  "name": "Lunys Themes // VOLT NOIR",
+  "short_name": "Lunys",
+  "description": "Lunys Themes — deck visual VOLT NOIR com temas, Background, wallpapers, skins e cursores.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

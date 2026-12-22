@@ -1,8 +1,22 @@
-import { parseMetadata, parseBlocks, normalizeUsercss, matchesUrl } from './lib/usercss.js';
+import { parseMetadata, parseBlocks, normalizeUsercss, matchesUrl, cursorCss } from './lib/usercss.js';
 import { normalizeHost, siteHostForItem, hostFromStyle, siteIconEl } from './lib/siteIcons.js';
 
 const KEY = 'styles';
+const SETTINGS_KEY = 'settings';
 const $ = (s) => document.querySelector(s);
+
+const FONTS = [
+  ['default', 'Default*', ''],
+  ['arialblack', 'Arial Black', '"Arial Black", Gadget, sans-serif'],
+  ['consolas', 'Consolas', 'Consolas, "Courier New", monospace'],
+  ['candara', 'Candara', 'Candara, "Segoe UI", sans-serif'],
+  ['cambria', 'Cambria', 'Cambria, Georgia, serif'],
+  ['rockwell', 'Rockwell', 'Rockwell, "Courier New", serif'],
+  ['century', 'Century Gothic', '"Century Gothic", "Segoe UI", sans-serif'],
+  ['couriernew', 'Courier New', '"Courier New", Courier, monospace'],
+  ['arial', 'Arial', 'Arial, Helvetica, sans-serif'],
+  ['comicsansms', 'Comic Sans MS', '"Comic Sans MS", "Comic Sans", cursive'],
+];
 
 const state = {
   styles: [],
@@ -10,14 +24,16 @@ const state = {
   view: 'styles',
   editingId: null,
   editorValues: {},
+  settings: { font: 'default' },
   storeKind: 'all',
   storeQuery: '',
 };
 
 const VIEW_META = {
   styles: ['Estilos', 'Ative, edite e gerencie seus temas por site.'],
-  store: ['Loja', 'Catálogo gratuito de wallpapers, skins e cursores do VThemes.'],
+  store: ['Loja', 'Catálogo gratuito: Temas para todos os sites + wallpapers, skins e 24 cursores VThemes com prévia própria (aplicáveis em todos os sites).'],
   editor: ['Editor', 'Escreva UserCSS com variáveis, salve e teste no site.'],
+  font: ['Fonte', 'Escolha a fonte aplicada pela extensão em todos os sites.'],
   backup: ['Backup & dados', 'Exporte, importe ou restaure seus estilos.'],
 };
 
@@ -101,6 +117,7 @@ function setView(view, params = new URLSearchParams()) {
   } else if (view === 'editor' && !$('#edCode').value) {
     openEditor(null, '');
   }
+  if (view === 'font') renderFont();
 }
 
 /* ---------- estilos ---------- */
@@ -154,8 +171,9 @@ function renderStyles() {
     const sw = h('label', { class: 'switch' },
       h('input', { type: 'checkbox', checked: s.enabled, onchange: (e) => toggleStyle(s.id, e.target.checked) }),
       h('span', { class: 'slider' }));
+    const cursorMatch = s.category === 'cursor' ? /url\("([^"]+)"\)/.exec(s.code || '') : null;
     const icon = s.category === 'cursor'
-      ? h('div', { class: 'swatch' })
+      ? h('div', { class: 'swatch cursor-swatch' }, cursorMatch ? h('img', { src: cursorMatch[1], alt: '' }) : null)
       : siteIconEl(hostFromStyle(s), s.name || '?', 'swatch');
     list.append(h('div', { class: 'style-card' + (s.category === 'cursor' ? ' cursor' : '') },
       icon,
@@ -179,7 +197,7 @@ function templateForHost(host) {
   const domain = host || 'exemplo.com';
   return `/* ==UserStyle==
 @name         Meu tema — ${domain}
-@namespace    stylus-themes
+@namespace    lunys-themes
 @version      1.0.0
 @description  Estilo personalizado para ${domain}
 @var color    accent "Cor de destaque" #8b5cf6
@@ -283,15 +301,146 @@ function saveEditor(activate = false) {
   toast(activate ? 'Salvo e ativado.' : 'Estilo salvo.');
 }
 
+/* ---------- fonte (global) ---------- */
+
+function fontDef(id) {
+  return FONTS.find(([fid]) => fid === id) || FONTS[0];
+}
+
+async function persistSettings() {
+  await chrome.storage.local.set({ [SETTINGS_KEY]: state.settings });
+  chrome.runtime.sendMessage({ type: 'refresh_all' }).catch(() => {});
+}
+
+function renderFont() {
+  const grid = $('#fontGrid');
+  const sample = $('#fontSample');
+  const now = $('#fontNow');
+  if (!grid) return;
+  const current = fontDef(state.settings.font);
+  grid.innerHTML = '';
+  for (const [id, label, stack] of FONTS) {
+    const b = h('button', {
+      type: 'button',
+      class: 'font-card' + (state.settings.font === id ? ' active' : ''),
+      role: 'radio',
+      'aria-checked': state.settings.font === id ? 'true' : 'false',
+      title: 'Font: ' + label,
+      onclick: async () => {
+        state.settings.font = id;
+        await persistSettings();
+        renderFont();
+        toast('Font: ' + label);
+      },
+    },
+      h('b', { style: stack ? `font-family:${stack}` : null }, label),
+      h('span', { style: stack ? `font-family:${stack}` : null }, 'Aa Bb 123'));
+    grid.append(b);
+  }
+  if (sample) sample.style.fontFamily = current[2] || '';
+  if (now) now.textContent = 'Font: ' + current[1];
+}
+
 /* ---------- loja ---------- */
 
 const KIND_CHIPS = [
   ['all', 'Tudo'],
+  ['site-theme', 'Temas'],
   ['wallpaper', 'Wallpapers'],
   ['live-wallpaper', 'Rotativos'],
   ['discord-skin', 'Skins Discord'],
   ['cursor', 'Cursores'],
 ];
+
+// Instala um Tema do catálogo (UserCSS global, sem @-moz-document): passa a
+// valer em todos os sites. Reinstalar/ativar atualiza o código convertido.
+async function installCatalogTheme(item) {
+  if (!item || item.kind !== 'site-theme' || !item.code) return;
+  const sourceId = 'tema:' + item.id;
+  const existing = state.styles.find((s) => s.sourceId === sourceId);
+  if (existing) {
+    existing.code = item.code;
+    existing.name = item.name;
+    existing.enabled = true;
+    existing.updatedAt = Date.now();
+  } else {
+    state.styles.unshift({
+      id: uid(),
+      name: item.name,
+      category: 'site',
+      code: item.code,
+      sourceId,
+      sourceUrl: item.sourceUrl,
+      host: '',
+      values: {},
+      enabled: true,
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+    });
+  }
+  await persist();
+  renderStyles();
+  renderStore();
+  toast(`Tema instalado: ${item.name} — vale em todos os sites.`);
+}
+
+function cursorUri(item) {
+  return item?.cursor?.svg ? `data:image/svg+xml,${encodeURIComponent(item.cursor.svg)}` : '';
+}
+
+function cursorStyleFor(item) {
+  return state.styles.find((s) => s.category === 'cursor' && s.sourceId === 'cursor:' + item.id);
+}
+
+// Aplica o cursor do pack VThemes em todos os sites (um cursor ativo por vez).
+async function installCatalogCursor(item) {
+  if (!item || item.kind !== 'cursor' || !item.cursor?.svg) return;
+  const sourceId = 'cursor:' + item.id;
+  const hx = Number.isFinite(item.cursor.hx) ? item.cursor.hx : 4;
+  const hy = Number.isFinite(item.cursor.hy) ? item.cursor.hy : 2;
+  const code = cursorCss(cursorUri(item), `${hx} ${hy}`);
+  for (const s of state.styles) {
+    if (s.category === 'cursor' && s.sourceId !== sourceId && s.enabled) {
+      s.enabled = false;
+      s.updatedAt = Date.now();
+    }
+  }
+  const existing = cursorStyleFor(item);
+  if (existing) {
+    existing.name = `Cursor — ${item.name}`;
+    existing.code = code;
+    existing.enabled = true;
+    existing.sourceUrl = item.sourceUrl;
+    existing.updatedAt = Date.now();
+  } else {
+    state.styles.unshift({
+      id: uid(),
+      name: `Cursor — ${item.name}`,
+      category: 'cursor',
+      code,
+      sourceId,
+      sourceUrl: item.sourceUrl,
+      host: '',
+      values: {},
+      enabled: true,
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+    });
+  }
+  await persist();
+  renderStyles();
+  renderStore();
+  toast(`Cursor aplicado em todos os sites: ${item.name}`);
+}
+
+async function removeCatalogCursor(item) {
+  const sourceId = 'cursor:' + item.id;
+  state.styles = state.styles.filter((s) => !(s.category === 'cursor' && s.sourceId === sourceId));
+  await persist();
+  renderStyles();
+  renderStore();
+  toast(`Cursor removido: ${item.name}`);
+}
 
 function renderStore() {
   const catalog = state.catalog;
@@ -323,14 +472,32 @@ function renderStore() {
 
   const frag = document.createDocumentFragment();
   for (const item of items) {
-    const actions = [
-      h('a', { class: 'btn small ghost', href: item.sourceUrl, target: '_blank', rel: 'noopener' }, 'Ver no VThemes'),
-    ];
+    const isTheme = item.kind === 'site-theme';
+    const isCursor = item.kind === 'cursor';
+    const activeCursor = isCursor ? cursorStyleFor(item) : null;
+    let actions;
+    if (isTheme) {
+      actions = [h('button', {
+        class: 'btn small primary',
+        onclick: () => installCatalogTheme(item),
+      }, state.styles.some((s) => s.sourceId === 'tema:' + item.id) ? 'Reinstalar' : 'Instalar')];
+    } else if (isCursor) {
+      actions = [
+        activeCursor && activeCursor.enabled
+          ? h('button', { class: 'btn small', onclick: () => removeCatalogCursor(item) }, 'Remover cursor')
+          : h('button', { class: 'btn small primary', onclick: () => installCatalogCursor(item) }, activeCursor ? 'Reativar cursor' : 'Usar cursor'),
+        h('a', { class: 'btn small ghost', href: item.sourceUrl, target: '_blank', rel: 'noopener' }, 'VThemes'),
+      ];
+    } else {
+      actions = [h('a', { class: 'btn small ghost', href: item.sourceUrl, target: '_blank', rel: 'noopener' }, 'Ver no VThemes')];
+    }
 
-    const metaBits = [item.kindLabel, item.section, ...(item.tags || []).slice(0, 2)];
-    const thumb = h('div', { class: 'theme-thumb', style: `--c1:${item.accents?.[0] || '#d4ff3f'};--c2:${item.accents?.[1] || '#39f0ff'}` },
-      h('span', { class: 'kind' }, item.kindLabel));
-    frag.append(h('article', { class: 'theme-card' },
+    const metaBits = [item.kindLabel, item.global ? 'todos os sites' : item.section, ...(item.tags || []).slice(0, 2)];
+    const uri = isCursor ? cursorUri(item) : '';
+    const thumb = h('div', { class: 'theme-thumb' + (isCursor ? ' cursor-thumb' : ''), style: `--c1:${item.accents?.[0] || '#d4ff3f'};--c2:${item.accents?.[1] || '#39f0ff'}` },
+      uri ? h('img', { class: 'cursor-prev' + (item.tag === 'animated' ? ' is-animated' : ''), src: uri, alt: '', draggable: 'false' }) : null,
+      h('span', { class: 'kind' }, activeCursor && activeCursor.enabled ? 'Cursor ativo' : item.kindLabel));
+    frag.append(h('article', { class: 'theme-card' + (isCursor ? ' cursor-card' : '') },
       thumb,
       h('div', { class: 'theme-body' },
         h('div', { class: 'theme-name' }, item.name),
@@ -428,8 +595,10 @@ async function importBackupFile(file) {
 /* ---------- init ---------- */
 
 async function init() {
-  const data = await chrome.storage.local.get(KEY);
+  const data = await chrome.storage.local.get([KEY, SETTINGS_KEY]);
   state.styles = Array.isArray(data[KEY]) ? data[KEY] : [];
+  state.settings = { font: 'default', ...(data[SETTINGS_KEY] && typeof data[SETTINGS_KEY] === 'object' ? data[SETTINGS_KEY] : {}) };
+  if (!FONTS.some(([id]) => id === state.settings.font)) state.settings.font = 'default';
   $('#styleCount').textContent = `${state.styles.length} estilo${state.styles.length === 1 ? '' : 's'}`;
 
   try {
@@ -475,7 +644,7 @@ async function init() {
   });
 
   $('#bkExport').addEventListener('click', () => {
-    download('stylus-themes-backup.json', JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), styles: state.styles }, null, 2), 'application/json');
+    download('lunys-themes-backup.json', JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), styles: state.styles }, null, 2), 'application/json');
   });
   $('#bkFile').addEventListener('change', async (e) => {
     const file = e.target.files?.[0];
@@ -512,6 +681,7 @@ async function init() {
   setView(view, params);
   renderStyles();
   renderStore();
+  renderFont();
   const addUrl = params.get('add');
   if (addUrl) {
     history.replaceState(null, '', location.pathname + location.search + '#styles');

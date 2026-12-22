@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Stylus Themes // VOLT NOIR</title>
+  <title>Lunys Themes // VOLT NOIR</title>
   <meta name="theme-color" content="#050506">
   <meta name="color-scheme" content="dark">
   <link rel="manifest" href="manifest.webmanifest">
@@ -16,7 +16,7 @@
     <!-- Chrome do navegador simulado -->
     <header class="chrome">
       <div class="tabstrip">
-        <div class="brand-mark" title="Stylus Themes · VOLT NOIR">ST<span>//</span></div>
+        <div class="brand-mark" title="Lunys Themes · VOLT NOIR">LY<span>//</span></div>
         <div class="tabs" id="tabs"></div>
         <button class="tab-plus" id="tabPlus" title="Nova aba">+</button>
         <div class="drag-space"></div>
@@ -49,7 +49,7 @@
         <div class="rail-clock" id="railClock">--:--</div>
         <div class="rail-kicker">sessão<br>local</div>
         <div class="rail-eq"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <div class="rail-vertical">stylus themes // volt noir</div>
+        <div class="rail-vertical">lunys themes // volt noir</div>
         <div class="rail-code">v.04</div>
       </aside>
 
@@ -96,7 +96,7 @@
             <div class="fav-current">
               <div class="fav-current-info">
                 <b id="favCurrentHost">Nova guia</b>
-                <span id="favCurrentUrl" class="muted">stylus://inicio</span>
+                <span id="favCurrentUrl" class="muted">lunys://inicio</span>
               </div>
               <button id="favSiteBtn" class="btn small primary">☆ Favoritar</button>
             </div>
@@ -112,72 +112,210 @@
         </div>
 
         <div id="panel-ajustes" class="panel-view hidden">
-          <div class="group">
-            <h3>Aparência do app</h3>
-            <div class="row row-top">Cor de destaque
-              <div class="swatches" id="accentSwatches"></div>
+          <div class="cfg-tabs" id="cfgTabs" role="tablist" aria-label="Configurações do tema">
+            <button type="button" data-cfg="tema" class="active">Tema</button>
+            <button type="button" data-cfg="background">Background</button>
+            <button type="button" data-cfg="cores">Cores</button>
+            <button type="button" data-cfg="icone">Ícone</button>
+            <button type="button" data-cfg="interface">Interface</button>
+            <button type="button" data-cfg="fonte">Fonte</button>
+            <button type="button" data-cfg="cursores">Cursores</button>
+            <button type="button" data-cfg="simulacao">Simulação</button>
+          </div>
+
+          <!-- 01 · TEMA: swatches sem banner -->
+          <div class="cfg-panel" data-cfg-panel="tema">
+            <div class="cfg-current" id="cfgThemeNow">Tema: Sailing Dreams (Padrão)</div>
+            <div class="theme-grid" id="themeGrid"></div>
+            <p class="hint">Sem banners: cada tema usa o swatch de cores que combina com ele. Os 15 Temas convertidos de Themes-websites/ (UserCSS global, como o Stylus) definem o wallpaper do palco e aplicam o CSS em todos os sites simulados.</p>
+          </div>
+
+          <!-- 02 · BACKGROUND: URL, overlay, blur e brilho -->
+          <div class="cfg-panel hidden" data-cfg-panel="background">
+            <div class="cfg-block">
+              <label class="cfg-label" for="cfgCustomBg">Custom Background:</label>
+              <div class="cfg-url-row">
+                <input id="cfgCustomBg" type="text" value="https://i.imgur.com/example.jpg" spellcheck="false" placeholder="https://i.imgur.com/example.jpg">
+                <label class="cfg-switch" title="Usar Custom Background">
+                  <input type="checkbox" id="cfgUseCustomBg">
+                  <span></span>
+                </label>
+              </div>
+              <div class="cfg-status" id="cfgBgHint">Ative o switch para usar a URL acima como fundo.</div>
             </div>
-            <label class="row">Movimento
-              <span class="check-line"><input type="checkbox" id="motionToggle"> reduzir animações e zoom</span>
-            </label>
-          </div>
 
-          <div class="group">
-            <h3>Tema padrão · VOLT NOIR / AMOLED</h3>
-            <div class="row row-top">Layout
-              <div class="layout-picks" id="layoutPicks"></div>
+            <div class="cfg-block">
+              <div class="cfg-label-row">
+                <label class="cfg-label" for="cfgOverlayRange">Background Overlay (Filtro)</label>
+                <span class="cfg-value" id="cfgOverlayVal">45%</span>
+              </div>
+              <div class="cfg-color-line">
+                <input id="cfgOverlayColor" type="color" value="#000000" aria-label="Cor do overlay">
+                <input id="cfgOverlayRange" type="range" min="0" max="90" value="45">
+                <label class="cfg-mini-check"><input type="checkbox" id="cfgOverlayOn" checked> on</label>
+              </div>
             </div>
-            <p class="hint">Preto puro com vidro desfocado no painel e nas superfícies. O layout Deck é o padrão; Compacto reduz a densidade e Foco esconde o trilho.</p>
-            <button id="resetTheme" class="btn ghost small">Restaurar tema padrão</button>
-          </div>
 
-          <div class="group">
-            <h3>Página simulada</h3>
-            <label class="row">Site
-              <select id="siteSelect"></select>
-            </label>
-          </div>
+            <div class="cfg-block cfg-two">
+              <label>Background Blur:
+                <select id="cfgBlur">
+                  <option value="none">Sem Blur*</option>
+                  <option value="2">2x</option>
+                  <option value="5">5x</option>
+                  <option value="10">10x</option>
+                  <option value="15">15x</option>
+                  <option value="20">20x</option>
+                  <option value="40">40x</option>
+                </select>
+              </label>
+              <label>Brilho da Imagem:
+                <select id="cfgBrightness">
+                  <option value="enhanced">Melhorado*</option>
+                  <option value="normal">Normal</option>
+                  <option value="vivid">Vivo</option>
+                  <option value="soft">Suave</option>
+                </select>
+              </label>
+            </div>
 
-          <div class="group">
-            <h3>Meus sites · add url / add website</h3>
-            <div id="customSitesBox" class="fav-list"></div>
-            <button id="openAddSite" class="btn small primary" type="button">＋ add url / add website</button>
-          </div>
-
-          <div class="group">
-            <h3>Wallpaper (assets do repositório)</h3>
-            <label class="row">Imagem
-              <select id="wallpaperSelect"></select>
-            </label>
-            <label class="row">Modo
-              <select id="wallpaperMode">
+            <div class="cfg-block">
+              <label class="cfg-label" for="cfgMotion">Movimento do wallpaper</label>
+              <select id="cfgMotion">
                 <option value="cover">Cobrir (estático)</option>
                 <option value="parallax">Parallax com o mouse</option>
                 <option value="kenburns">Zoom lento (rotativo)</option>
                 <option value="pulse">Respiração + parallax</option>
               </select>
-            </label>
-            <label class="row">Escurecer <input id="overlayRange" type="range" min="0" max="90" value="25"><span id="overlayVal">25%</span></label>
-            <label class="row">Desfoque <input id="blurRange" type="range" min="0" max="24" value="0"><span id="blurVal">0px</span></label>
+            </div>
           </div>
 
-          <div class="group">
-            <h3>Cursor</h3>
-            <label class="row">Estilo
-              <select id="cursorSelect"></select>
-            </label>
-            <p class="hint">Cursores são SVGs inline aplicados dentro da página simulada. Packs externos do VThemes ficam na loja com link.</p>
+          <!-- 03 · CORES: Pop-up Color e Theme Color -->
+          <div class="cfg-panel hidden" data-cfg-panel="cores">
+            <div class="color-grid">
+              <div class="color-card">
+                <span class="cfg-label">Pop-up Color</span>
+                <div class="color-pick">
+                  <input id="cfgPopupColor" type="color" value="#000000" aria-label="Pop-up Color">
+                  <input id="cfgPopupHex" type="text" value="#000000" maxlength="7" spellcheck="false" aria-label="Pop-up Color hex">
+                </div>
+                <label class="color-opacity">Opacidade
+                  <input id="cfgPopupOpacity" type="range" min="0" max="100" value="70">
+                  <span id="cfgPopupOpacityVal">70%</span>
+                </label>
+                <div class="color-preview popup" id="cfgPopupPreview"><b>Pop-up</b><span>menus, cartões e mensagens</span></div>
+              </div>
+              <div class="color-card">
+                <span class="cfg-label">Theme Color</span>
+                <div class="color-pick">
+                  <input id="cfgThemeColor" type="color" value="#487572" aria-label="Theme Color">
+                  <input id="cfgThemeHex" type="text" value="#487572" maxlength="7" spellcheck="false" aria-label="Theme Color hex">
+                </div>
+                <div class="color-preview theme" id="cfgThemePreview"><b>Aa</b><span>botões, destaque e ícone</span></div>
+              </div>
+            </div>
+            <p class="hint">Pop-up Color controla menus, cartões e o campo de mensagem. Theme Color controla botões, canais ativos e o ícone do Discord.</p>
           </div>
 
-          <div class="group">
-            <h3>Simulação VThemes</h3>
-            <div class="active-theme" id="activeCatalogCard">Nenhum item da loja em foco.</div>
-            <button id="clearCatalog" class="btn ghost small">Limpar foco da loja</button>
+          <!-- 04 · ÍCONE: Discord Icon + Custom Icon -->
+          <div class="cfg-panel hidden" data-cfg-panel="icone">
+            <div class="cfg-icon-layout">
+              <div class="cfg-icon-preview">
+                <div class="cfg-guild" id="cfgGuildPreview"><i>D</i></div>
+                <span id="cfgIconName">Discord Icon: Default*</span>
+              </div>
+              <div class="cfg-icon-controls">
+                <label class="cfg-label" for="cfgDiscordIcon">Discord Icon:</label>
+                <select id="cfgDiscordIcon"></select>
+                <label class="cfg-label" for="cfgCustomIcon">Custom Icon:</label>
+                <input id="cfgCustomIcon" type="text" value="https://i.imgur.com/example.jpg" spellcheck="false" placeholder="https://i.imgur.com/example.jpg">
+                <p class="hint">Escolha um ícone da lista ou selecione Custom 🖼️ para usar a URL de Custom Icon.</p>
+              </div>
+            </div>
           </div>
 
-          <div class="group">
-            <h3>Resumo</h3>
-            <div id="summary" class="summary"></div>
+          <!-- 05 · INTERFACE: Hide Top Bar + layout do app -->
+          <div class="cfg-panel hidden" data-cfg-panel="interface">
+            <div class="cfg-block">
+              <label class="cfg-label" for="cfgHideTopBar">Hide Top Bar:</label>
+              <select id="cfgHideTopBar">
+                <option value="no">No*</option>
+                <option value="yes">Yes</option>
+              </select>
+              <p class="hint">Yes esconde a barra superior das páginas simuladas (topo do Discord, YouTube, GitHub, etc.).</p>
+            </div>
+            <div class="cfg-block">
+              <div class="cfg-label">Layout do app</div>
+              <div class="layout-picks" id="layoutPicks"></div>
+              <p class="hint">Deck é o padrão; Compacto reduz a densidade e Foco esconde o trilho.</p>
+            </div>
+            <div class="cfg-block">
+              <div class="cfg-label">Cor de destaque do app</div>
+              <div class="swatches" id="accentSwatches"></div>
+            </div>
+            <label class="cfg-check"><input type="checkbox" id="motionToggle"> reduzir animações e zoom</label>
+            <button id="resetTheme" class="btn ghost small">Restaurar padrão VOLT NOIR</button>
+          </div>
+
+          <!-- 06 · FONTE: aplica no app, no simulador e na extensão -->
+          <div class="cfg-panel hidden" data-cfg-panel="fonte">
+            <div class="cfg-block">
+              <div class="cfg-label-row"><span class="cfg-label">Font</span><span class="cfg-value" id="cfgFontNow">Default*</span></div>
+              <div class="font-grid" id="fontGrid" role="radiogroup" aria-label="Font"></div>
+              <div class="font-sample" id="cfgFontSample">Lunys Themes — o tema é seu.</div>
+              <p class="hint">A fonte escolhida é aplicada no app, nas páginas simuladas e na extensão Lunys (em Ajustes → Fonte).</p>
+            </div>
+          </div>
+
+          <!-- 07 · CURSORES: pack VThemes completo (24 links) + base do app -->
+          <div class="cfg-panel hidden" data-cfg-panel="cursores">
+            <div class="cfg-block cursor-head">
+              <div class="cfg-label-row"><span class="cfg-label">Cursor pack</span><span class="cfg-value" id="cfgCursorNow">Padrão do sistema</span></div>
+              <p class="hint" id="cfgCursorCount">24 cursores VThemes com SVG próprio — 7 principais + 17 da loja — mais 6 base do app.</p>
+              <div class="cursor-chips" id="cursorChips"></div>
+            </div>
+            <div class="cfg-block">
+              <div class="cfg-label">Base do app</div>
+              <div class="cursor-base-row" id="cursorBaseRow"></div>
+            </div>
+            <div class="cfg-block">
+              <div class="cfg-label">Cursores VThemes · principais + loja</div>
+              <div class="cursor-grid" id="cursorGrid"></div>
+            </div>
+          </div>
+
+          <!-- 08 · SIMULAÇÃO: site, cursor, sites custom, foco da loja e resumo -->
+          <div class="cfg-panel hidden" data-cfg-panel="simulacao">
+            <div class="group">
+              <h3>Página simulada</h3>
+              <label class="row">Site
+                <select id="siteSelect"></select>
+              </label>
+            </div>
+
+            <div class="group">
+              <h3>Cursor</h3>
+              <label class="row">Estilo
+                <select id="cursorSelect"></select>
+              </label>
+              <p class="hint">Lista completa: 6 cursores base + 24 packs VThemes (7 principais + 17 da loja), cada um com SVG próprio. Abra a aba Cursores para ver o pack em grade com prévia.</p>
+            </div>
+
+            <div class="group">
+              <h3>Meus sites · add url / add website</h3>
+              <div id="customSitesBox" class="fav-list"></div>
+              <button id="openAddSite" class="btn small primary" type="button">＋ add url / add website</button>
+            </div>
+
+            <div class="group">
+              <h3>Simulação VThemes</h3>
+              <div class="active-theme" id="activeCatalogCard">Nenhum item da loja em foco.</div>
+              <button id="clearCatalog" class="btn ghost small">Limpar foco da loja</button>
+            </div>
+
+            <div class="group">
+              <h3>Resumo</h3>
+              <div id="summary" class="summary"></div>
+            </div>
           </div>
         </div>
       </aside>

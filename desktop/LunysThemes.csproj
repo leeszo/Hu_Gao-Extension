@@ -6,8 +6,8 @@
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>disable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AssemblyName>StylusThemes</AssemblyName>
-    <RootNamespace>StylusThemes</RootNamespace>
+    <AssemblyName>Lunys</AssemblyName>
+    <RootNamespace>LunysThemes</RootNamespace>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
@@ -19,8 +19,8 @@
     <DebugSymbols>false</DebugSymbols>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <Version>3.0.0</Version>
-    <Product>Stylus Themes</Product>
-    <Description>Visual Deck — app autônomo AMOLED</Description>
+    <Product>Lunys Themes</Product>
+    <Description>Lunys Themes — Visual Deck autônomo VOLT NOIR</Description>
   </PropertyGroup>
 
   <ItemGroup>
@@ -39,10 +39,11 @@
     <EmbeddedResource Include="..\tests\**\*" LogicalName="repo/tests/%(RecursiveDir)%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\.github\**\*" LogicalName="repo/.github/%(RecursiveDir)%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\README.md" LogicalName="repo/README.md" />
+    <EmbeddedResource Include="..\STYLE.md" LogicalName="repo/STYLE.md" />
     <EmbeddedResource Include="..\package.json" LogicalName="repo/package.json" />
     <EmbeddedResource Include="..\.gitignore" LogicalName="repo/.gitignore" />
     <EmbeddedResource Include="Program.cs" LogicalName="repo/desktop/Program.cs" />
-    <EmbeddedResource Include="StylusThemes.csproj" LogicalName="repo/desktop/StylusThemes.csproj" />
+    <EmbeddedResource Include="LunysThemes.csproj" LogicalName="repo/desktop/LunysThemes.csproj" />
     <EmbeddedResource Include="app.ico" LogicalName="repo/desktop/app.ico" />
   </ItemGroup>
 

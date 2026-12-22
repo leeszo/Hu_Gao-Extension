@@ -1,9 +1,9 @@
 {
-  "name": "stylus-themes-platform",
+  "name": "lunys-themes-platform",
   "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Loja gratuita + app visual + extensão de temas CSS (estilos UserCSS/Stilus).",
+  "description": "Lunys Themes — app visual + extensão de temas CSS e loja VThemes.",
   "scripts": {
     "catalog": "node scripts/build-catalog.mjs",
     "validate": "node scripts/validate.mjs",

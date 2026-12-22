@@ -1,4 +1,4 @@
-# VOLT NOIR — sistema visual do Stylus Themes
+# VOLT NOIR — sistema visual do Lunys Themes
 
 Estilo próprio do produto. Não é um "tema escuro genérico": é um sistema com
 regras fixas, aplicado no app visual, na extensão e no shell desktop.
@@ -56,7 +56,7 @@ O padrão é `acid` (volt).
 
 ## Assinaturas visuais
 
-- Marca `ST//` em bloco chanfrado com barra ácida.
+- Marca `LY//` (Lunys) em bloco chanfrado com barra ácida.
 - Etiqueta de sistema `VOLT NOIR · AMOLED` no topo.
 - Trilho esquerdo com relógio, equalizador e código de versão (`v.04`).
 - Cards da loja com índice, miniatura chanfrada e barra ácida à esquerda no
@@ -70,8 +70,9 @@ O padrão é `acid` (volt).
 - `app/app.css` — camada final `VOLT NOIR` sobre os tokens AMOLED.
 - `extension/options.css` e `extension/popup.css` — mesma paleta, chanfros e
   tipografia; nenhum roxo genérico.
-- `desktop/Program.cs` — fundo `#050506`, título `Stylus Themes // VOLT NOIR`.
+- `desktop/Program.cs` — janela borderless, fundo `#050506`, barra de título escura customizada com `LY// LUNYS THEMES // VOLT NOIR` e controles minimizar/maximizar/fechar; arrastar e redimensionar por `WndProc`, DWM dark mode e F11 fullscreen.
 - `app/index.html` e `app/manifest.webmanifest` — identidade e cor de tema.
+- Ajustes em layouts separados: Tema, Background, Cores, Ícone, Interface, Fonte e Simulação.
 
 ## Não fazer
 

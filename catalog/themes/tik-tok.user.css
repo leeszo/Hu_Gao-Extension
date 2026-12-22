@@ -1,0 +1,17 @@
+/* ==UserStyle==
+@name         Tik Tok
+@namespace    xibata do ander
+@version      2.1
+@description  fonte personalizada | escopo global: aplica em todos os sites
+==/UserStyle== */
+
+/* Convertido do tema original "Tik Tok [ fonte personalizada ].txt" para o formato Stylus/UserCSS
+   com escopo global (sem restrição de domínio): aplica em TODOS os sites. */
+/* ===== FONTE PERSONALIZADA ===== */
+:root {
+    --custom-font: "Comic Sans MS"; /* troque aqui pela fonte que quiser */
+}
+
+* {
+    font-family: var(--custom-font), Arial, sans-serif !important;
+}

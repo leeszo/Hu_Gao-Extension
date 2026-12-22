@@ -1,6 +1,6 @@
-# Stylus Themes — Plataforma de Temas Visuais
+# Lunys Themes — Plataforma de Temas Visuais
 
-Loja gratuita + app visual (simulador de navegador com PWA) + extensão MV3 para estilos CSS por site, baseada na ideia do Stylus/Stylish, mas com loja embutida, variáveis visuais, cursor packs, backup e simulador.
+**Lunys** (Lunys Themes) é uma loja gratuita + app visual (simulador de navegador com PWA) + extensão MV3 para estilos CSS por site + app desktop `.exe`, baseada na ideia do Stylus/Stylish, mas com loja embutida, variáveis visuais, cursor packs, backup, simulador e configurações de tema (Background, Overlay, Blur, Brilho, Cores, Ícone, Hide Top Bar e Fonte).
 
 > Tudo é gratuito: sem login, sem assinatura, sem paywall.
 
@@ -9,11 +9,12 @@ Loja gratuita + app visual (simulador de navegador com PWA) + extensão MV3 para
 | Pasta | O que é |
 |---|---|
 | `extension/` | Extensão MV3 (Chrome/Edge/Brave). Gerencia estilos UserCSS/Stilus por domínio, injeta o CSS certo em cada aba, tem editor com variáveis visuais (`@var`/`@advanced`), loja embutida, importação por URL, backup e cursor packs. |
-| `app/` | App visual instalável (PWA): navegador simulado com abas, barra de busca de sites/temas com sugestões, páginas mock originais (Orbit, StreamTube, GitForge, Chat, Pinboard, Insta, Zap, TikTak, Tele, Portal do Aluno, Portal), loja lateral, favoritos, ajustes de aparência, wallpapers animados/interativos e cursores. |
-| `catalog/` | Catálogo unificado da loja (`store.json`) + fonte editável em `sources/vsthemes.txt`. |
+| `app/` | App visual instalável (PWA) do **Lunys Themes**: navegador simulado com abas, busca de sites/temas, 12 sites mock originais, loja lateral, favoritos e Ajustes em layouts separados (Tema, Background, Cores, Ícone, Interface, Fonte, Simulação), com wallpapers dos temas funcionando via assets locais de `Backgrounds/`. |
+| `desktop/` | Casca desktop WinForms + WebView2 (`LunysThemes.csproj` → `Lunys.exe`): janela borderless VOLT NOIR, barra de título escura customizada, host interno `lunys.local` e assets embutidos. |
+| `catalog/` | Catálogo unificado da loja (`store.json`) + fonte editável em `sources/vsthemes.txt` + `themes/` com os 15 Temas convertidos de `Themes-websites/` para UserCSS global (`manifest.json` + `.user.css`). |
 | `scripts/` | `build-catalog.mjs` (gera o catálogo), `validate.mjs` (valida tudo), `make-icons.mjs` (gera os PNGs), `serve.mjs` (servidor local). |
 | `tests/` | Testes do parser/compilador UserCSS (`node --test`). |
-| `Themes-websites/` | Arquivos originais do repositório — **não entram** no catálogo do app nem da extensão. |
+| `Themes-websites/` | Arquivos originais enviados (15 temas). São convertidos para `catalog/themes/*.user.css` (UserCSS global, como o Stylus) e entram no catálogo como **Temas**, válidos para todos os sites. |
 | `Backgrounds/`, `Images/` | Assets e previews originais usados pelo app visual e README antigo. |
 
 ## Rodando publicado (fora do localhost)
@@ -26,6 +27,7 @@ O workflow `.github/workflows/pages.yml` já está no repo: a cada push em `main
 
 - A pasta `app/` é autocontida: leva `store.json` e `lib/usercss.js` junto. Os wallpapers usam `../Backgrounds/` (o workflow publica essa pasta ao lado de `app/`).
 - O link **Abrir app visual** na loja da extensão aponta para a URL do Pages acima.
+- No app desktop (`Lunys.exe`), a interface é servida internamente em `lunys.local` (sem localhost) a partir dos recursos embutidos no executável.
 - Nada no app ou na extensão depende de localhost (o `validate` falha se aparecer `localhost`/`127.0.0.1`).
 
 ## Rodando localmente (desenvolvimento)
@@ -36,7 +38,7 @@ Requisitos: Node 20+.
 npm run catalog     # gera catalog/store.json, extension/data/catalog.json, app/store.json e app/lib/usercss.js
 npm test            # testes do parser/compilador
 npm run validate    # valida estrutura, catálogo, manifest, links e sintaxe
-npm run serve       # opcional: http://localhost:4173/app/
+npm run serve       # opcional: servidor de desenvolvimento em http://localhost:4173/app/
 ```
 
 ### Instalar a extensão (modo desenvolvedor)
@@ -44,7 +46,7 @@ npm run serve       # opcional: http://localhost:4173/app/
 1. Rode `npm run catalog` (já vem gerado no repo).
 2. Abra `chrome://extensions` → ative **Modo do desenvolvedor** → **Carregar sem compactação** → selecione a pasta `extension/`.
 3. Abra qualquer site `https://`. No popup você ativa/desliga os estilos que casam com a URL atual, ou cria um estilo novo já com o domínio preenchido.
-4. Em **Loja** veja o catálogo VThemes (links externos para a página original); em **Editor** escreva/edite UserCSS com variáveis; em **Backup** exporte/importe JSON e `.user.css`. A extensão começa sem estilos instalados.
+4. Em **Loja** veja **Temas** (os 15 temas convertidos, instaláveis para todos os sites) e o catálogo VThemes (links externos para a página original); em **Editor** escreva/edite UserCSS com variáveis; em **Backup** exporte/importe JSON e `.user.css`. A extensão começa sem estilos instalados.
 
 ### App visual
 
@@ -53,26 +55,35 @@ Com `npm run serve`, abra `http://localhost:4173/app/` — ou use a versão publ
 - Abas de verdade: `+` cria aba, `×` fecha, clicar troca de aba, cada aba tem histórico próprio com Voltar/Avançar; `⌂` volta para a página inicial.
 - Página inicial (nova guia): barra de busca grande, atalhos para as 12 páginas simuladas originais (Orbit, StreamTube, GitForge, Chat, Pinboard, Insta, DeepSeek, Zap, TikTak, Tele, Portal do Aluno, Portal — nada de clones dos sites reais) e temas em destaque.
 - Barra de busca/URL (omnibox): digita e recebe sugestões ao vivo de sites simulados e de itens da loja (nome, tag, seção, domínio); aceita URL direta, nome de site ("github", "orbit") ou termo de tema ("anime", "cursor", "neon") e abre o detalhe do melhor resultado. Funciona com mouse ou teclado (↑ ↓ Enter Esc).
-- Loja lateral: filtros por tipo (wallpapers, rotativos, skins Discord, cursores), seção e busca. Clicar no card abre o modal de detalhe com ações (simular, salvar nos favoritos e abrir no VThemes).
+- Loja lateral: filtros por tipo (Temas, wallpapers, rotativos, skins Discord, cursores), seção e busca. Clicar no card abre o modal de detalhe com ações (simular, salvar nos favoritos e abrir no VThemes). Os 24 cursores VThemes aparecem com preview SVG próprio no card, no modal (com teste ao passar o mouse) e na aba **Ajustes → Cursores**.
 - **Favoritos**: site atual com estrela ☆ (barra ou painel), sites favoritos para abrir com 1 clique e temas salvos com ações rápidas (aplicar/remover).
 - Wallpapers usam os assets locais de `Backgrounds/` com modos estático, parallax com o mouse, zoom lento (rotativo) e respiração.
-- Os itens da loja geram uma prévia abstrata no simulador (gradiente/asset local do repo/cursor SVG equivalente); o arquivo original fica no VThemes.
-- **Ajustes**: aparência do app (5 cores de destaque e opção de reduzir animações/zoom), página simulada, wallpaper, overlay, blur, cursor e resumo do que está ativo.
+- Os itens da loja geram uma prévia no simulador (wallpapers/skins abstratos com assets locais do repo; cursores com SVG próprio por item — 24 visuais distintos definidos em `scripts/cursor-visuals.mjs`); o arquivo original fica no VThemes.
+- **Ajustes**: layouts separados (Tema, Background, Cores, Ícone, Interface, Fonte, Cursores, Simulação) com aparência do app (5 cores de destaque e reduzir animações/zoom), página simulada, wallpaper, overlay, blur, **pack de cursores** (grade com os 24 VThemes + 6 base, filtros Todos/Principais/Loja/Base, preview real e link VThemes) e resumo do que está ativo.
 - Tudo é salvo em `localStorage` e o app é PWA instalável (service worker network-first com fallback offline).
 
 ## Loja (gratuita)
 
-`catalog/store.json` é gerado a partir de uma única fonte:
+`catalog/store.json` é gerado a partir de duas fontes:
 
+- **Temas** (`catalog/themes/*.user.css` + `manifest.json`): os 15 temas de `Themes-websites/`, convertidos para UserCSS global (sem `@-moz-document`, com `@var`/`@advanced` preservados) — valem em **todos os sites**. São `kind: "site-theme"`, `source: "repo"`, `global: true`, seção `temas`.
 - **VThemes** (`catalog/sources/vsthemes.txt`): 58 itens entre wallpapers, rotativos com interação, skins Discord e cursores — seções `principais`, `loja`, `rotativos`, `cursors-principais`, `cursors-loja`.
 
-O catálogo contém **somente** os itens listados em `catalog/sources/vsthemes.txt`. Os arquivos de `Themes-websites/` não são migrados para o app nem para a extensão, e a extensão não instala temas automaticamente.
+Total: **73 itens** (15 Temas + 58 VThemes). Somente esses 15 Temas entram como `site-theme`; nenhum outro tema do repositório é adicionado, e a extensão não instala temas automaticamente (na Loja, o botão **Instalar** ativa o Tema para todos os sites).
 
-Os itens VThemes são **catálogo com link direto para a página original**: os assets (wallpapers, cursores, skins) pertencem ao VThemes e não são copiados para o repositório. No app visual eles geram uma **prévia abstrata** (gradiente/asset local do repo/cursor SVG equivalente) e o botão **VThemes** abre a página original. Para adicionar/remover itens, edite `catalog/sources/vsthemes.txt` e rode `npm run catalog`.
+Os itens VThemes são **catálogo com link direto para a página original**: os assets (wallpapers, cursores, skins) pertencem ao VThemes e não são copiados para o repositório. No app visual eles geram uma **prévia** (gradiente/asset local do repo para wallpapers e skins; SVG próprio por cursor, um visual distinto para cada um dos 24 links de `cursors-principais` e `cursors-loja`) e o botão **VThemes** abre a página original. Na extensão, os 24 cursores têm botão **Usar cursor** (aplica o CSS globalmente em todos os sites, um cursor ativo por vez) e **Remover cursor**. Para adicionar/remover itens, edite `catalog/sources/vsthemes.txt` e rode `npm run catalog`.
+
+## Build do app desktop (.exe)
+
+```bash
+dotnet publish desktop/LunysThemes.csproj -c Release -r win-x64 --self-contained true -o dist/win-x64 -v:m
+```
+
+Gera `dist/win-x64/Lunys.exe` — executável único autocontido com app, catálogo e wallpapers locais embutidos. A janela usa barra de título própria escura (sem a barra clara do Windows), arrastar/redimensionar nativos, F11 para fullscreen e F5 para recarregar.
 
 ## O que a extensão tem a mais que o Stylus/Stylish
 
-- Loja embutida e gratuita com o catálogo VThemes (links diretos para a página original).
+- Loja embutida e gratuita com **Temas** (15 temas globais convertidos de `Themes-websites/`) e o catálogo VThemes (links diretos para a página original).
 - Variáveis `@var` / `@advanced` renderizadas como controles visuais (cor, checkbox, texto, número, select/dropdown) e salvas por estilo.
 - Editor com detecção automática de variáveis e escopo (`domain`, `url-prefix`, `url`, `regexp`, fallback global).
 - Cursor packs aplicáveis a todos os sites.
@@ -85,7 +96,7 @@ Os itens VThemes são **catálogo com link direto para a página original**: os 
 ```css
 /* ==UserStyle==
 @name         Meu tema
-@namespace    stylus-themes
+@namespace    lunys-themes
 @version      1.0.0
 @var color    accent "Cor de destaque" #8b5cf6
 ==/UserStyle== */
@@ -99,6 +110,7 @@ Os itens VThemes são **catálogo com link direto para a página original**: os 
 - Metadados: `@name`, `@namespace`, `@version`, `@description`, `@author`, `@license`.
 - `@var` / `@advanced`: `color`, `text`, `number`, `checkbox`, `select`, `dropdown` (bloco `<<<EOT ... EOT;`).
 - Estilos sem `@-moz-document` são aplicados globalmente (útil para cursor packs e overrides).
+- **Fonte global:** em Ajustes → Fonte da extensão (`chrome.storage.local`, chave `settings.font`) a fonte escolhida é injetada em todos os sites junto com os estilos ativos; `Default*` mantém a fonte original. A mesma lista de fontes aparece em Ajustes → Fonte no app visual.
 
 ## Validação
 
@@ -106,11 +118,11 @@ Os itens VThemes são **catálogo com link direto para a página original**: os 
 npm run catalog && npm test && npm run validate
 ```
 
-- `npm test`: 9 testes do parser/compilador (metadados, dropdown em bloco, domínio/url-prefix, variáveis, fallback global, cursor CSS) + verificação de que o catálogo contém somente os 58 itens VThemes listados.
-- `npm run validate`: arquivos obrigatórios, manifest MV3, ícones PNG, sintaxe de todos os JS, referências locais dos HTMLs e consistência catálogo ↔ fonte (58 URLs VThemes, 0 site-themes, total 58 itens).
+- `npm test`: 11 testes — parser/compilador (metadados, dropdown em bloco, domínio/url-prefix, variáveis, fallback global, cursor CSS), catálogo com os 58 itens VThemes + 15 Temas globais de `catalog/themes` (compilam e valem para qualquer site, sem `@-moz-document`) e pack de cursores (24 SVGs únicos: 7 principais + 17 loja, hotspot e `cursorCss`).
+- `npm run validate`: arquivos obrigatórios, manifest MV3, ícones PNG, sintaxe de todos os JS, referências locais dos HTMLs, consistência catálogo ↔ fontes (58 URLs VThemes + 15 Temas do manifest, total 73 itens) e 24 cursores com SVG próprio e hotspot.
 
 ## Créditos
 
-- Arquivos de `Themes-websites/`: autorias indicadas nos próprios arquivos; não fazem parte do catálogo do app nem da extensão.
+- Arquivos de `Themes-websites/`: autorias indicadas nos próprios arquivos; convertidos em `catalog/themes/*.user.css` (UserCSS global) e disponibilizados como **Temas** para todos os sites.
 - Modelo de formato: UserCSS / Stylus / Stilus.
 - Itens externos: [vsthemes.org](https://vsthemes.org) — cada card aponta para a página original.

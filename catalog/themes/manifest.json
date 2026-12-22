@@ -1,0 +1,214 @@
+{
+  "themes": [
+    {
+      "slug": "chatgpt",
+      "name": "Chatgpt",
+      "description": "banner gotico com link do banner customizavel + fonte personalizada",
+      "author": "",
+      "version": "2.1",
+      "file": "chatgpt.user.css",
+      "originalFile": "Chatgpt.txt",
+      "originalScope": [
+        "domain(\"chatgpt.com\") "
+      ],
+      "sourceUrl": null,
+      "global": true
+    },
+    {
+      "slug": "deepseek",
+      "name": "Deepseek",
+      "description": "banner gotico com link do banner customizavel + fonte personalizada",
+      "author": "",
+      "version": "2.1",
+      "file": "deepseek.user.css",
+      "originalFile": "Deepseek.txt",
+      "originalScope": [
+        "domain(\"chat.deepseek.com\") "
+      ],
+      "sourceUrl": null,
+      "global": true
+    },
+    {
+      "slug": "discord",
+      "name": "Customizable Discord! ✧･ﾟ☆",
+      "description": "\"Simple and customizable style for Discord!\"",
+      "author": "birb-naise",
+      "version": "20250712.0",
+      "file": "discord.user.css",
+      "originalFile": "Discord [ Customizable ].txt",
+      "originalScope": [
+        "domain(\"discord.com\") "
+      ],
+      "sourceUrl": null,
+      "global": true
+    },
+    {
+      "slug": "github",
+      "name": "Github",
+      "description": "banner gotico com link do banner customizavel + fonte personalizada",
+      "author": "",
+      "version": "2.1",
+      "file": "github.user.css",
+      "originalFile": "Github.txt",
+      "originalScope": [
+        "domain(\"github.com\") "
+      ],
+      "sourceUrl": null,
+      "global": true
+    },
+    {
+      "slug": "instagram-dark",
+      "name": "Instagram Dark Theme (+Widescreen DM Fix)",
+      "description": "This theme is designed to make the desktop version of Instagram look and feel like Instagram's Dark Theme on mobile, while also providing a widescreen fix for Direct Messages and other parts of Instagram's UI. Compatible with www.instagram.com and the Instagram \"app\" from the Microsoft Store.    Discord server for updates: https://discord.gg/DGbE9ESm    Want the widescreen direct messages but without the dark theme? Here is the light mode version of this theme: https://userstyles.org/styles/235938/instagram-widescreen-dm-fix    If you would like to check out my channel, it can be found here: https://www.youtube.com/daniel55555d    Also, if you do not like the white titlebar on the Instagram Desktop app, consider using this Tampermonkey script to turn it black: https://github.com/daniel55555d/Instagram-Dark-Title-Bar/blob/main/code",
+      "author": "frokfrdk",
+      "version": "20241128.09.00",
+      "file": "instagram-dark.user.css",
+      "originalFile": "Instagram [ Dark Theme ].txt",
+      "originalScope": [
+        "domain(\"instagram.com\") "
+      ],
+      "sourceUrl": "https://cdn.jsdelivr.net/gh/uso-archive/data@flomaster/data/usercss/191723.user.css",
+      "global": true
+    },
+    {
+      "slug": "instagram",
+      "name": "Instagram",
+      "description": "banner gotico com link do banner customizavel + fonte personalizada",
+      "author": "",
+      "version": "2.1",
+      "file": "instagram.user.css",
+      "originalFile": "Instagram.txt",
+      "originalScope": [
+        "domain(\"instagram.com\") "
+      ],
+      "sourceUrl": null,
+      "global": true
+    },
+    {
+      "slug": "pinterest",
+      "name": "Pinterest",
+      "description": "banner gotico com link do banner customizavel + fonte personalizada",
+      "author": "",
+      "version": "2.1",
+      "file": "pinterest.user.css",
+      "originalFile": "Pinterest.txt",
+      "originalScope": [
+        "domain(\"pinterest.com\") "
+      ],
+      "sourceUrl": null,
+      "global": true
+    },
+    {
+      "slug": "pixel-dark-souls-roblox",
+      "name": "Pixel Dark Souls - Roblox",
+      "description": "A sword that starts the bonfire means it's dark souls.    <i>Browser Warning: The cost of keeping the quality and speed is that it <strong>won't appear on Microsoft Edge</strong>, a price that I'm willing to pay, switch to any other major browser that supports avif files for it to appear. Lag may also be present due to it being animated. </i>    Credits to <a href=\"https://imgur.com/vU3JTB6\">>an imgur poster, who labelled it as Irithyll of the Boreal Valley from Dark Souls 3<</a>.    This code was created by me, do give feedback for improvements in the comments. If you want more fixed roblox styles just click BoopBop at the top, or you can click DittoDino below for some mediocre youtube progressbars.",
+      "author": "BoopBop",
+      "version": "20230801.10.10",
+      "file": "pixel-dark-souls-roblox.user.css",
+      "originalFile": "Pixel Dark Souls - Roblox.txt",
+      "originalScope": [
+        "domain(\"roblox.com\") "
+      ],
+      "sourceUrl": "https://cdn.jsdelivr.net/gh/uso-archive/data@flomaster/data/usercss/267722.user.css",
+      "global": true
+    },
+    {
+      "slug": "roblox-spinning-icon",
+      "name": "Spinning icon for Roblox",
+      "description": "Makes the cheezit in the corner spin (or whatever image is in its place)    A similar style I made: https://userstyles.org/styles/177167/spinning-loading-animation-for-roblox",
+      "author": "CraX_e621",
+      "version": "20191112.10.30",
+      "file": "roblox-spinning-icon.user.css",
+      "originalFile": "Roblox [ Spinning icon ].txt",
+      "originalScope": [
+        "domain(\"roblox.com\") "
+      ],
+      "sourceUrl": "https://cdn.jsdelivr.net/gh/uso-archive/data@flomaster/data/usercss/177168.user.css",
+      "global": true
+    },
+    {
+      "slug": "sala-do-futuro",
+      "name": "Sala do Futuro",
+      "description": "banner gotico com link do banner customizavel + fonte personalizada",
+      "author": "",
+      "version": "2.1",
+      "file": "sala-do-futuro.user.css",
+      "originalFile": "Sala do Futuro.txt",
+      "originalScope": [
+        "domain(\"saladofuturo.educacao.sp.gov.br\") "
+      ],
+      "sourceUrl": null,
+      "global": true
+    },
+    {
+      "slug": "telegram",
+      "name": "Telegram",
+      "description": "fonte personalizada",
+      "author": "",
+      "version": "2.1",
+      "file": "telegram.user.css",
+      "originalFile": "Telegram [ Fonte Personalizada ].txt",
+      "originalScope": [
+        "domain(\"telegram.org\") "
+      ],
+      "sourceUrl": null,
+      "global": true
+    },
+    {
+      "slug": "tik-tok",
+      "name": "Tik Tok",
+      "description": "fonte personalizada",
+      "author": "",
+      "version": "2.1",
+      "file": "tik-tok.user.css",
+      "originalFile": "Tik Tok [ fonte personalizada ].txt",
+      "originalScope": [
+        "domain(\"tiktok.com\") "
+      ],
+      "sourceUrl": null,
+      "global": true
+    },
+    {
+      "slug": "whatsapp",
+      "name": "WhatsApp",
+      "description": "banner gotico com link do banner customizavel + fonte personalizada",
+      "author": "xibata do ander",
+      "version": "20250227.17.00",
+      "file": "whatsapp.user.css",
+      "originalFile": "Whatsapp.txt",
+      "originalScope": [
+        "url-prefix(\"https://web.whatsapp.com/\") "
+      ],
+      "sourceUrl": null,
+      "global": true
+    },
+    {
+      "slug": "youtube-cyberyadix",
+      "name": "Youtube Cyberyadix",
+      "description": "A custom Youtube cyberpunk theme",
+      "author": "YAD",
+      "version": "20250613.14.44",
+      "file": "youtube-cyberyadix.user.css",
+      "originalFile": "Youtube [ Cyberyadix ].txt",
+      "originalScope": [
+        "domain(\"youtube.com\"), regexp(\"http(s?)://[^/]*\\.youtube(\\.com)?(\\.[a-z][a-z])?/.*\"), regexp(\"http(s?)://youtube(\\.com)?(\\.[a-z][a-z])?/.*\") "
+      ],
+      "sourceUrl": "https://cdn.jsdelivr.net/gh/uso-archive/data@flomaster/data/usercss/276660.user.css",
+      "global": true
+    },
+    {
+      "slug": "youtube-retrowave",
+      "name": "Youtube RetroWave",
+      "description": "To customized:  For Stylish user click the cog icon on this page, make changes, then install.    For Stylus user just install it, go to youtube click the extension and the cog icon to customized.",
+      "author": "YAD",
+      "version": "20241026.21.48",
+      "file": "youtube-retrowave.user.css",
+      "originalFile": "Youtube [ RetroWave ].txt",
+      "originalScope": [
+        "domain(\"youtube.com\"), regexp(\"http(s?)://[^/]*\\.youtube(\\.com)?(\\.[a-z][a-z])?/.*\"), regexp(\"http(s?)://youtube(\\.com)?(\\.[a-z][a-z])?/.*\") "
+      ],
+      "sourceUrl": "https://userstyles.world/api/style/292.user.css",
+      "global": true
+    }
+  ]
+}

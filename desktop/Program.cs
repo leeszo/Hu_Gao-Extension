@@ -1,10 +1,12 @@
 using System.Diagnostics;
+using System.Drawing.Drawing2D;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Text;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
-namespace StylusThemes;
+namespace LunysThemes;
 
 internal static class Program
 {
@@ -18,31 +20,56 @@ internal static class Program
         }
         catch (Exception ex)
         {
-            MessageBox.Show(ex.Message, "Stylus Themes", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(ex.Message, "Lunys Themes", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 }
 
 internal sealed class MainForm : Form
 {
-    private const string Host = "stylus.local";
+    private const string Host = "lunys.local";
     private const string Origin = "https://" + Host;
+    private const int TitleHeight = 38;
+    private const int ResizeBorder = 6;
+    private const int WmNcHitTest = 0x0084;
+    private const int WmNcLButtonDown = 0x00A1;
+    private const int HtCaption = 2;
+
+    [DllImport("user32.dll")]
+    private static extern bool ReleaseCapture();
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
 
     private readonly WebView2 _view = new() { Dock = DockStyle.Fill, DefaultBackgroundColor = Color.FromArgb(5, 5, 6) };
+    private readonly Panel _body = new() { Dock = DockStyle.Fill, BackColor = Color.FromArgb(5, 5, 6) };
+    private readonly Panel _titleBar = new() { Dock = DockStyle.Top, Height = TitleHeight, BackColor = Color.FromArgb(8, 8, 10) };
     private readonly Assembly _asm = Assembly.GetExecutingAssembly();
     private readonly Dictionary<string, string> _map = new(StringComparer.OrdinalIgnoreCase);
 
+    private bool _fullscreen;
+    private Rectangle _restoreBounds;
+
     public MainForm()
     {
-        Text = "Stylus Themes // VOLT NOIR";
+        Text = "Lunys Themes // VOLT NOIR";
         try { Icon = Icon.ExtractAssociatedIcon(Environment.ProcessPath ?? Application.ExecutablePath); } catch { }
+        FormBorderStyle = FormBorderStyle.None;
         Width = 1440;
         Height = 920;
         MinimumSize = new Size(920, 620);
         StartPosition = FormStartPosition.CenterScreen;
         BackColor = Color.FromArgb(5, 5, 6);
         KeyPreview = true;
-        Controls.Add(_view);
+        DoubleBuffered = true;
+
+        BuildTitleBar();
+        _body.Controls.Add(_view);
+        Controls.Add(_body);
+        Controls.Add(_titleBar);
 
         foreach (var name in _asm.GetManifestResourceNames())
         {
@@ -56,20 +83,167 @@ internal sealed class MainForm : Form
         KeyDown += OnKeyDown;
     }
 
+    private void BuildTitleBar()
+    {
+        var line = new Panel { Dock = DockStyle.Bottom, Height = 1, BackColor = Color.FromArgb(27, 27, 29) };
+        _titleBar.Controls.Add(line);
+
+        var brand = new Label
+        {
+            AutoSize = true,
+            Text = "LY//",
+            ForeColor = Color.FromArgb(212, 255, 63),
+            BackColor = Color.Transparent,
+            Font = new Font("Consolas", 10.5f, FontStyle.Bold),
+            Location = new Point(14, 10),
+        };
+        var name = new Label
+        {
+            AutoSize = true,
+            Text = "LUNYS THEMES",
+            ForeColor = Color.FromArgb(244, 242, 233),
+            BackColor = Color.Transparent,
+            Font = new Font("Bahnschrift", 9.5f, FontStyle.Regular),
+            Location = new Point(60, 10),
+        };
+        var tag = new Label
+        {
+            AutoSize = true,
+            Text = "// VOLT NOIR",
+            ForeColor = Color.FromArgb(122, 122, 114),
+            BackColor = Color.Transparent,
+            Font = new Font("Consolas", 8f, FontStyle.Regular),
+            Location = new Point(166, 12),
+        };
+        _titleBar.Controls.Add(brand);
+        _titleBar.Controls.Add(name);
+        _titleBar.Controls.Add(tag);
+
+        var close = MakeTitleButton("×", "Fechar", 46, true);
+        var maximize = MakeTitleButton("□", "Maximizar / restaurar", 42, false);
+        var minimize = MakeTitleButton("—", "Minimizar", 42, false);
+        close.Click += (_, _) => Close();
+        maximize.Click += (_, _) => ToggleMaximize();
+        minimize.Click += (_, _) => WindowState = FormWindowState.Minimized;
+        _titleBar.Controls.Add(close);
+        _titleBar.Controls.Add(maximize);
+        _titleBar.Controls.Add(minimize);
+
+        foreach (Control c in new Control[] { _titleBar, line, brand, name, tag })
+        {
+            c.MouseDown += TitleMouseDown;
+            c.DoubleClick += (_, _) => ToggleMaximize();
+        }
+    }
+
+    private Button MakeTitleButton(string glyph, string tip, int width, bool danger)
+    {
+        var b = new Button
+        {
+            Text = glyph,
+            AccessibleName = tip,
+            Dock = DockStyle.Right,
+            Width = width,
+            Height = TitleHeight,
+            FlatStyle = FlatStyle.Flat,
+            BackColor = Color.FromArgb(8, 8, 10),
+            ForeColor = Color.FromArgb(154, 154, 143),
+            Font = new Font("Segoe UI Symbol", 10f, FontStyle.Regular),
+            TabStop = false,
+            Cursor = Cursors.Hand,
+        };
+        b.FlatAppearance.BorderSize = 0;
+        b.FlatAppearance.MouseOverBackColor = danger ? Color.FromArgb(255, 77, 109) : Color.FromArgb(27, 28, 30);
+        b.FlatAppearance.MouseDownBackColor = danger ? Color.FromArgb(210, 45, 80) : Color.FromArgb(40, 42, 45);
+        b.MouseEnter += (_, _) => b.ForeColor = danger ? Color.White : Color.FromArgb(212, 255, 63);
+        b.MouseLeave += (_, _) => b.ForeColor = Color.FromArgb(154, 154, 143);
+        return b;
+    }
+
+    private void TitleMouseDown(object sender, MouseEventArgs e)
+    {
+        if (e.Button != MouseButtons.Left) return;
+        if (e.Clicks == 2) { ToggleMaximize(); return; }
+        ReleaseCapture();
+        SendMessage(Handle, WmNcLButtonDown, (IntPtr)HtCaption, IntPtr.Zero);
+    }
+
+    private void ToggleMaximize()
+    {
+        if (_fullscreen) return;
+        WindowState = WindowState == FormWindowState.Maximized ? FormWindowState.Normal : FormWindowState.Maximized;
+    }
+
+    private void ToggleFullscreen()
+    {
+        _fullscreen = !_fullscreen;
+        _titleBar.Visible = !_fullscreen;
+        if (_fullscreen)
+        {
+            _restoreBounds = Bounds;
+            WindowState = FormWindowState.Normal;
+            Bounds = Screen.FromControl(this).Bounds;
+        }
+        else
+        {
+            Bounds = _restoreBounds;
+        }
+    }
+
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        // Barra de título / moldura no modo escuro do DWM (sem faixa branca).
+        try
+        {
+            int dark = 1;
+            DwmSetWindowAttribute(Handle, 20, ref dark, sizeof(int)); // DWMWA_USE_IMMERSIVE_DARK_MODE
+            DwmSetWindowAttribute(Handle, 19, ref dark, sizeof(int)); // fallback builds antigos
+            int round = 2;
+            DwmSetWindowAttribute(Handle, 33, ref round, sizeof(int)); // DWMWA_WINDOW_CORNER_PREFERENCE = ROUND
+        }
+        catch { }
+    }
+
+    protected override void WndProc(ref Message m)
+    {
+        if (m.Msg == WmNcHitTest && !_fullscreen && WindowState == FormWindowState.Normal)
+        {
+            var raw = m.LParam.ToInt64();
+            var screen = new Point((short)(raw & 0xFFFF), (short)((raw >> 16) & 0xFFFF));
+            var p = PointToClient(screen);
+            bool left = p.X <= ResizeBorder;
+            bool right = p.X >= ClientSize.Width - ResizeBorder;
+            bool top = p.Y <= ResizeBorder;
+            bool bottom = p.Y >= ClientSize.Height - ResizeBorder;
+            int hit = 0;
+            if (top && left) hit = 13;
+            else if (top && right) hit = 14;
+            else if (bottom && left) hit = 16;
+            else if (bottom && right) hit = 17;
+            else if (left) hit = 10;
+            else if (right) hit = 11;
+            else if (top) hit = 12;
+            else if (bottom) hit = 15;
+            if (hit != 0)
+            {
+                m.Result = (IntPtr)hit;
+                return;
+            }
+        }
+        base.WndProc(ref m);
+    }
+
     private void OnKeyDown(object sender, KeyEventArgs e)
     {
         if (e.KeyCode == Keys.F11)
         {
-            if (FormBorderStyle == FormBorderStyle.None)
-            {
-                FormBorderStyle = FormBorderStyle.Sizable;
-                WindowState = FormWindowState.Normal;
-            }
-            else
-            {
-                FormBorderStyle = FormBorderStyle.None;
-                WindowState = FormWindowState.Maximized;
-            }
+            ToggleFullscreen();
+            e.Handled = true;
+        }
+        else if (e.KeyCode == Keys.Escape && _fullscreen)
+        {
+            ToggleFullscreen();
             e.Handled = true;
         }
         else if (e.KeyCode == Keys.F5)
@@ -83,7 +257,7 @@ internal sealed class MainForm : Form
     {
         var userData = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "StylusThemes", "WebView2");
+            "LunysThemes", "WebView2");
         var env = await CoreWebView2Environment.CreateAsync(null, userData);
         await _view.EnsureCoreWebView2Async(env);
 
@@ -103,7 +277,7 @@ internal sealed class MainForm : Form
         core.NavigationCompleted += (_, e) =>
         {
             if (!e.IsSuccess)
-                MessageBox.Show(this, "Falha ao carregar a interface (" + e.WebErrorStatus + ").", "Stylus Themes",
+                MessageBox.Show(this, "Falha ao carregar a interface (" + e.WebErrorStatus + ").", "Lunys Themes",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
         };
 

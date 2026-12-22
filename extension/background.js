@@ -2,6 +2,7 @@
 import { compileForUrl } from './lib/usercss.js';
 
 const KEY = 'styles';
+const SETTINGS_KEY = 'settings';
 const SEED_VERSION_KEY = 'seedVersion';
 const SEED_VERSION = 3;
 const applied = new Map(); // tabId -> { key, css }
@@ -10,7 +11,7 @@ const pending = new Map();
 function templateForHost(host) {
   return `/* ==UserStyle==
 @name         Meu tema — ${host}
-@namespace    stylus-themes
+@namespace    lunys-themes
 @version      1.0.0
 @description  Estilo personalizado para ${host}
 @var color    accent "Cor de destaque" #8b5cf6
@@ -58,6 +59,29 @@ function hash(str) {
 async function getStyles() {
   const data = await chrome.storage.local.get(KEY);
   return Array.isArray(data[KEY]) ? data[KEY] : [];
+}
+
+async function getSettings() {
+  const data = await chrome.storage.local.get(SETTINGS_KEY);
+  return data[SETTINGS_KEY] && typeof data[SETTINGS_KEY] === 'object' ? data[SETTINGS_KEY] : {};
+}
+
+const FONT_STACKS = {
+  arialblack: '"Arial Black", Gadget, sans-serif',
+  consolas: 'Consolas, "Courier New", monospace',
+  candara: 'Candara, "Segoe UI", sans-serif',
+  cambria: 'Cambria, Georgia, serif',
+  rockwell: 'Rockwell, "Courier New", serif',
+  century: '"Century Gothic", "Segoe UI", sans-serif',
+  couriernew: '"Courier New", Courier, monospace',
+  arial: 'Arial, Helvetica, sans-serif',
+  comicsansms: '"Comic Sans MS", "Comic Sans", cursive',
+};
+
+function fontChunk(settings) {
+  const stack = FONT_STACKS[settings?.font];
+  if (!stack) return '';
+  return `html, body, button, input, select, textarea, a { font-family: ${stack} !important; }`;
 }
 
 // Não instala temas automaticamente: a extensão começa vazia e o catálogo
@@ -111,8 +135,10 @@ async function refreshTab(tabId, url) {
     chrome.action.setBadgeText({ tabId, text: '' }).catch(() => {});
     return;
   }
-  const styles = await getStyles();
-  const { css, matchedNames } = buildChunks(styles, url);
+  const [styles, settings] = await Promise.all([getStyles(), getSettings()]);
+  const built = buildChunks(styles, url);
+  const matchedNames = built.matchedNames;
+  const css = [fontChunk(settings), built.css].filter(Boolean).join('\n\n');
   const key = hash(css);
   const prev = applied.get(tabId);
   if (prev && prev.key === key) return;
@@ -163,7 +189,7 @@ chrome.tabs.onActivated.addListener(async ({ tabId }) => { refreshTabById(tabId)
 chrome.tabs.onRemoved.addListener((tabId) => { applied.delete(tabId); clearTimeout(pending.get(tabId)); pending.delete(tabId); });
 
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === 'local' && changes[KEY]) refreshAll();
+  if (area === 'local' && (changes[KEY] || changes[SETTINGS_KEY])) refreshAll();
 });
 
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {

@@ -100,17 +100,40 @@ test('cursorCss gera regra com hotspot', () => {
   assert.match(css, /cursor: url\("data:image\/svg\+xml,abc"\) 4 6, auto !important;/);
 });
 
-test('catálogo contém somente os 58 itens VThemes listados (sem temas do repositório)', async () => {
+test('catálogo contém os 58 itens VThemes + os 15 Temas globais de catalog/themes', async () => {
   const catalog = JSON.parse(await readFile(path.join(root, 'catalog/store.json'), 'utf8'));
   const lines = (await readFile(path.join(root, 'catalog/sources/vsthemes.txt'), 'utf8'))
     .split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
   const urls = new Set(lines.map((l) => l.split(';').map((s) => s.trim())[2]));
   assert.equal(urls.size, 58);
-  assert.equal(catalog.items.length, urls.size);
-  assert.equal(catalog.items.filter((i) => i.kind === 'site-theme').length, 0);
-  for (const item of catalog.items) {
-    assert.equal(item.source, 'vsthemes');
+
+  const manifest = JSON.parse(await readFile(path.join(root, 'catalog/themes/manifest.json'), 'utf8'));
+  assert.equal(manifest.themes.length, 15);
+
+  const vsthemes = catalog.items.filter((i) => i.source === 'vsthemes');
+  const siteThemes = catalog.items.filter((i) => i.kind === 'site-theme');
+  assert.equal(vsthemes.length, urls.size);
+  assert.equal(siteThemes.length, manifest.themes.length);
+  assert.equal(catalog.items.length, urls.size + manifest.themes.length);
+  for (const item of vsthemes) {
     assert.equal(item.installable, false);
     assert.ok(urls.has(item.sourceUrl), `URL fora da lista: ${item.sourceUrl}`);
   }
+  for (const item of siteThemes) {
+    assert.equal(item.source, 'repo');
+    assert.equal(item.installable, true);
+    assert.equal(item.global, true);
+    assert.deepEqual(item.domains, []);
+    assert.doesNotMatch(item.code, /@-moz-document/i);
+    const code = await readFile(path.join(root, 'catalog/themes', path.basename(item.sourceUrl)), 'utf8');
+    assert.equal(item.code, code);
+    // Convertido como o Stylus: compila e vale para qualquer site (sem restrição de domínio).
+    const r = compileForUrl(item.code, 'https://site-qualquer.example/pagina', {});
+    assert.equal(r.matched, true);
+    assert.ok(r.css.trim().length > 0);
+    assert.equal(matchesUrl(item.code, 'https://outro-site.example/'), true);
+  }
+  assert.equal(catalog.counts.total, catalog.items.length);
+  assert.equal(catalog.counts.siteThemes, 15);
+  assert.equal(catalog.counts.vsthemes, 58);
 });

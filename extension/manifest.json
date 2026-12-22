@@ -1,15 +1,15 @@
 {
   "manifest_version": 3,
-  "name": "Stylus Themes — Studio",
-  "short_name": "Stylus Themes",
-  "version": "2.0.0",
-  "description": "Estilos CSS por site com variáveis visuais, cursor packs, loja gratuita e editor ao vivo.",
+  "name": "Lunys Themes — Studio",
+  "short_name": "Lunys",
+  "version": "2.2.0",
+  "description": "Lunys Themes: estilos CSS por site, variáveis visuais, Font, cursor packs, loja VThemes e editor ao vivo.",
   "permissions": ["storage", "tabs", "scripting"],
   "host_permissions": ["<all_urls>"],
   "background": { "service_worker": "background.js", "type": "module" },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Stylus Themes",
+    "default_title": "Lunys",
     "default_icon": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
   },
   "options_page": "options.html",

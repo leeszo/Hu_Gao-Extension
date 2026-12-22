@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Stylus Themes // VOLT NOIR — Studio</title>
+  <title>Lunys Themes // VOLT NOIR — Studio</title>
   <link rel="stylesheet" href="options.css">
 </head>
 <body>
   <aside class="side">
     <div class="brand">
-      <span class="logo"></span>
+      <span class="logo">LY</span>
       <div>
-        <strong>Stylus Themes</strong>
+        <strong>Lunys Themes</strong>
         <small>Volt Noir · Studio</small>
       </div>
     </div>
@@ -19,6 +19,7 @@
       <button data-view="styles" class="active">Estilos</button>
       <button data-view="store">Loja</button>
       <button data-view="editor">Editor</button>
+      <button data-view="font">Fonte</button>
       <button data-view="backup">Backup &amp; dados</button>
     </nav>
     <div class="side-foot">
@@ -54,7 +55,7 @@
       <div class="store-hero">
         <div>
           <h2>Tudo gratuito. Sem login, sem assinatura.</h2>
-          <p>Catálogo VThemes (wallpapers, skins e cursores) com link direto para a página original.</p>
+          <p>Catálogo VThemes com Temas para todos os sites, wallpapers, skins e 24 cursores com prévia própria — os cursores podem ser aplicados direto em todos os sites.</p>
         </div>
         <a id="appLink" class="btn primary" href="https://leeszo.github.io/Stylus-Themes-Websites/app/" target="_blank" rel="noopener">Abrir app visual</a>
       </div>
@@ -93,6 +94,22 @@
           <div id="edVars" class="vars"></div>
           <h3>Escopo detectado</h3>
           <div id="edScope" class="scope"></div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="view-font" class="view hidden">
+      <div class="font-layout">
+        <div class="panel font-panel">
+          <h2>Font</h2>
+          <p class="hint">Escolha a fonte aplicada pela extensão em todos os sites com estilos ativos. Default* mantém a fonte original de cada site.</p>
+          <div id="fontGrid" class="font-grid" role="radiogroup" aria-label="Font"></div>
+          <div id="fontSample" class="font-sample">Lunys Themes — o tema é seu.</div>
+        </div>
+        <aside class="panel font-side">
+          <h3>Como funciona</h3>
+          <p class="hint">A fonte é salva em <code>chrome.storage.local</code> e injetada como CSS global junto com os estilos ativos. O app visual usa a mesma lista de fontes em Ajustes → Fonte.</p>
+          <div id="fontNow" class="font-now">Font: Default*</div>
         </aside>
       </div>
     </section>

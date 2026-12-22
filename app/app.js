@@ -24,16 +24,238 @@ const WALLPAPER_ASSETS = [
   ['Videos/Finding Warmth in Silence.webp', 'Finding Warmth in Silence'],
   ['Videos/High Heaven.webp', 'High Heaven'],
   ['Videos/Jinx_and_Silco_Arcane.webp', 'Jinx & Silco (Arcane)'],
+  ['Videos/Lost Girl in Quiet Time.webp', 'Lost Girl in Quiet Time'],
   ['Videos/Love You.webp', 'Love You'],
   ['Videos/Neon Solitude.webp', 'Neon Solitude'],
   ['Videos/Sailing Through Starlit Dreams.webp', 'Sailing Through Starlit Dreams'],
   ['Videos/Shadow Serpent.webp', 'Shadow Serpent'],
+  ['Videos/shadow_smirk..webp', 'Shadow Smirk'],
   ['Videos/Stormbound.webp', 'Stormbound'],
   ['Videos/Waiting in the Rain.webp', 'Waiting in the Rain'],
+  ['Videos/Waiting Under the Rain.webp', 'Waiting Under the Rain'],
   ['Videos/last_seraph.webp', 'Last Seraph'],
 ];
 
 const wallpaperUrl = (rel) => new URL('../Backgrounds/' + rel.split('/').map(encodeURIComponent).join('/'), location.href).href;
+
+/* =====================================================================
+   Tema / Background / Cores / Ícone / Interface / Fonte
+   ===================================================================== */
+
+// Temas sem banner: cada um usa um swatch de cores que combina com o asset local.
+// Os 15 Temas de Themes-websites/ (convertidos para UserCSS global em
+// catalog/themes/*.user.css) têm siteThemeId e valem para todos os sites.
+const THEME_PRESETS = [
+  { id: 'sailing-dreams', name: 'Sailing Dreams (Padrão)', asset: 'Videos/Sailing Through Starlit Dreams.webp', swatch: ['#071a2f', '#2f7fd1', '#f3d58c'] },
+  { id: 'chatgpt', name: 'ChatGPT', siteThemeId: 'site-theme:chatgpt', asset: 'Videos/Love You.webp', swatch: ['#07231c', '#10a37f', '#8be9c4'] },
+  { id: 'deepseek', name: 'DeepSeek', siteThemeId: 'site-theme:deepseek', asset: 'Videos/Finding Warmth in Silence.webp', swatch: ['#091a3a', '#2563eb', '#93c5fd'] },
+  { id: 'discord', name: 'Discord', siteThemeId: 'site-theme:discord', asset: 'Videos/Jinx_and_Silco_Arcane.webp', swatch: ['#1e1f22', '#5865f2', '#a855f7'] },
+  { id: 'github', name: 'GitHub', siteThemeId: 'site-theme:github', asset: 'Videos/Waiting Under the Rain.webp', swatch: ['#0d1117', '#30363d', '#8b949e'] },
+  { id: 'instagram', name: 'Instagram', siteThemeId: 'site-theme:instagram', asset: 'Videos/Lost Girl in Quiet Time.webp', swatch: ['#2b0f2e', '#f59e0b', '#ec4899'] },
+  { id: 'instagram-dark', name: 'Instagram Dark', siteThemeId: 'site-theme:instagram-dark', asset: 'Videos/Stormbound.webp', swatch: ['#0b0b0f', '#1f1f1f', '#f59e0b'] },
+  { id: 'pinterest', name: 'Pinterest', siteThemeId: 'site-theme:pinterest', asset: 'Videos/Neon Solitude.webp', swatch: ['#2a0a12', '#e11d48', '#fb7185'] },
+  { id: 'pixel-dark-souls-roblox', name: 'Pixel Dark Souls - Roblox', siteThemeId: 'site-theme:pixel-dark-souls-roblox', asset: 'Videos/Emberfall.webp', swatch: ['#1a0d08', '#ff7a18', '#ffd28a'] },
+  { id: 'roblox-spinning-icon', name: 'Spinning icon for Roblox', siteThemeId: 'site-theme:roblox-spinning-icon', asset: 'Videos/Final Percent.webp', swatch: ['#1b1b1f', '#e2231a', '#f59e0b'] },
+  { id: 'sala-do-futuro', name: 'Sala do Futuro', siteThemeId: 'site-theme:sala-do-futuro', asset: 'Videos/High Heaven.webp', swatch: ['#1a0f2e', '#7c3aed', '#22d3ee'] },
+  { id: 'telegram', name: 'Telegram', siteThemeId: 'site-theme:telegram', asset: 'Videos/Black Singularity.webp', swatch: ['#06131f', '#0284c7', '#7dd3fc'] },
+  { id: 'tik-tok', name: 'Tik Tok', siteThemeId: 'site-theme:tik-tok', asset: 'Videos/Shadow Serpent.webp', swatch: ['#0b0b10', '#25f4ee', '#fe2c55'] },
+  { id: 'whatsapp', name: 'WhatsApp', siteThemeId: 'site-theme:whatsapp', asset: 'Videos/Waiting in the Rain.webp', swatch: ['#071a10', '#16a34a', '#4ade80'] },
+  { id: 'youtube-cyberyadix', name: 'Youtube Cyberyadix', siteThemeId: 'site-theme:youtube-cyberyadix', asset: 'Videos/last_seraph.webp', swatch: ['#07070f', '#ff003c', '#00f0ff'] },
+  { id: 'youtube-retrowave', name: 'Youtube RetroWave', siteThemeId: 'site-theme:youtube-retrowave', asset: 'Videos/Sailing Through Starlit Dreams.webp', swatch: ['#12072a', '#ff71ce', '#01cdfe'] },
+];
+
+const BLUR_OPTIONS = [
+  ['none', 'Sem Blur*', 0],
+  ['2', '2x', 2],
+  ['5', '5x', 5],
+  ['10', '10x', 10],
+  ['15', '15x', 15],
+  ['20', '20x', 20],
+  ['40', '40x', 40],
+];
+
+const BRIGHTNESS_OPTIONS = [
+  ['enhanced', 'Melhorado*', { brightness: .84, saturate: 1.06, contrast: 1.12 }],
+  ['normal', 'Normal', { brightness: .7, saturate: .82, contrast: 1.06 }],
+  ['vivid', 'Vivo', { brightness: .92, saturate: 1.32, contrast: 1.18 }],
+  ['soft', 'Suave', { brightness: .74, saturate: .72, contrast: 1.02 }],
+];
+
+const DISCORD_ICONS = [
+  ['default', 'Default*', 'D', '#5865f2', '#8b5cf6'],
+  ['sakura', 'Sakura', 'S', '#ff8fb8', '#ff4d8d'],
+  ['wham', 'Wham', 'W', '#facc15', '#f97316'],
+  ['fuming', 'Fuming', 'F', '#ef4444', '#7f1d1d'],
+  ['holo', 'Holo', 'H', '#22d3ee', '#a78bfa'],
+  ['sunset', 'Sunset Ave', 'A', '#fb923c', '#e11d48'],
+  ['galactic', 'Galactic Chrome', 'G', '#94a3b8', '#38bdf8'],
+  ['pastel', 'Pastel', 'P', '#fbcfe8', '#bfdbfe'],
+  ['uwu', 'UwU', 'U', '#f9a8d4', '#c4b5fd'],
+  ['prismatic', 'Prismatic Waves', '≋', '#34d399', '#60a5fa'],
+  ['d64', 'D64', '64', '#f43f5e', '#8b5cf6'],
+  ['wonderhoy', 'wonderhoy', '★', '#fde047', '#f472b6'],
+  ['custom', 'Custom 🖼️', 'C', '#39f0ff', '#d4ff3f'],
+];
+
+const FONTS = [
+  ['default', 'Default*', ''],
+  ['arialblack', 'Arial Black', '"Arial Black", Gadget, sans-serif'],
+  ['consolas', 'Consolas', 'Consolas, "Courier New", monospace'],
+  ['candara', 'Candara', 'Candara, "Segoe UI", sans-serif'],
+  ['cambria', 'Cambria', 'Cambria, Georgia, serif'],
+  ['rockwell', 'Rockwell', 'Rockwell, "Courier New", serif'],
+  ['century', 'Century Gothic', '"Century Gothic", "Segoe UI", sans-serif'],
+  ['couriernew', 'Courier New', '"Courier New", Courier, monospace'],
+  ['arial', 'Arial', 'Arial, Helvetica, sans-serif'],
+  ['comicsansms', 'Comic Sans MS', '"Comic Sans MS", "Comic Sans", cursive'],
+];
+
+const DEFAULT_THEME_CONFIG = {
+  theme: 'sailing-dreams',
+  customBackground: 'https://i.imgur.com/example.jpg',
+  useCustomBackground: false,
+  overlay: { enabled: true, color: '#000000', opacity: 45 },
+  blur: 'none',
+  brightness: 'enhanced',
+  popupColor: '#000000',
+  popupOpacity: 70,
+  themeColor: '#487572',
+  discordIcon: 'default',
+  customIcon: 'https://i.imgur.com/example.jpg',
+  hideTopBar: false,
+  font: 'default',
+};
+
+const cloneThemeConfig = () => JSON.parse(JSON.stringify(DEFAULT_THEME_CONFIG));
+
+function normalizeHex(value, fallback) {
+  const m = String(value ?? '').trim().match(/^#?([0-9a-f]{6})$/i);
+  return m ? '#' + m[1].toLowerCase() : fallback;
+}
+
+function hexToRgb(hex) {
+  const h = normalizeHex(hex, '#000000').slice(1);
+  return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)].join(', ');
+}
+
+function normalizeThemeConfig(raw) {
+  const cfg = cloneThemeConfig();
+  if (!raw || typeof raw !== 'object') return cfg;
+  if (THEME_PRESETS.some((t) => t.id === raw.theme)) cfg.theme = raw.theme;
+  if (typeof raw.customBackground === 'string') cfg.customBackground = raw.customBackground.trim();
+  cfg.useCustomBackground = !!raw.useCustomBackground;
+  if (raw.overlay && typeof raw.overlay === 'object') {
+    cfg.overlay.enabled = raw.overlay.enabled !== false;
+    cfg.overlay.color = normalizeHex(raw.overlay.color, cfg.overlay.color);
+    const op = Number(raw.overlay.opacity);
+    if (Number.isFinite(op)) cfg.overlay.opacity = Math.max(0, Math.min(90, Math.round(op)));
+  }
+  if (BLUR_OPTIONS.some(([id]) => id === String(raw.blur))) cfg.blur = String(raw.blur);
+  if (BRIGHTNESS_OPTIONS.some(([id]) => id === raw.brightness)) cfg.brightness = raw.brightness;
+  cfg.popupColor = normalizeHex(raw.popupColor, cfg.popupColor);
+  const po = Number(raw.popupOpacity);
+  if (Number.isFinite(po)) cfg.popupOpacity = Math.max(0, Math.min(100, Math.round(po)));
+  cfg.themeColor = normalizeHex(raw.themeColor, cfg.themeColor);
+  if (DISCORD_ICONS.some(([id]) => id === raw.discordIcon)) cfg.discordIcon = raw.discordIcon;
+  if (typeof raw.customIcon === 'string') cfg.customIcon = raw.customIcon.trim();
+  cfg.hideTopBar = !!raw.hideTopBar;
+  if (FONTS.some(([id]) => id === raw.font)) cfg.font = raw.font;
+  return cfg;
+}
+
+const themePreset = (id) => THEME_PRESETS.find((t) => t.id === id) || THEME_PRESETS[0];
+const fontDef = (id) => FONTS.find(([fid]) => fid === id) || FONTS[0];
+const blurPx = (id) => (BLUR_OPTIONS.find(([bid]) => bid === String(id)) || BLUR_OPTIONS[0])[2];
+const brightnessDef = (id) => BRIGHTNESS_OPTIONS.find(([bid]) => bid === id) || BRIGHTNESS_OPTIONS[0];
+const discordIconDef = (id) => DISCORD_ICONS.find(([iid]) => iid === id) || DISCORD_ICONS[0];
+
+function safeImageUrl(raw) {
+  const v = String(raw ?? '').trim();
+  if (!v) return '';
+  if (/^(https?:\/\/|data:image\/|blob:)/i.test(v)) return v;
+  return '';
+}
+
+function cssUrl(value) {
+  return `url("${String(value).replace(/["\\\r\n]/g, (c) => encodeURIComponent(c))}")`;
+}
+
+function svgIconDataUri(glyph, c1, c2) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><text x="32" y="42" font-size="28" font-family="Segoe UI,Arial,sans-serif" font-weight="700" text-anchor="middle" fill="#ffffff">${glyph}</text></svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
+
+function popupColorRgba(cfg) {
+  const [r, g, b] = hexToRgb(cfg.popupColor).split(', ').map(Number);
+  return `rgba(${r}, ${g}, ${b}, ${(cfg.popupOpacity / 100).toFixed(2)})`;
+}
+
+function discordIconImage(cfg) {
+  const def = discordIconDef(cfg.discordIcon);
+  if (def[0] === 'custom') {
+    const url = safeImageUrl(cfg.customIcon);
+    if (url) return { image: url, label: 'Custom 🖼️' };
+  }
+  return { image: svgIconDataUri(def[2], def[3], def[4]), label: def[1] };
+}
+
+function applyFontToApp(fontId) {
+  const [, , stack] = fontDef(fontId);
+  const root = document.documentElement;
+  if (stack) {
+    root.style.setProperty('--font-mono', stack);
+    root.style.setProperty('--font-display', stack);
+  } else {
+    root.style.removeProperty('--font-mono');
+    root.style.removeProperty('--font-display');
+  }
+}
+
+let bgProbe = { url: '', ok: false, pending: false };
+
+function probeCustomBackground(url) {
+  if (!url) return;
+  if (bgProbe.url === url) return;
+  bgProbe = { url, ok: false, pending: true };
+  const img = new Image();
+  img.onload = () => {
+    if (bgProbe.url !== url) return;
+    bgProbe.ok = true;
+    bgProbe.pending = false;
+    applyWallpaperLayer();
+    updateBgHint();
+  };
+  img.onerror = () => {
+    if (bgProbe.url !== url) return;
+    bgProbe.ok = false;
+    bgProbe.pending = false;
+    applyWallpaperLayer();
+    updateBgHint();
+  };
+  img.src = url;
+}
+
+function updateBgHint() {
+  const el = $('#cfgBgHint');
+  if (!el) return;
+  const cfg = state.themeConfig;
+  const url = safeImageUrl(cfg.customBackground);
+  el.classList.remove('ok', 'warn');
+  if (!cfg.useCustomBackground) {
+    el.textContent = 'Ative o switch para usar a URL acima como fundo.';
+  } else if (!url) {
+    el.textContent = 'URL inválida. Use https://, data:image/ ou blob:.';
+    el.classList.add('warn');
+  } else if (bgProbe.url === url && bgProbe.pending) {
+    el.textContent = 'Carregando Custom Background…';
+  } else if (bgProbe.url === url && bgProbe.ok) {
+    el.textContent = 'Custom Background ativo: ' + url;
+    el.classList.add('ok');
+  } else {
+    el.textContent = 'A URL não carregou — usando o wallpaper do tema como fallback.';
+    el.classList.add('warn');
+  }
+}
 
 function svgCursor(svg, hx, hy) {
   const uri = `data:image/svg+xml,${encodeURIComponent(svg)}`;
@@ -188,7 +410,7 @@ const TAG_WALLPAPERS = {
   default: ['Videos/Sailing Through Starlit Dreams.webp', 'Videos/High Heaven.webp', 'Videos/Neon Solitude.webp'],
 };
 
-const NEWTAB = 'stylus://inicio';
+const NEWTAB = 'lunys://inicio';
 
 const state = {
   catalog: null,
@@ -196,8 +418,11 @@ const state = {
   tabs: [{ id: 't1', url: NEWTAB, title: 'Nova guia', history: [NEWTAB], hIndex: 0 }],
   activeTabId: 't1',
   siteThemeId: 'auto',
-  wallpaper: { asset: 'Videos/Fallen_Angel_Girl.webp', mode: 'kenburns', overlay: 42, blur: 0, simulated: null },
+  wallpaper: { mode: 'kenburns', simulated: null },
+  themeConfig: cloneThemeConfig(),
+  cfgTab: 'tema',
   cursor: 'default',
+  cursorFilter: 'all',
   customCursors: {},
   appearance: { accent: 'acid', reduceMotion: false, layout: 'deck' },
   favorites: { sites: [], themes: [] },
@@ -207,7 +432,9 @@ const state = {
   store: { kind: 'all', section: 'all', q: '' },
 };
 
-const STORAGE_KEY = 'stylus-themes-app-state-v6';
+const STORAGE_KEY = 'lunys-themes-app-state-v1';
+const LEGACY_STORAGE_KEY = 'stylus-themes-app-state-v6';
+const OLD_NEWTAB = 'stylus://inicio';
 
 const ADD_SITE_COLORS = [
   ['#c8ff2e', '#3df5ff'],
@@ -289,7 +516,7 @@ function saveState() {
 
 function loadState() {
   try {
-    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY) || 'null');
     if (raw) Object.assign(state, raw, { catalog: state.catalog });
   } catch {}
   state.appearance = { accent: 'acid', reduceMotion: false, layout: 'deck', ...(state.appearance || {}) };
@@ -308,6 +535,32 @@ function loadState() {
     })
     .filter((s) => s.host && !SITES.some((x) => x.host === s.host))
     .filter((s, i, arr) => arr.findIndex((x) => x.host === s.host) === i);
+
+  // Estado antigo: wallpaper solto vira tema + overlay/blur do themeConfig.
+  const oldWallpaper = state.wallpaper && typeof state.wallpaper === 'object' ? state.wallpaper : {};
+  if (!state.themeConfig) {
+    const migrated = cloneThemeConfig();
+    const byAsset = THEME_PRESETS.find((t) => t.asset === oldWallpaper.asset);
+    if (byAsset) migrated.theme = byAsset.id;
+    if (Number.isFinite(Number(oldWallpaper.overlay))) migrated.overlay.opacity = Math.max(0, Math.min(90, Math.round(Number(oldWallpaper.overlay))));
+    const oldBlur = String(Number(oldWallpaper.blur) || 0);
+    if (BLUR_OPTIONS.some(([id]) => id === oldBlur)) migrated.blur = oldBlur;
+    state.themeConfig = migrated;
+  }
+  state.themeConfig = normalizeThemeConfig(state.themeConfig);
+  state.wallpaper = {
+    mode: ['cover', 'parallax', 'kenburns', 'pulse'].includes(oldWallpaper.mode) ? oldWallpaper.mode : 'kenburns',
+    simulated: oldWallpaper.simulated || null,
+  };
+  if (!['tema', 'background', 'cores', 'icone', 'interface', 'fonte', 'cursores', 'simulacao'].includes(state.cfgTab)) state.cfgTab = 'tema';
+  if (!['all', 'principais', 'loja', 'base'].includes(state.cursorFilter)) state.cursorFilter = 'all';
+
+  // Migra URLs internas antigas (stylus://inicio -> lunys://inicio).
+  if (state.url === OLD_NEWTAB) state.url = NEWTAB;
+  for (const t of Array.isArray(state.tabs) ? state.tabs : []) {
+    if (t.url === OLD_NEWTAB) t.url = NEWTAB;
+    if (Array.isArray(t.history)) t.history = t.history.map((u) => (u === OLD_NEWTAB ? NEWTAB : u));
+  }
   ensureTabs();
 }
 
@@ -316,6 +569,7 @@ function applyAppearance() {
   document.documentElement.dataset.accent = ap.accent || 'acid';
   document.documentElement.dataset.layout = ap.layout || 'deck';
   document.documentElement.classList.toggle('reduce-motion', !!ap.reduceMotion);
+  applyFontToApp(state.themeConfig?.font || 'default');
 }
 
 function tickRailClock() {
@@ -490,17 +744,17 @@ function pageDiscord(host) {
   </main>
 </section>
 <style>
-.discord{display:flex;height:100vh;overflow:hidden;background:var(--background-tertiary,#12121c)}
-.d-guilds{width:72px;flex:0 0 auto;background:var(--background-tertiary,#12121c);padding:12px 0;display:flex;flex-direction:column;align-items:center;gap:10px}
+.discord{display:flex;height:100vh;overflow:hidden;background:transparent}
+.d-guilds{width:72px;flex:0 0 auto;background:var(--popup-color,rgba(0,0,0,.7));padding:12px 0;display:flex;flex-direction:column;align-items:center;gap:10px;backdrop-filter:blur(10px)}
 .d-guild{width:46px;height:46px;border-radius:16px;background:linear-gradient(135deg,#6366f1,#22d3ee);border:1px solid rgba(255,255,255,.14)}
-.d-home{background:var(--brand-500,#5865f2)}
-.d-home div{width:100%;height:100%;border-radius:inherit;background:linear-gradient(135deg,rgba(255,255,255,.25),transparent)}
-.d-channels{width:224px;flex:0 0 auto;background:var(--background-secondary,#161622);padding:14px 12px;display:flex;flex-direction:column;gap:6px}
+.d-home{background:var(--theme-color,#5865f2)}
+.d-home div{width:100%;height:100%;border-radius:inherit;background-position:center;background-size:cover;background-repeat:no-repeat}
+.d-channels{width:224px;flex:0 0 auto;background:var(--popup-color,rgba(0,0,0,.7));padding:14px 12px;display:flex;flex-direction:column;gap:6px;backdrop-filter:blur(10px)}
 .d-server{font-weight:700;padding:4px 8px 10px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:4px}
 .d-chan{padding:7px 10px;border-radius:8px;color:#b9bad6;font-size:13px;background:var(--background-modifier-hover,transparent)}
-.d-chan.active{background:var(--background-modifier-selected,rgba(255,255,255,.09));color:#fff}
+.d-chan.active{background:color-mix(in srgb, var(--theme-color,#5865f2) 30%, transparent);color:#fff;box-shadow:inset 2px 0 0 var(--theme-color,#5865f2)}
 .d-user{margin-top:auto;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.05);font-size:12px;display:flex;align-items:center;gap:8px}
-.d-chat{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--background-primary,#1c1c2a)}
+.d-chat{flex:1;min-width:0;display:flex;flex-direction:column;background:color-mix(in srgb, var(--popup-color,rgba(0,0,0,.7)) 55%, transparent)}
 .d-header{height:48px;flex:0 0 auto;display:flex;align-items:center;padding:0 18px;font-weight:700;border-bottom:1px solid rgba(255,255,255,.07)}
 .d-messages{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:16px}
 .d-msg{display:flex;gap:12px;align-items:flex-start}
@@ -508,7 +762,7 @@ function pageDiscord(host) {
 .d-avatar{width:38px;height:38px;border-radius:50%;flex:0 0 auto;background:linear-gradient(135deg,#f472b6,#8b5cf6)}
 .d-avatar.alt{background:linear-gradient(135deg,#22d3ee,#3b82f6)}
 .d-avatar.small{width:22px;height:22px}
-.d-input{margin:0 18px 18px;padding:11px 14px;border-radius:12px;background:var(--chat-background-default,rgba(0,0,0,.35));border:1px solid rgba(255,255,255,.09);color:#a9aac8;font-size:13px}
+.d-input{margin:0 18px 18px;padding:11px 14px;border-radius:12px;background:color-mix(in srgb, var(--popup-color,rgba(0,0,0,.7)) 85%, transparent);border:1px solid rgba(255,255,255,.09);color:#a9aac8;font-size:13px}
 </style>`;
 }
 
@@ -712,8 +966,8 @@ function pageTikTok(host) {
 function pageTelegram(host) {
   return `
 <div class="tg">
-  <aside class="tg-side"><div class="brand"><i></i> Tele</div><div class="input-demo">Pesquisar</div><div class="nav on">Stylus Themes</div><div class="nav">Canal de novidades</div><div class="nav">Arte & CSS</div><div class="nav">Off-topic</div></aside>
-  <main class="tg-chat"><header class="tg-head"><b>Stylus Themes</b><span class="muted">1 234 inscritos</span></header><div class="tg-msgs">
+  <aside class="tg-side"><div class="brand"><i></i> Tele</div><div class="input-demo">Pesquisar</div><div class="nav on">Lunys Themes</div><div class="nav">Canal de novidades</div><div class="nav">Arte & CSS</div><div class="nav">Off-topic</div></aside>
+  <main class="tg-chat"><header class="tg-head"><b>Lunys Themes</b><span class="muted">1 234 inscritos</span></header><div class="tg-msgs">
     <div class="card">Novo tema instalado em ${host}: painéis com fundo personalizado e fonte customizada.</div>
     <div class="card">A loja está toda gratuita — wallpapers, rotativos, skins e cursores do VThemes.</div>
     <div class="card">Teste o simulador do app visual para ver o tema antes de instalar.</div>
@@ -763,8 +1017,43 @@ function pageDefault(host) {
 </div>`;
 }
 
+const SYSTEM_ARROW_PREVIEW = svgCursor(`<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><path d='M4 2 L4 25 L10.4 19.6 L15.2 29.2 L19.2 27.3 L14.4 18 L22.6 18 Z' fill='#ffffff' stroke='#111827' stroke-width='2' stroke-linejoin='round'/></svg>`, 4, 2);
+
+function cursorItemList() {
+  return (state.catalog?.items || []).filter((i) => i.kind === 'cursor' && i.cursor?.svg);
+}
+
+function cursorDataUri(item) {
+  return item?.cursor?.svg ? `data:image/svg+xml,${encodeURIComponent(item.cursor.svg)}` : '';
+}
+
+function catalogCursor(id) {
+  const item = cursorItemList().find((i) => i.id === id);
+  if (!item) return null;
+  return {
+    id: item.id,
+    name: item.name,
+    uri: cursorDataUri(item),
+    hx: Number.isFinite(item.cursor.hx) ? item.cursor.hx : 4,
+    hy: Number.isFinite(item.cursor.hy) ? item.cursor.hy : 2,
+    tag: item.tag,
+    section: item.section,
+    sourceUrl: item.sourceUrl,
+    item,
+  };
+}
+
 function resolveCursor(id) {
-  return CURSORS.find((c) => c.id === id) || state.customCursors?.[id] || null;
+  if (!id || id === 'default') return CURSORS[0];
+  const base = CURSORS.find((c) => c.id === id);
+  if (base) return base;
+  const fromCatalog = catalogCursor(id);
+  if (fromCatalog) return fromCatalog;
+  return state.customCursors?.[id] || null;
+}
+
+function cursorCssValue(uri, hx, hy) {
+  return uri ? `url("${uri}") ${hx} ${hy}, auto` : '';
 }
 
 function accentCss(item) {
@@ -821,7 +1110,7 @@ function pageStart() {
   <div class="bg-glow"></div>
   <div class="start-inner">
     <div class="topline">
-      <span class="tl-tag"><b>ST</b>// volt noir</span>
+      <span class="tl-tag"><b>LY</b>// volt noir</span>
       <span class="tl-tag dim">amoled · sessão local</span>
       <span class="tl-line"></span>
       <span class="tl-clock">${clock}<i>brt</i></span>
@@ -1025,8 +1314,17 @@ function parseInputUrl(raw) {
    Aplicação de tema no iframe
    ===================================================================== */
 
-function currentThemeForUrl() {
-  return null;
+function currentThemeForUrl(href) {
+  const preset = themePreset(state.themeConfig.theme);
+  const id = preset?.siteThemeId;
+  if (!id || !state.catalog) return null;
+  const item = (state.catalog.items || []).find((i) => i.id === id && i.kind === 'site-theme');
+  if (!item || !item.code || typeof compileForUrl !== 'function') return null;
+  const url = href || (state.url && state.url !== NEWTAB ? state.url : 'https://exemplo.com/');
+  const res = compileForUrl(item.code, url, {});
+  if (!res.matched || !String(res.css || '').trim()) return null;
+  // Os Temas foram convertidos para UserCSS global (sem @-moz-document): valem para todos os sites.
+  return { item, css: res.css };
 }
 
 function discordSkinCss(item) {
@@ -1041,7 +1339,7 @@ function discordSkinCss(item) {
 function composePage() {
   const focus = state.focus;
   if (state.url === NEWTAB) {
-    injectDocument(pageStart(), '', state.cursor, state.wallpaper.overlay, state.wallpaper.blur, '');
+    injectDocument(pageStart(), '', state.cursor, '');
     bindStartPage();
     state.focus = null;
     activeTab().title = 'Nova guia';
@@ -1062,7 +1360,7 @@ function composePage() {
   if (focus && focus.kind === 'discord-skin') {
     const base = findSite('discord.com');
     const discordMock = base.render('discord.com');
-    injectDocument(discordMock, theme?.item?.id === focus.id ? theme.css : '', state.cursor, state.wallpaper.overlay, state.wallpaper.blur, discordSkinCss(focus));
+    injectDocument(discordMock, theme?.item?.id === focus.id ? theme.css : '', state.cursor, discordSkinCss(focus));
     activeTab().title = 'Orbit · ' + focus.name;
     activeTab().url = 'https://discord.com/';
     state.url = 'https://discord.com/';
@@ -1074,10 +1372,11 @@ function composePage() {
 
   let extraCss = '';
   if (focus && ['wallpaper', 'live-wallpaper'].includes(focus.kind)) extraCss = accentCss(focus);
-  injectDocument(html, themeCss, state.cursor, state.wallpaper.overlay, state.wallpaper.blur, extraCss);
+  injectDocument(html, themeCss, state.cursor, extraCss);
 
-  const parts = [];
-  if (theme) parts.push(`Tema: ${theme.item.name}`);
+  const preset = themePreset(state.themeConfig.theme);
+  const parts = [`Tema: ${preset.name}`];
+  if (state.themeConfig.useCustomBackground && safeImageUrl(state.themeConfig.customBackground) && bgProbe.ok) parts.push('Background: custom');
   if (focus) parts.push(`Foco: ${focus.name}`);
   if (state.wallpaper.simulated) parts.push(`Wallpaper simulado: ${state.wallpaper.simulated.name}`);
   $('#pageNotice').textContent = parts.join(' · ');
@@ -1098,15 +1397,35 @@ function updateNavButtons() {
   $('#btnForward').disabled = !(t.hIndex < t.history.length - 1);
 }
 
-function injectDocument(bodyHtml, themeCss, cursorId, overlay, blur, extraCss) {
+function configCssForPreview() {
+  const cfg = state.themeConfig;
+  const font = fontDef(cfg.font);
+  const icon = discordIconImage(cfg);
+  const parts = [
+    `:root{--theme-color:${cfg.themeColor};--popup-color:${popupColorRgba(cfg)};--style-font:${font[2] || '"gg sans", "Segoe UI", system-ui, sans-serif'};}`,
+    '.brand i{background:var(--theme-color)!important}',
+    '.btn-demo{background:var(--theme-color)!important;color:#fff!important}',
+    '.nav.on{background:color-mix(in srgb, var(--theme-color) 28%, transparent)!important}',
+    '.card,.pin,.ig-post{background:var(--popup-color)!important}',
+    '.d-home{background:var(--theme-color)!important}',
+    `.d-home div{background-image:${cssUrl(icon.image)}!important}`,
+  ];
+  if (font[2]) parts.push(`html, body, button, input, select, textarea { font-family: ${font[2]} !important; }`);
+  if (cfg.hideTopBar) parts.push('.topline,.yt-head,.gh-head,.pin-head,.wa-top,.wa-head,.tt-head,.tg-head,.d-header{display:none!important}');
+  return parts.join('\n');
+}
+
+function injectDocument(bodyHtml, themeCss, cursorId, extraCss) {
   const doc = frame.contentDocument || frame.contentWindow.document;
   const cursor = resolveCursor(cursorId);
   const cursorCss = cursor?.uri
     ? `*, *::before, *::after { cursor: url("${cursor.uri}") ${cursor.hx} ${cursor.hy}, auto !important; }`
     : '';
   const safe = (css) => String(css || '').replace(/<\/style/gi, '<\\/style');
+  const cfgCss = configCssForPreview();
+  const cls = state.themeConfig.hideTopBar ? ' class="hide-top-bar"' : '';
   doc.open();
-  doc.write(`<!doctype html><html><head><meta charset="utf-8"><style id="base">${BASE_CSS}${safe(extraCss)}</style><style id="theme">${safe(themeCss)}</style><style id="cursor">${safe(cursorCss)}</style></head><body>${bodyHtml}</body></html>`);
+  doc.write(`<!doctype html><html${cls}><head><meta charset="utf-8"><style id="base">${BASE_CSS}${safe(extraCss)}</style><style id="theme">${safe(themeCss)}</style><style id="config">${safe(cfgCss)}</style><style id="cursor">${safe(cursorCss)}</style></head><body>${bodyHtml}</body></html>`);
   doc.close();
 }
 
@@ -1116,21 +1435,30 @@ function injectDocument(bodyHtml, themeCss, cursorId, overlay, blur, extraCss) {
 
 function applyWallpaperLayer() {
   const wp = state.wallpaper;
+  const cfg = state.themeConfig;
   const el = $('#wallpaper');
   el.className = 'wallpaper mode-' + (wp.mode || 'cover');
+  const preset = themePreset(cfg.theme);
+  let bgImage = '';
   if (wp.simulated) {
     const [a, b] = wp.simulated.accents || ['#6366f1', '#a855f7'];
-    el.style.backgroundImage = `radial-gradient(60% 70% at 22% 18%, ${a}cc, transparent 62%), radial-gradient(70% 80% at 82% 78%, ${b}bb, transparent 60%), linear-gradient(135deg, #0d0d1a, #16162b)`;
-    el._asset = '';
-  } else if (wp.asset) {
-    const url = wallpaperUrl(wp.asset);
-    el.style.backgroundImage = `url("${url}")`;
+    bgImage = `radial-gradient(60% 70% at 22% 18%, ${a}cc, transparent 62%), radial-gradient(70% 80% at 82% 78%, ${b}bb, transparent 60%), linear-gradient(135deg, #0d0d1a, #16162b)`;
   } else {
-    el.style.backgroundImage = '';
+    const custom = cfg.useCustomBackground ? safeImageUrl(cfg.customBackground) : '';
+    if (custom) probeCustomBackground(custom);
+    if (custom && bgProbe.url === custom && bgProbe.ok) bgImage = cssUrl(custom);
+    else if (preset?.asset) bgImage = cssUrl(wallpaperUrl(preset.asset));
   }
+  el.style.backgroundImage = bgImage;
   const root = document.documentElement;
-  root.style.setProperty('--overlay', String((wp.overlay ?? 25) / 100));
-  root.style.setProperty('--blur', `${wp.blur ?? 0}px`);
+  root.style.setProperty('--overlay', cfg.overlay.enabled ? String(cfg.overlay.opacity / 100) : '0');
+  root.style.setProperty('--overlay-rgb', hexToRgb(cfg.overlay.color));
+  root.style.setProperty('--blur', `${blurPx(cfg.blur)}px`);
+  const br = brightnessDef(cfg.brightness)[2];
+  root.style.setProperty('--wp-brightness', String(br.brightness));
+  root.style.setProperty('--wp-saturate', String(br.saturate));
+  root.style.setProperty('--wp-contrast', String(br.contrast));
+  updateBgHint();
 }
 
 /* =====================================================================
@@ -1139,6 +1467,7 @@ function applyWallpaperLayer() {
 
 const KIND_CHIPS = [
   ['all', 'Tudo'],
+  ['site-theme', 'Temas'],
   ['wallpaper', 'Wallpapers'],
   ['live-wallpaper', 'Rotativos'],
   ['discord-skin', 'Skins Discord'],
@@ -1147,6 +1476,7 @@ const KIND_CHIPS = [
 
 const SECTION_CHIPS = [
   ['all', 'Todas as seções'],
+  ['temas', 'Temas'],
   ['principais', 'Principais'],
   ['loja', 'Loja'],
   ['rotativos', 'Rotativos'],
@@ -1177,12 +1507,16 @@ function applyCatalogItem(item) {
     state.wallpaper.mode = item.kind === 'live-wallpaper' ? 'parallax' : 'kenburns';
     toast(`Prévia abstrata de "${item.name}". O asset original está no VThemes.`);
   } else if (item.kind === 'cursor') {
-    const map = { anime: 'neon', cartoons: 'paw', games: 'crt', black: 'crt', white: 'dot', colored: 'pixel', animated: 'neon', static: 'dot' };
-    state.cursor = map[item.tag] || 'neon';
-    toast(`Cursor simulado: ${CURSORS.find((c) => c.id === state.cursor)?.name}. Pack original no VThemes.`);
+    state.cursor = item.id;
+    toast(`Cursor aplicado no simulador: ${item.name} · pack VThemes.`);
   } else if (item.kind === 'discord-skin') {
     if (state.url !== 'https://discord.com/') navigate('https://discord.com/');
     toast(`Skin simulada: "${item.name}" (cores do pack, asset original no VThemes).`);
+  } else if (item.kind === 'site-theme') {
+    const preset = THEME_PRESETS.find((t) => t.siteThemeId === item.id);
+    if (preset) state.themeConfig.theme = preset.id;
+    state.wallpaper.simulated = null;
+    toast(`Tema aplicado em todos os sites: ${item.name}`);
   }
   saveState();
   closeDetail();
@@ -1193,15 +1527,15 @@ function clearFocus() {
   state.focus = null;
   if (state.wallpaper.simulated) {
     state.wallpaper.simulated = null;
-    state.wallpaper.asset = state.wallpaper.asset || 'Videos/Fallen_Angel_Girl.webp';
     state.wallpaper.mode = 'kenburns';
   }
   saveState();
   renderAll();
 }
 
-const STORE_KIND_ORDER = ['wallpaper', 'live-wallpaper', 'discord-skin', 'cursor'];
+const STORE_KIND_ORDER = ['site-theme', 'wallpaper', 'live-wallpaper', 'discord-skin', 'cursor'];
 const STORE_KIND_LABEL = {
+  'site-theme': 'Temas',
   'wallpaper': 'Wallpapers',
   'live-wallpaper': 'Rotativos',
   'discord-skin': 'Skins Discord',
@@ -1209,13 +1543,22 @@ const STORE_KIND_LABEL = {
 };
 
 function storeCard(item, index, focused) {
+  const isCursor = item.kind === 'cursor';
   const card = document.createElement('article');
-  card.className = 'store-card' + (focused ? ' focused' : '');
+  card.className = 'store-card' + (focused ? ' focused' : '') + (isCursor ? ' is-cursor' : '');
   const thumb = document.createElement('div');
-  thumb.className = 'store-thumb';
+  thumb.className = 'store-thumb' + (isCursor && item.cursor?.svg ? ' cursor-thumb' : '');
   thumb.dataset.idx = String(index + 1).padStart(3, '0');
   thumb.style.setProperty('--c1', item.accents?.[0] || '#6366f1');
   thumb.style.setProperty('--c2', item.accents?.[1] || '#a855f7');
+  if (isCursor && item.cursor?.svg) {
+    const cimg = document.createElement('img');
+    cimg.className = 'cursor-thumb-img' + (item.tag === 'animated' ? ' is-animated' : '');
+    cimg.src = cursorDataUri(item);
+    cimg.alt = '';
+    cimg.draggable = false;
+    thumb.append(cimg);
+  }
   const info = document.createElement('div');
   info.className = 'store-info';
   const name = document.createElement('div');
@@ -1225,23 +1568,29 @@ function storeCard(item, index, focused) {
   name.addEventListener('click', () => openDetail(item));
   const meta = document.createElement('div');
   meta.className = 'store-meta';
-  meta.textContent = [item.kindLabel, item.section, (item.tags || [])[0]].filter(Boolean).join(' · ');
+  const sectionLabel = item.section === 'cursors-principais' ? 'principal' : item.section === 'cursors-loja' ? 'loja' : item.section;
+  meta.textContent = [item.kindLabel, sectionLabel, (item.tags || [])[0]].filter(Boolean).join(' · ');
 
   const actions = document.createElement('div');
   actions.className = 'store-actions';
   {
+    const isTheme = item.kind === 'site-theme';
     const sim = document.createElement('button');
     sim.className = 'btn small' + (focused ? ' focused' : ' primary');
-    sim.textContent = 'simular';
-    sim.title = 'Simular no deck';
+    sim.textContent = isTheme ? 'aplicar' : isCursor ? 'usar' : 'simular';
+    sim.title = isTheme ? 'Aplicar em todos os sites' : isCursor ? 'Aplicar no simulador' : 'Simular no deck';
     sim.addEventListener('click', () => applyCatalogItem(item));
-    const link = document.createElement('a');
-    link.className = 'btn small ghost';
-    link.href = item.sourceUrl;
-    link.target = '_blank'; link.rel = 'noopener';
-    link.textContent = 'vthemes';
-    link.title = 'Abrir no VThemes';
-    actions.append(sim, link);
+    if (isTheme) {
+      actions.append(sim);
+    } else {
+      const link = document.createElement('a');
+      link.className = 'btn small ghost';
+      link.href = item.sourceUrl;
+      link.target = '_blank'; link.rel = 'noopener';
+      link.textContent = 'vthemes';
+      link.title = 'Abrir no VThemes';
+      actions.append(sim, link);
+    }
   }
 
   thumb.title = 'Ver detalhes';
@@ -1289,6 +1638,7 @@ function renderStorePanel() {
   renderSiteSpotlight();
 
   const list = $('#storeList');
+  list.classList.toggle('cursor-mode', state.store.kind === 'cursor');
   list.innerHTML = '';
   if (!items.length) {
     list.innerHTML = '<div class="hint" style="padding:18px;text-align:center">Nada encontrado com esse filtro.</div>';
@@ -1323,19 +1673,232 @@ function renderStorePanel() {
   list.append(frag);
 }
 
-function populateSettings() {
-  const siteSel = $('#siteSelect');
-  siteSel.innerHTML = '';
-  siteSel.append(new Option('Nova guia (página inicial)', NEWTAB));
-  for (const s of allSites()) {
-    const o = document.createElement('option');
-    o.value = 'https://' + s.host + '/';
-    o.textContent = s.label + ' (' + s.host + ')' + (s.custom ? ' · custom' : '');
-    siteSel.append(o);
+function setCfgTab(tab) {
+  const valid = ['tema', 'background', 'cores', 'icone', 'interface', 'fonte', 'cursores', 'simulacao'];
+  const next = valid.includes(tab) ? tab : 'tema';
+  state.cfgTab = next;
+  document.querySelectorAll('#cfgTabs button').forEach((b) => {
+    const on = b.dataset.cfg === next;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  document.querySelectorAll('.cfg-panel').forEach((p) => p.classList.toggle('hidden', p.dataset.cfgPanel !== next));
+  document.body.classList.toggle('cfg-wide', state.panel === 'ajustes' && next === 'cursores');
+}
+
+/* ---------- cursor pack VThemes (24 cursores com SVG próprio) ---------- */
+
+const CURSOR_SECTION_LABEL = { 'cursors-principais': 'principal', 'cursors-loja': 'loja' };
+
+function cursorCard(entry) {
+  const card = document.createElement('article');
+  card.className = 'cursor-card' + (entry.base ? ' is-base' : '') + (state.cursor === entry.id ? ' active' : '');
+  card.dataset.cursorId = entry.id;
+  const pick = document.createElement('button');
+  pick.type = 'button';
+  pick.className = 'cursor-pick';
+  pick.setAttribute('aria-pressed', state.cursor === entry.id ? 'true' : 'false');
+  pick.title = `Usar cursor: ${entry.name}`;
+  const tile = document.createElement('span');
+  tile.className = 'cursor-tile';
+  if (entry.uri) tile.style.cursor = cursorCssValue(entry.uri, entry.hx, entry.hy);
+  const img = document.createElement('img');
+  img.src = entry.uri || SYSTEM_ARROW_PREVIEW.uri;
+  img.alt = '';
+  img.draggable = false;
+  if (entry.tag === 'animated') img.classList.add('is-animated');
+  const trail = document.createElement('span');
+  trail.className = 'cursor-trail';
+  trail.textContent = 'Aa';
+  tile.append(img, trail);
+  const name = document.createElement('b');
+  name.className = 'cursor-name';
+  name.textContent = entry.name;
+  const meta = document.createElement('span');
+  meta.className = 'cursor-meta';
+  meta.textContent = entry.base
+    ? `base · ${entry.tag}`
+    : `${CURSOR_SECTION_LABEL[entry.section] || entry.section || 'pack'} · ${entry.tag || 'cursor'}`;
+  pick.append(tile, name, meta);
+  pick.addEventListener('click', () => selectCursor(entry.id));
+  card.append(pick);
+  if (entry.sourceUrl) {
+    const link = document.createElement('a');
+    link.className = 'cursor-link';
+    link.href = entry.sourceUrl;
+    link.target = '_blank'; link.rel = 'noopener';
+    link.textContent = 'VThemes ↗';
+    link.title = 'Abrir pack original no VThemes';
+    card.append(link);
   }
-  if (!siteSel.dataset.bound) {
-    siteSel.dataset.bound = '1';
-    siteSel.addEventListener('change', () => { navigate(siteSel.value); state.focus = state.focus?.kind === 'discord-skin' ? null : state.focus; saveState(); renderAll(); });
+  return card;
+}
+
+function syncCursorSelection() {
+  const cur = resolveCursor(state.cursor);
+  const now = $('#cfgCursorNow');
+  if (now) now.textContent = state.cursor === 'default' ? 'Padrão do sistema' : (cur?.name || 'Padrão do sistema');
+  document.querySelectorAll('#cursorGrid .cursor-card, #cursorBaseRow .cursor-card').forEach((card) => {
+    const on = card.dataset.cursorId === state.cursor;
+    card.classList.toggle('active', on);
+    const btn = card.querySelector('.cursor-pick');
+    if (btn) btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  const sel = $('#cursorSelect');
+  if (sel && sel.value !== state.cursor) sel.value = state.cursor;
+}
+
+function selectCursor(id, opts = {}) {
+  state.cursor = id;
+  saveState();
+  syncCursorSelection();
+  composePage();
+  updateSummary(currentThemeForUrl(state.url), parseInputUrl(state.url), '');
+  if (!opts.silent) {
+    const cur = resolveCursor(id);
+    toast(`Cursor aplicado: ${cur?.name || 'Padrão do sistema'}`);
+  }
+}
+
+function renderCursorPack() {
+  const grid = $('#cursorGrid');
+  const baseRow = $('#cursorBaseRow');
+  const chips = $('#cursorChips');
+  if (!grid) return;
+  const pack = cursorItemList().map((item) => {
+    const c = catalogCursor(item.id);
+    return { id: item.id, name: item.name, uri: c.uri, hx: c.hx, hy: c.hy, tag: item.tag, section: item.section, sourceUrl: item.sourceUrl };
+  });
+  const base = CURSORS.map((c) => ({
+    id: c.id, name: c.name, uri: c.uri || '', hx: c.hx || 0, hy: c.hy || 0,
+    tag: c.id === 'default' ? 'sistema' : 'base', section: 'base', base: true,
+  }));
+  const filter = state.cursorFilter || 'all';
+  const counts = {
+    all: base.length + pack.length,
+    principais: pack.filter((c) => c.section === 'cursors-principais').length,
+    loja: pack.filter((c) => c.section === 'cursors-loja').length,
+    base: base.length,
+  };
+  if (chips) {
+    chips.innerHTML = '';
+    const defs = [['all', `Todos (${counts.all})`], ['principais', `Principais (${counts.principais})`], ['loja', `Loja (${counts.loja})`], ['base', `Base (${counts.base})`]];
+    for (const [id, label] of defs) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip' + (filter === id ? ' active' : '');
+      b.textContent = label;
+      b.addEventListener('click', () => { state.cursorFilter = id; saveState(); renderCursorPack(); });
+      chips.append(b);
+    }
+  }
+  if (baseRow) {
+    baseRow.innerHTML = '';
+    baseRow.classList.toggle('hidden', !(filter === 'all' || filter === 'base'));
+    for (const c of base) baseRow.append(cursorCard(c));
+  }
+  grid.innerHTML = '';
+  if (filter !== 'base') {
+    for (const c of pack) {
+      if (filter === 'principais' && c.section !== 'cursors-principais') continue;
+      if (filter === 'loja' && c.section !== 'cursors-loja') continue;
+      grid.append(cursorCard(c));
+    }
+  }
+  const count = $('#cfgCursorCount');
+  if (count) {
+    count.textContent = `${pack.length} cursores VThemes com SVG próprio (${counts.principais} principais + ${counts.loja} da loja) + ${base.length} base do app. Passe o mouse sobre a prévia para testar; clique para aplicar no simulador.`;
+  }
+  syncCursorSelection();
+}
+
+function populateCursorSelect() {
+  const curSel = $('#cursorSelect');
+  if (!curSel) return;
+  curSel.innerHTML = '';
+  const addGroup = (label, list) => {
+    if (!list.length) return;
+    const g = document.createElement('optgroup');
+    g.label = label;
+    for (const c of list) g.append(new Option(c.name, c.id));
+    curSel.append(g);
+  };
+  addGroup('Base do app', CURSORS.map((c) => ({ id: c.id, name: c.name })));
+  const pack = cursorItemList();
+  const principais = pack.filter((i) => i.section === 'cursors-principais');
+  const loja = pack.filter((i) => i.section === 'cursors-loja');
+  addGroup(`Cursores VThemes — principais (${principais.length})`, principais.map((i) => ({ id: i.id, name: i.name })));
+  addGroup(`Cursores VThemes — loja (${loja.length})`, loja.map((i) => ({ id: i.id, name: i.name })));
+  if (!curSel.dataset.bound) {
+    curSel.dataset.bound = '1';
+    curSel.addEventListener('change', () => selectCursor(curSel.value));
+  }
+  curSel.value = state.cursor;
+  if (curSel.selectedIndex < 0) curSel.value = 'default';
+}
+
+function updateColorPreviews() {
+  const cfg = state.themeConfig;
+  const pop = $('#cfgPopupPreview');
+  if (pop) pop.style.background = popupColorRgba(cfg);
+  const th = $('#cfgThemePreview');
+  if (th) th.style.background = cfg.themeColor;
+}
+
+function updateIconPreview() {
+  const cfg = state.themeConfig;
+  const info = discordIconImage(cfg);
+  const g = $('#cfgGuildPreview');
+  if (g) {
+    g.style.background = cfg.themeColor;
+    const i = g.querySelector('i');
+    if (i) { i.style.backgroundImage = cssUrl(info.image); i.textContent = ''; }
+  }
+  const name = $('#cfgIconName');
+  if (name) name.textContent = 'Discord Icon: ' + info.label;
+}
+
+function bindColorPair(colorSel, hexSel, key) {
+  const colorEl = $(colorSel);
+  const hexEl = $(hexSel);
+  if (!colorEl || !hexEl) return;
+  if (!colorEl.dataset.bound) {
+    colorEl.dataset.bound = '1';
+    const commit = (value) => {
+      const hex = normalizeHex(value, state.themeConfig[key]);
+      state.themeConfig[key] = hex;
+      colorEl.value = hex;
+      hexEl.value = hex;
+      saveState();
+      updateColorPreviews();
+      composePage();
+      updateSummary(currentThemeForUrl(state.url), parseInputUrl(state.url), '');
+    };
+    colorEl.addEventListener('input', () => commit(colorEl.value));
+    hexEl.addEventListener('input', () => { if (/^#?[0-9a-f]{6}$/i.test(hexEl.value.trim())) commit(hexEl.value); });
+    hexEl.addEventListener('blur', () => { hexEl.value = state.themeConfig[key]; });
+  }
+}
+
+function populateSettings() {
+  const cfg = state.themeConfig;
+  const preset = themePreset(cfg.theme);
+
+  const siteSel = $('#siteSelect');
+  if (siteSel) {
+    siteSel.innerHTML = '';
+    siteSel.append(new Option('Nova guia (página inicial)', NEWTAB));
+    for (const s of allSites()) {
+      const o = document.createElement('option');
+      o.value = 'https://' + s.host + '/';
+      o.textContent = s.label + ' (' + s.host + ')' + (s.custom ? ' · custom' : '');
+      siteSel.append(o);
+    }
+    if (!siteSel.dataset.bound) {
+      siteSel.dataset.bound = '1';
+      siteSel.addEventListener('change', () => { navigate(siteSel.value); state.focus = state.focus?.kind === 'discord-skin' ? null : state.focus; saveState(); renderAll(); });
+    }
+    for (const s of siteSel.options) s.selected = s.value === state.url || (s.value.replace(/\/$/, '') === state.url.replace(/\/$/, ''));
   }
 
   const customBox = $('#customSitesBox');
@@ -1361,6 +1924,158 @@ function populateSettings() {
       del.addEventListener('click', () => { removeCustomSite(s.host); toast(`Site "${s.label}" removido.`); renderAll(); });
       row.append(ico, main, del);
       customBox.append(row);
+    }
+  }
+
+  /* ---------- Tema (swatches sem banner) ---------- */
+  const themeGrid = $('#themeGrid');
+  if (themeGrid) {
+    themeGrid.innerHTML = '';
+    for (const t of THEME_PRESETS) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'theme-card' + (cfg.theme === t.id ? ' active' : '');
+      b.title = 'Tema: ' + t.name;
+      b.style.setProperty('--sw1', t.swatch[0]);
+      b.style.setProperty('--sw2', t.swatch[1]);
+      b.style.setProperty('--sw3', t.swatch[2]);
+      b.innerHTML = `<span class="theme-swatch"><i></i><i></i><i></i></span><span class="theme-meta"><b>${esc(t.name)}</b><em>${esc(t.asset.split('/').pop().replace(/\.webp$/i, ''))}</em></span>`;
+      b.addEventListener('click', () => {
+        state.themeConfig.theme = t.id;
+        state.wallpaper.simulated = null;
+        if (state.focus && ['wallpaper', 'live-wallpaper'].includes(state.focus.kind)) state.focus = null;
+        saveState();
+        applyAppearance();
+        applyWallpaperLayer();
+        composePage();
+        populateSettings();
+        toast('Tema: ' + t.name);
+      });
+      themeGrid.append(b);
+    }
+  }
+  const themeNow = $('#cfgThemeNow');
+  if (themeNow) themeNow.textContent = 'Tema: ' + preset.name;
+
+  /* ---------- Background ---------- */
+  const bgInput = $('#cfgCustomBg');
+  const useBg = $('#cfgUseCustomBg');
+  if (bgInput && useBg) {
+    bgInput.value = cfg.customBackground;
+    useBg.checked = cfg.useCustomBackground;
+    if (!bgInput.dataset.bound) {
+      bgInput.dataset.bound = '1';
+      const applyBg = () => {
+        state.themeConfig.customBackground = bgInput.value.trim();
+        bgProbe = { url: '', ok: false, pending: false };
+        saveState();
+        applyWallpaperLayer();
+        composePage();
+        updateSummary(currentThemeForUrl(state.url), parseInputUrl(state.url), '');
+      };
+      bgInput.addEventListener('input', applyBg);
+      bgInput.addEventListener('change', applyBg);
+      useBg.addEventListener('change', () => {
+        state.themeConfig.useCustomBackground = useBg.checked;
+        saveState();
+        applyWallpaperLayer();
+        composePage();
+        updateSummary(currentThemeForUrl(state.url), parseInputUrl(state.url), '');
+      });
+    }
+  }
+
+  const ovColor = $('#cfgOverlayColor');
+  const ovRange = $('#cfgOverlayRange');
+  const ovOn = $('#cfgOverlayOn');
+  if (ovColor && ovRange && ovOn) {
+    ovColor.value = cfg.overlay.color;
+    ovRange.value = cfg.overlay.opacity;
+    ovOn.checked = cfg.overlay.enabled;
+    const ovVal = $('#cfgOverlayVal');
+    if (ovVal) ovVal.textContent = cfg.overlay.opacity + '%';
+    if (!ovColor.dataset.bound) {
+      ovColor.dataset.bound = '1';
+      ovColor.addEventListener('input', () => { state.themeConfig.overlay.color = normalizeHex(ovColor.value, state.themeConfig.overlay.color); saveState(); applyWallpaperLayer(); });
+      ovRange.addEventListener('input', () => { state.themeConfig.overlay.opacity = Number(ovRange.value); const v = $('#cfgOverlayVal'); if (v) v.textContent = ovRange.value + '%'; saveState(); applyWallpaperLayer(); });
+      ovOn.addEventListener('change', () => { state.themeConfig.overlay.enabled = ovOn.checked; saveState(); applyWallpaperLayer(); });
+    }
+  }
+
+  const blurSel = $('#cfgBlur');
+  if (blurSel) {
+    blurSel.value = cfg.blur;
+    if (!blurSel.dataset.bound) {
+      blurSel.dataset.bound = '1';
+      blurSel.addEventListener('change', () => { state.themeConfig.blur = blurSel.value; saveState(); applyWallpaperLayer(); updateSummary(currentThemeForUrl(state.url), parseInputUrl(state.url), ''); });
+    }
+  }
+
+  const brightSel = $('#cfgBrightness');
+  if (brightSel) {
+    brightSel.value = cfg.brightness;
+    if (!brightSel.dataset.bound) {
+      brightSel.dataset.bound = '1';
+      brightSel.addEventListener('change', () => { state.themeConfig.brightness = brightSel.value; saveState(); applyWallpaperLayer(); updateSummary(currentThemeForUrl(state.url), parseInputUrl(state.url), ''); });
+    }
+  }
+
+  const motionSel = $('#cfgMotion');
+  if (motionSel) {
+    motionSel.value = state.wallpaper.mode || 'kenburns';
+    if (!motionSel.dataset.bound) {
+      motionSel.dataset.bound = '1';
+      motionSel.addEventListener('change', () => { state.wallpaper.mode = motionSel.value; saveState(); applyWallpaperLayer(); });
+    }
+  }
+
+  /* ---------- Cores ---------- */
+  const popupColor = $('#cfgPopupColor'); if (popupColor) popupColor.value = cfg.popupColor;
+  const popupHex = $('#cfgPopupHex'); if (popupHex) popupHex.value = cfg.popupColor;
+  bindColorPair('#cfgPopupColor', '#cfgPopupHex', 'popupColor');
+  const popupOp = $('#cfgPopupOpacity');
+  if (popupOp) {
+    popupOp.value = cfg.popupOpacity;
+    const v = $('#cfgPopupOpacityVal'); if (v) v.textContent = cfg.popupOpacity + '%';
+    if (!popupOp.dataset.bound) {
+      popupOp.dataset.bound = '1';
+      popupOp.addEventListener('input', () => { state.themeConfig.popupOpacity = Number(popupOp.value); const vv = $('#cfgPopupOpacityVal'); if (vv) vv.textContent = popupOp.value + '%'; saveState(); updateColorPreviews(); composePage(); });
+    }
+  }
+  const themeColor = $('#cfgThemeColor'); if (themeColor) themeColor.value = cfg.themeColor;
+  const themeHex = $('#cfgThemeHex'); if (themeHex) themeHex.value = cfg.themeColor;
+  bindColorPair('#cfgThemeColor', '#cfgThemeHex', 'themeColor');
+  updateColorPreviews();
+
+  /* ---------- Ícone ---------- */
+  const iconSel = $('#cfgDiscordIcon');
+  if (iconSel) {
+    if (!iconSel.options.length) for (const [id, label] of DISCORD_ICONS) iconSel.append(new Option(label, id));
+    iconSel.value = cfg.discordIcon;
+    if (!iconSel.dataset.bound) {
+      iconSel.dataset.bound = '1';
+      iconSel.addEventListener('change', () => { state.themeConfig.discordIcon = iconSel.value; saveState(); updateIconPreview(); composePage(); updateSummary(currentThemeForUrl(state.url), parseInputUrl(state.url), ''); });
+    }
+  }
+  const customIcon = $('#cfgCustomIcon');
+  if (customIcon) {
+    customIcon.value = cfg.customIcon;
+    if (!customIcon.dataset.bound) {
+      customIcon.dataset.bound = '1';
+      const applyIcon = () => { state.themeConfig.customIcon = customIcon.value.trim(); saveState(); updateIconPreview(); composePage(); };
+      customIcon.addEventListener('input', applyIcon);
+      customIcon.addEventListener('change', applyIcon);
+    }
+  }
+  updateIconPreview();
+
+  /* ---------- Interface ---------- */
+  const hideSel = $('#cfgHideTopBar');
+  if (hideSel) {
+    hideSel.value = cfg.hideTopBar ? 'yes' : 'no';
+    if (!hideSel.dataset.bound) {
+      hideSel.dataset.bound = '1';
+      hideSel.addEventListener('change', () => { state.themeConfig.hideTopBar = hideSel.value === 'yes'; saveState(); composePage(); updateSummary(currentThemeForUrl(state.url), parseInputUrl(state.url), ''); });
     }
   }
 
@@ -1407,56 +2122,87 @@ function populateSettings() {
     }
   }
 
+  /* ---------- Fonte ---------- */
+  const fontGrid = $('#fontGrid');
+  if (fontGrid) {
+    fontGrid.innerHTML = '';
+    for (const [id, label, stack] of FONTS) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'font-card' + (cfg.font === id ? ' active' : '');
+      b.setAttribute('role', 'radio');
+      b.setAttribute('aria-checked', cfg.font === id ? 'true' : 'false');
+      b.title = 'Font: ' + label;
+      const strong = document.createElement('b');
+      strong.textContent = label;
+      if (stack) strong.style.fontFamily = stack;
+      const span = document.createElement('span');
+      span.textContent = 'Aa Bb 123';
+      if (stack) span.style.fontFamily = stack;
+      b.append(strong, span);
+      b.addEventListener('click', () => {
+        state.themeConfig.font = id;
+        saveState();
+        applyAppearance();
+        composePage();
+        populateSettings();
+        updateSummary(currentThemeForUrl(state.url), parseInputUrl(state.url), '');
+        toast('Font: ' + label);
+      });
+      fontGrid.append(b);
+    }
+  }
+  const font = fontDef(cfg.font);
+  const fontNow = $('#cfgFontNow'); if (fontNow) fontNow.textContent = font[1];
+  const fontSample = $('#cfgFontSample'); if (fontSample) fontSample.style.fontFamily = font[2] || '';
+
+  /* ---------- Simulação ---------- */
   document.querySelectorAll('.quick-site').forEach((b) => {
     b.classList.toggle('active', b.dataset.host === hostOf(state.url));
   });
 
-  const wpSel = $('#wallpaperSelect');
-  if (!wpSel.options.length) {
-    wpSel.append(new Option('Nenhum (só o tema do site)', ''));
-    for (const [rel, label] of WALLPAPER_ASSETS) wpSel.append(new Option(label, rel));
-    wpSel.addEventListener('change', () => {
-      state.wallpaper.asset = wpSel.value;
-      state.wallpaper.simulated = null;
-      state.focus = state.focus && ['wallpaper', 'live-wallpaper'].includes(state.focus.kind) ? null : state.focus;
-      saveState(); renderAll();
-    });
-    $('#wallpaperMode').addEventListener('change', (e) => { state.wallpaper.mode = e.target.value; saveState(); applyWallpaperLayer(); });
-    $('#overlayRange').addEventListener('input', (e) => { state.wallpaper.overlay = Number(e.target.value); $('#overlayVal').textContent = e.target.value + '%'; saveState(); applyWallpaperLayer(); });
-    $('#blurRange').addEventListener('input', (e) => { state.wallpaper.blur = Number(e.target.value); $('#blurVal').textContent = e.target.value + 'px'; saveState(); applyWallpaperLayer(); });
-    const curSel = $('#cursorSelect');
-    for (const c of CURSORS) curSel.append(new Option(c.name, c.id));
-    curSel.addEventListener('change', () => { state.cursor = curSel.value; saveState(); composePage(); updateSummary(currentThemeForUrl(state.url), parseInputUrl(state.url), ''); });
-  }
-  wpSel.value = state.wallpaper.asset || '';
-  $('#wallpaperMode').value = state.wallpaper.mode || 'cover';
-  $('#overlayRange').value = state.wallpaper.overlay ?? 25;
-  $('#overlayVal').textContent = (state.wallpaper.overlay ?? 25) + '%';
-  $('#blurRange').value = state.wallpaper.blur ?? 0;
-  $('#blurVal').textContent = (state.wallpaper.blur ?? 0) + 'px';
-  $('#cursorSelect').value = state.cursor;
+  populateCursorSelect();
+  renderCursorPack();
 
   const active = $('#activeCatalogCard');
-  if (state.focus) {
-    active.textContent = `${state.focus.name} — ${state.focus.kindLabel} (VThemes, link externo)`;
-  } else if (state.wallpaper.simulated) {
-    active.textContent = `Wallpaper em foco: ${state.wallpaper.simulated.name}`;
-  } else active.textContent = 'Nenhum item da loja em foco.';
+  if (active) {
+    if (state.focus) {
+      active.textContent = `${state.focus.name} — ${state.focus.kindLabel} (VThemes, link externo)`;
+    } else if (state.wallpaper.simulated) {
+      active.textContent = `Wallpaper em foco: ${state.wallpaper.simulated.name}`;
+    } else active.textContent = 'Nenhum item da loja em foco.';
+  }
 
-  for (const s of $('#siteSelect').options) s.selected = s.value === state.url || (s.value.replace(/\/$/, '') === state.url.replace(/\/$/, ''));
+  updateBgHint();
+  setCfgTab(state.cfgTab);
 }
 
 function updateSummary(theme, parsed, site) {
+  const cfg = state.themeConfig;
+  const preset = themePreset(cfg.theme);
   const focus = state.focus;
-  const wall = state.wallpaper.simulated ? state.wallpaper.simulated.name + ' (simulado)' : (state.wallpaper.asset || 'nenhum');
-  const cursor = CURSORS.find((c) => c.id === state.cursor)?.name || 'Padrão';
+  const customOn = cfg.useCustomBackground && safeImageUrl(cfg.customBackground) && bgProbe.ok;
+  const bg = customOn ? 'custom · ' + cfg.customBackground : preset.asset;
+  const overlay = cfg.overlay.enabled ? `${cfg.overlay.color} · ${cfg.overlay.opacity}%` : 'off';
+  const blur = (BLUR_OPTIONS.find(([id]) => id === cfg.blur) || BLUR_OPTIONS[0])[1];
+  const bright = brightnessDef(cfg.brightness)[1];
+  const icon = discordIconImage(cfg).label;
+  const font = fontDef(cfg.font)[1];
+  const cursor = resolveCursor(state.cursor)?.name || 'Padrão do sistema';
   const box = $('#summary');
   if (!box) return;
   box.innerHTML = '';
   const rows = [
-    ['Site', parsed?.host || '-'],
-    ['Template', site || '-'],
-    ['Wallpaper', wall],
+    ['Tema', preset.name],
+    ['Background', bg],
+    ['Overlay', overlay],
+    ['Blur', blur],
+    ['Brilho', bright],
+    ['Pop-up Color', `${cfg.popupColor} · ${cfg.popupOpacity}%`],
+    ['Theme Color', cfg.themeColor],
+    ['Discord Icon', icon],
+    ['Hide Top Bar', cfg.hideTopBar ? 'Yes' : 'No*'],
+    ['Font', font],
     ['Cursor', cursor],
   ];
   if (focus && !['wallpaper', 'live-wallpaper'].includes(focus.kind)) rows.push(['Foco da loja', `${focus.name} (${focus.kindLabel})`]);
@@ -1482,10 +2228,11 @@ function renderAll() {
 /* ---------- modal de detalhe do tema ---------- */
 
 const KIND_DESC = {
+  'site-theme': 'Tema convertido dos arquivos de Themes-websites/ para UserCSS global (como o Stylus): sem @-moz-document, aplica em todos os sites.',
   'wallpaper': 'Wallpaper do catálogo VThemes. A prévia no simulador é abstrata (gradiente + asset local do repo); o arquivo original fica na página do VThemes.',
   'live-wallpaper': 'Wallpaper rotativo com interação do VThemes. O simulador ativa o modo parallax/zoom como prévia abstrata; o original fica na página do VThemes.',
   'discord-skin': 'Skin de Discord do catálogo VThemes. O simulador aplica uma prévia abstrata com as cores do pack na página do Discord; o original fica na página do VThemes.',
-  'cursor': 'Pacote de cursor do VThemes. O simulador aplica um cursor SVG equivalente como prévia; o pack original fica na página do VThemes.',
+  'cursor': 'Cursor do pack VThemes com SVG próprio (prévia fiel do ponteiro). Aplique no simulador do app ou use na extensão; o pack original fica na página do VThemes.',
 };
 
 function openDetail(item) {
@@ -1497,7 +2244,21 @@ function openDetail(item) {
   hero.style.setProperty('--c1', item.accents?.[0] || '#6366f1');
   hero.style.setProperty('--c2', item.accents?.[1] || '#a855f7');
   const heroHost = themeHostFor(item);
-  if (heroHost) {
+  if (item.kind === 'cursor' && item.cursor?.svg) {
+    hero.classList.add('cursor-hero');
+    const preview = document.createElement('div');
+    preview.className = 'modal-cursor';
+    preview.style.cursor = cursorCssValue(cursorDataUri(item), item.cursor.hx ?? 4, item.cursor.hy ?? 2);
+    const cimg = document.createElement('img');
+    cimg.src = cursorDataUri(item);
+    cimg.alt = '';
+    cimg.draggable = false;
+    if (item.tag === 'animated') cimg.classList.add('is-animated');
+    const hint = document.createElement('span');
+    hint.textContent = 'passe o mouse para testar';
+    preview.append(cimg, hint);
+    hero.append(preview);
+  } else if (heroHost) {
     hero.classList.add('has-ico');
     hero.append(makeIconEl('modal-hero-ico', { host: heroHost, letter: item.name, c1: item.accents?.[0] || '#6366f1', c2: item.accents?.[1] || '#a855f7' }));
   }
@@ -1521,7 +2282,7 @@ function openDetail(item) {
 
   const applyBtn = document.createElement('button');
   applyBtn.className = 'btn primary';
-  applyBtn.textContent = 'Simular';
+  applyBtn.textContent = item.kind === 'site-theme' ? 'Aplicar em todos os sites' : item.kind === 'cursor' ? 'Usar cursor no simulador' : 'Simular';
   applyBtn.addEventListener('click', () => applyCatalogItem(item));
   actions.append(applyBtn);
 
@@ -1535,12 +2296,14 @@ function openDetail(item) {
   });
   actions.append(saveBtn);
 
-  const link = document.createElement('a');
-  link.className = 'btn ghost';
-  link.target = '_blank'; link.rel = 'noopener';
-  link.href = item.sourceUrl;
-  link.textContent = 'Abrir no VThemes';
-  actions.append(link);
+  if (item.source !== 'repo') {
+    const link = document.createElement('a');
+    link.className = 'btn ghost';
+    link.target = '_blank'; link.rel = 'noopener';
+    link.href = item.sourceUrl;
+    link.textContent = 'Abrir no VThemes';
+    actions.append(link);
+  }
 
   body.append(hero, title, tags, desc, actions);
 
@@ -1575,6 +2338,7 @@ function setPanel(name, opts = {}) {
   if (kickerEl) kickerEl.textContent = meta[2];
   const metaEl = $('#panelMeta');
   if (metaEl) metaEl.textContent = panelMeta(name);
+  document.body.classList.toggle('cfg-wide', name === 'ajustes' && state.cfgTab === 'cursores');
   if (opts.save !== false) saveState();
 }
 
@@ -1980,17 +2744,25 @@ function bindChrome() {
     composePage();
   });
 
+  $('#cfgTabs')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-cfg]');
+    if (!btn) return;
+    setCfgTab(btn.dataset.cfg);
+    saveState();
+  });
+
   $('#resetTheme').addEventListener('click', () => {
     state.appearance = { accent: 'acid', reduceMotion: false, layout: 'deck' };
-    state.wallpaper.overlay = 42;
-    state.wallpaper.blur = 0;
-    state.wallpaper.mode = 'kenburns';
+    state.themeConfig = cloneThemeConfig();
+    state.wallpaper = { mode: 'kenburns', simulated: null };
+    bgProbe = { url: '', ok: false, pending: false };
     saveState();
     applyAppearance();
     applyWallpaperLayer();
     composePage();
     populateSettings();
-    toast('VOLT NOIR restaurado.');
+    updateSummary(currentThemeForUrl(state.url), parseInputUrl(state.url), '');
+    toast('Padrão Lunys / VOLT NOIR restaurado.');
   });
 
   $('#modalClose').addEventListener('click', closeDetail);
@@ -2030,8 +2802,8 @@ function bindChrome() {
 async function init() {
   loadState();
   bindChrome();
-  if (window.STYLUS_STORE) {
-    state.catalog = window.STYLUS_STORE;
+  if (window.LUNYS_STORE || window.STYLUS_STORE) {
+    state.catalog = window.LUNYS_STORE || window.STYLUS_STORE;
   } else {
     try {
       const res = await fetch('./store.json');
@@ -2051,7 +2823,7 @@ async function init() {
   setPanel(state.panel || 'loja');
   tickRailClock();
   setInterval(tickRailClock, 20000);
-  if ('serviceWorker' in navigator && location.protocol.startsWith('http') && location.hostname !== 'stylus.local') {
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http') && location.hostname !== 'lunys.local') {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
   let deferredPrompt = null;
