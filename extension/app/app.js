@@ -581,7 +581,7 @@ function loadState() {
     simulated: oldWallpaper.simulated || null,
   };
   if (!['tema', 'background', 'cores', 'icone', 'interface', 'fonte', 'cursores', 'simulacao'].includes(state.cfgTab)) state.cfgTab = 'tema';
-  if (!['all', 'principais', 'loja', 'base'].includes(state.cursorFilter)) state.cursorFilter = 'all';
+  if (!['all', 'packs', 'base'].includes(state.cursorFilter)) state.cursorFilter = 'all';
 
   // Migra URLs internas antigas (stylus:// / lunys:// / looni:// -> hugao://inicio).
   if (isLegacyNewtab(state.url)) state.url = NEWTAB;
@@ -2042,13 +2042,12 @@ function renderCursorPack() {
   const filter = state.cursorFilter || 'all';
   const counts = {
     all: base.length + pack.length,
-    principais: pack.filter((c) => c.section === 'cursors-principais').length,
-    loja: pack.filter((c) => c.section === 'cursors-loja').length,
+    packs: pack.length,
     base: base.length,
   };
   if (chips) {
     chips.innerHTML = '';
-    const defs = [['all', `Todos (${counts.all})`], ['principais', `Principais (${counts.principais})`], ['loja', `Loja (${counts.loja})`], ['base', `Base (${counts.base})`]];
+    const defs = [['all', `Todos (${counts.all})`], ['packs', `Packs VThemes (${counts.packs})`], ['base', `Base (${counts.base})`]];
     for (const [id, label] of defs) {
       const b = document.createElement('button');
       b.type = 'button';
@@ -2065,15 +2064,11 @@ function renderCursorPack() {
   }
   grid.innerHTML = '';
   if (filter !== 'base') {
-    for (const c of pack) {
-      if (filter === 'principais' && c.section !== 'cursors-principais') continue;
-      if (filter === 'loja' && c.section !== 'cursors-loja') continue;
-      grid.append(cursorCard(c));
-    }
+    for (const c of pack) grid.append(cursorCard(c));
   }
   const count = $('#cfgCursorCount');
   if (count) {
-    count.textContent = `${pack.length} cursores VThemes com SVG próprio (${counts.principais} principais + ${counts.loja} da loja) + ${base.length} base do app. Passe o mouse sobre a prévia para testar; clique para aplicar no simulador.`;
+    count.textContent = `${pack.length} cursor packs do VThemes (13 estados cada) + ${base.length} base do app. Passe o mouse sobre a prévia para testar; clique para aplicar no simulador.`;
   }
   syncCursorSelection();
 }
