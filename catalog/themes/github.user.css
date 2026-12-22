@@ -1,74 +1,128 @@
 /* ==UserStyle==
-@name         Github
-@namespace    xibata do ander
-@version      2.1
-@description  banner gotico com link do banner customizavel + fonte personalizada | escopo global: aplica em todos os sites
+@name         GitHub — Rain Glass
+@namespace    lunys-themes
+@author       xibata do ander
+@version      3.0.0
+@description  Fundo "Waiting Under the Rain" com painéis de vidro, texto claro e foco em tom frio. Overlay, destaque, fonte e URL do background configuráveis.
+@license      Uso livre no repositório
+@preprocessor uso
+
+@advanced text   bg      "Background (URL)" "https://raw.githubusercontent.com/l3shzn/background-files/refs/heads/main/Videos/Waiting%20Under%20the%20Rain.webp"
+@advanced color  overlay "Background Overlay (Filtro)" #00000033
+@advanced color  accent  "Accent" #8b949e
+@advanced dropdown font "Font" {
+	comic     	"Comic Sans MS*"	<<<EOT "Comic Sans MS", "Comic Sans", cursive EOT;
+	consolas  	"Consolas"	<<<EOT Consolas, "Courier New", monospace EOT;
+	segoe     	"Segoe UI"	<<<EOT "Segoe UI", Inter, system-ui, sans-serif EOT;
+	arialblack 	"Arial Black"	<<<EOT "Arial Black", Gadget, sans-serif EOT;
+	candara   	"Candara"	<<<EOT Candara, "Segoe UI", sans-serif EOT;
+	cambria   	"Cambria"	<<<EOT Cambria, Georgia, serif EOT;
+	rockwell  	"Rockwell"	<<<EOT Rockwell, "Courier New", serif EOT;
+	century   	"Century Gothic"	<<<EOT "Century Gothic", "Segoe UI", sans-serif EOT;
+	courier   	"Courier New"	<<<EOT "Courier New", Courier, monospace EOT;
+	arial     	"Arial"	<<<EOT Arial, Helvetica, sans-serif EOT;
+}
 ==/UserStyle== */
 
-/* Convertido do tema original "Github.txt" para o formato Stylus/UserCSS
-   com escopo global (sem restrição de domínio): aplica em TODOS os sites. */
-/* ===== FONTE PERSONALIZADA ===== */
+/* =====================================================================
+   Lunys Themes // Temas públicos — Github
+   Base convertida de Themes-websites/Github.txt para UserCSS global
+   (sem restrição de domínio: aplica em TODOS os sites) e melhorada com
+   variáveis de background, overlay, destaque e fonte + UI em vidro.
+   ===================================================================== */
+
 :root {
-    --custom-font: "Comic Sans MS"; /* troque aqui pela fonte que quiser */
+	color-scheme: dark;
+	--custom-font: /*[[font]]*/, "Segoe UI", Arial, sans-serif;
+	--custom-bg: url("/*[[bg]]*/");
+	--custom-overlay: /*[[overlay]]*/;
+	--custom-accent: /*[[accent]]*/;
+	--surface: rgba(8, 8, 10, .62);
+	--line: rgba(255, 255, 255, .16);
 }
-
-* {
-    font-family: var(--custom-font), Arial, sans-serif !important;
-}
-
 
 /* ===== FUNDO ===== */
-
-/* Remove fundo padrão */
 html, body {
-    margin: 0 !important;
-    padding: 0 !important;
-    background: #000 !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	min-height: 100%;
+	background: #050506 !important;
 }
-
-/* Fundo */
 html::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -2;
-    background: url("https://raw.githubusercontent.com/l3shzn/background-files/refs/heads/main/Videos/Waiting%20Under%20the%20Rain.webp") center center / cover no-repeat !important;
+	content: "";
+	position: fixed;
+	inset: -16px;
+	z-index: -2;
+	pointer-events: none;
+	background: #050506 var(--custom-bg) center center / cover no-repeat !important;
+	filter: brightness(1.05) saturate(1.05);
 }
-
-/* Camada escura */
 html::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.20);
-    z-index: -1;
+	content: "";
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	background: var(--custom-overlay) !important;
 }
 
-/* Remove fundos brancos */
-body, #root, #app, main, div, section, header, nav {
-    background: transparent !important;
+/* ===== FONTE ===== */
+body, body * {
+	font-family: var(--custom-font) !important;
+}
+body {
+	color: #f4f6f8;
 }
 
-/* Texto branco */
-* {
-    color: #ffffff !important;
-    border-color: #333 !important;
+/* ===== PAINÉIS TRANSPARENTES ===== */
+body, #root, #app, main, div, section, header, nav, aside, article {
+	background-color: transparent !important;
 }
+::selection {
+	background: var(--custom-accent) !important;
+	color: #050506 !important;
+}
+a { color: color-mix(in srgb, var(--custom-accent) 72%, white) !important; }
+a:hover { color: var(--custom-accent) !important; }
 
-/* Inputs */
+/* ===== INPUTS / BOTÕES EM VIDRO ===== */
 input, textarea, select {
-    background: rgba(0,0,0,0.8) !important;
-    color: #fff !important;
-    border: 1px solid #444 !important;
+	background: var(--surface) !important;
+	color: #fff !important;
+	border: 1px solid var(--line) !important;
+	border-radius: 8px !important;
+	-webkit-backdrop-filter: blur(10px);
+	backdrop-filter: blur(10px);
+}
+input:focus, textarea:focus, select:focus {
+	outline: none !important;
+	border-color: var(--custom-accent) !important;
+	box-shadow: 0 0 0 2px color-mix(in srgb, var(--custom-accent) 35%, transparent) !important;
+}
+button, [role="button"] {
+	background: rgba(8, 8, 10, .72) !important;
+	color: #fff !important;
+	border: 1px solid var(--line) !important;
+	border-radius: 8px !important;
+	transition: background .14s ease, border-color .14s ease, color .14s ease;
+}
+button:hover, [role="button"]:hover {
+	background: color-mix(in srgb, var(--custom-accent) 24%, #0a0a0c) !important;
+	border-color: var(--custom-accent) !important;
+}
+button:focus-visible, a:focus-visible, input:focus-visible {
+	outline: 2px solid var(--custom-accent) !important;
+	outline-offset: 2px;
 }
 
-/* Botões */
-button {
-    background: rgba(0,0,0,0.8) !important;
-    color: #fff !important;
-    border: 1px solid #555 !important;
+/* ===== DETALHES ===== */
+code, pre {
+	background: rgba(5, 5, 6, .62) !important;
+	border-radius: 6px;
 }
-
-button:hover {
-    background: rgba(255,255,255,0.1) !important;
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb {
+	background: color-mix(in srgb, var(--custom-accent) 55%, #2a2a2e) !important;
+	border-radius: 99px;
 }
+img, video, canvas { max-width: 100%; }

@@ -3,6 +3,8 @@ import { normalizeHost, siteHostForItem, hostFromStyle, siteIconEl } from './lib
 
 const KEY = 'styles';
 const SETTINGS_KEY = 'settings';
+const PUBLIC_LIKES_KEY = 'publicLikes';
+const XIBATA_THEME_ID = 'site-theme:discord-xibata';
 const $ = (s) => document.querySelector(s);
 
 const FONTS = [
@@ -27,11 +29,13 @@ const state = {
   settings: { font: 'default' },
   storeKind: 'all',
   storeQuery: '',
+  publicLikes: [],
 };
 
 const VIEW_META = {
   styles: ['Estilos', 'Ative, edite e gerencie seus temas por site.'],
-  store: ['Loja', 'Catálogo gratuito: Temas para todos os sites + wallpapers, skins e 24 cursores VThemes com prévia própria (aplicáveis em todos os sites).'],
+  store: ['Loja', 'Catálogo gratuito: Temas públicos (CSS global), wallpapers, skins e 24 cursores VThemes com prévia própria.'],
+  publicos: ['Temas públicos', 'Temas do repositório como posts da comunidade: autor, descrição, tags, curtidas e download do .user.css.'],
   editor: ['Editor', 'Escreva UserCSS com variáveis, salve e teste no site.'],
   font: ['Fonte', 'Escolha a fonte aplicada pela extensão em todos os sites.'],
   backup: ['Backup & dados', 'Exporte, importe ou restaure seus estilos.'],
@@ -118,6 +122,7 @@ function setView(view, params = new URLSearchParams()) {
     openEditor(null, '');
   }
   if (view === 'font') renderFont();
+  if (view === 'publicos') renderPublic();
 }
 
 /* ---------- estilos ---------- */
@@ -345,21 +350,35 @@ function renderFont() {
 
 const KIND_CHIPS = [
   ['all', 'Tudo'],
-  ['site-theme', 'Temas'],
+  ['site-theme', 'Temas públicos'],
   ['wallpaper', 'Wallpapers'],
   ['live-wallpaper', 'Rotativos'],
   ['discord-skin', 'Skins Discord'],
   ['cursor', 'Cursores'],
 ];
 
-// Instala um Tema do catálogo (UserCSS global, sem @-moz-document): passa a
-// valer em todos os sites. Reinstalar/ativar atualiza o código convertido.
+// Envolve o UserCSS global do Discord do xibata em domain("discord.com") para
+// a extensão não pintar o wallpaper do Discord em todos os sites. Os demais
+// Temas públicos continuam globais (como o arquivo .user.css do catálogo).
+function scopeThemeCode(item) {
+  const src = String(item?.code || '');
+  if (item?.id !== XIBATA_THEME_ID) return src;
+  const m = /^([\s\S]*?==\/UserStyle==\s*\*\/)/.exec(src);
+  const meta = m ? m[1] : '';
+  const body = m ? src.slice(m[0].length) : src;
+  if (/@-moz-document/i.test(body)) return src;
+  return `${meta}\n\n@-moz-document domain("discord.com") {\n${body}\n}\n`;
+}
+
+// Instala um Tema público do catálogo. Reinstalar/ativar atualiza o código.
 async function installCatalogTheme(item) {
   if (!item || item.kind !== 'site-theme' || !item.code) return;
   const sourceId = 'tema:' + item.id;
+  const code = scopeThemeCode(item);
+  const scoped = item.id === XIBATA_THEME_ID;
   const existing = state.styles.find((s) => s.sourceId === sourceId);
   if (existing) {
-    existing.code = item.code;
+    existing.code = code;
     existing.name = item.name;
     existing.enabled = true;
     existing.updatedAt = Date.now();
@@ -368,7 +387,7 @@ async function installCatalogTheme(item) {
       id: uid(),
       name: item.name,
       category: 'site',
-      code: item.code,
+      code,
       sourceId,
       sourceUrl: item.sourceUrl,
       host: '',
@@ -381,7 +400,10 @@ async function installCatalogTheme(item) {
   await persist();
   renderStyles();
   renderStore();
-  toast(`Tema instalado: ${item.name} — vale em todos os sites.`);
+  renderPublic();
+  toast(scoped
+    ? `Tema instalado: ${item.name} — aplicado no discord.com.`
+    : `Tema instalado: ${item.name} — vale em todos os sites.`);
 }
 
 function cursorUri(item) {
@@ -492,7 +514,7 @@ function renderStore() {
       actions = [h('a', { class: 'btn small ghost', href: item.sourceUrl, target: '_blank', rel: 'noopener' }, 'Ver no VThemes')];
     }
 
-    const metaBits = [item.kindLabel, item.global ? 'todos os sites' : item.section, ...(item.tags || []).slice(0, 2)];
+    const metaBits = [item.kindLabel, item.id === XIBATA_THEME_ID ? 'discord.com' : item.global ? 'todos os sites' : item.section, ...(item.tags || []).slice(0, 2)];
     const uri = isCursor ? cursorUri(item) : '';
     const thumb = h('div', { class: 'theme-thumb' + (isCursor ? ' cursor-thumb' : ''), style: `--c1:${item.accents?.[0] || '#d4ff3f'};--c2:${item.accents?.[1] || '#39f0ff'}` },
       uri ? h('img', { class: 'cursor-prev' + (item.tag === 'animated' ? ' is-animated' : ''), src: uri, alt: '', draggable: 'false' }) : null,
@@ -505,6 +527,90 @@ function renderStore() {
         h('div', { class: 'theme-actions' }, actions))));
   }
   grid.append(frag);
+}
+
+/* ---------- Temas públicos (feed de posts) ---------- */
+
+function formatPostDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso + 'T12:00:00');
+  if (Number.isNaN(d.getTime())) return iso;
+  try {
+    return d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }).replace('.', '');
+  } catch { return iso; }
+}
+
+function persistPublicLikes() {
+  chrome.storage.local.set({ [PUBLIC_LIKES_KEY]: state.publicLikes }).catch(() => {});
+}
+
+function togglePublicLike(id) {
+  const i = state.publicLikes.indexOf(id);
+  if (i >= 0) state.publicLikes.splice(i, 1);
+  else state.publicLikes.push(id);
+  persistPublicLikes();
+  renderPublic();
+}
+
+function renderPublic() {
+  const grid = $('#publicGrid');
+  if (!grid) return;
+  const catalog = state.catalog;
+  if (!catalog) { grid.innerHTML = '<div class="empty-state">Carregando catálogo…</div>'; return; }
+  const items = (catalog.items || [])
+    .filter((i) => i.kind === 'site-theme')
+    .sort((a, b) => String(b.postedAt || '').localeCompare(String(a.postedAt || '')) || (Number(b.likes) || 0) - (Number(a.likes) || 0));
+  grid.innerHTML = '';
+  if (!items.length) {
+    grid.append(h('div', { class: 'empty-state' }, 'Nenhum tema público no catálogo.'));
+    return;
+  }
+  for (const item of items) {
+    const c1 = item.accents?.[0] || '#487572';
+    const c2 = item.accents?.[1] || '#d4ff3f';
+    const liked = state.publicLikes.includes(item.id);
+    const likeCount = (Number(item.likes) || 0) + (liked ? 1 : 0);
+    const installed = state.styles.some((s) => s.sourceId === 'tema:' + item.id);
+    const scoped = item.id === XIBATA_THEME_ID;
+    const badge = item.badge
+      ? h('span', { class: 'post-badge' + (item.badge === 'Padrão' ? ' is-default' : item.badge === 'Verificado' ? ' is-verified' : '') }, item.badge)
+      : null;
+    const avatar = h('span', { class: 'post-avatar', style: `background:linear-gradient(135deg,${c1},${c2})` },
+      h('b', {}, String(item.postedBy || item.author || 'L').trim().charAt(0).toUpperCase() || 'L'));
+    const head = h('header', { class: 'post-head' },
+      avatar,
+      h('div', { class: 'post-who' },
+        h('b', {}, item.postedBy || item.author || 'Lunys Themes'),
+        h('span', {}, [item.handle, formatPostDate(item.postedAt)].filter(Boolean).join(' · ') || 'comunidade')),
+      badge);
+    const cover = h('div', { class: 'post-cover', style: `--c1:${c1};--c2:${c2}` },
+      h('span', { class: 'post-cover-kicker' }, '// tema público · user.css'),
+      h('strong', {}, item.name),
+      h('em', {}, item.description || ''));
+    const tags = h('div', { class: 'post-tags' }, (item.tags || []).slice(0, 5).map((t) => h('span', {}, '#' + String(t).replace(/\s+/g, ''))));
+    const desc = h('p', { class: 'post-desc' }, item.description || '');
+    const actions = h('div', { class: 'post-actions' },
+      h('button', {
+        class: 'btn small primary',
+        title: scoped ? 'Instalar no discord.com' : 'Instalar como CSS global em todos os sites',
+        onclick: () => installCatalogTheme(item),
+      }, installed ? 'Reinstalar' : scoped ? 'Instalar no Discord' : 'Instalar'),
+      h('button', {
+        class: 'btn small ghost',
+        title: 'Baixar o arquivo UserCSS',
+        onclick: () => download(`${item.slug || 'tema'}.user.css`, item.code || '', 'text/css;charset=utf-8'),
+      }, 'Baixar .user.css'),
+      h('button', {
+        class: 'btn small post-like' + (liked ? ' on' : ''),
+        'aria-pressed': liked ? 'true' : 'false',
+        title: liked ? 'Remover curtida' : 'Curtir este tema',
+        onclick: () => togglePublicLike(item.id),
+      }, liked ? '♥ Curtido' : '♡ Curtir'));
+    const foot = h('footer', { class: 'post-foot' },
+      h('span', { class: 'post-stats' }, `♥ ${likeCount} · ↓ ${Number(item.installs) || 0} instalações · v${item.version || '1.0'}`),
+      actions);
+    grid.append(h('article', { class: 'post-card', 'data-post-id': item.postId || item.id, style: `--c1:${c1};--c2:${c2}` }, head, cover, tags, desc, foot));
+  }
 }
 
 /* ---------- backup / dados ---------- */
@@ -595,8 +701,9 @@ async function importBackupFile(file) {
 /* ---------- init ---------- */
 
 async function init() {
-  const data = await chrome.storage.local.get([KEY, SETTINGS_KEY]);
+  const data = await chrome.storage.local.get([KEY, SETTINGS_KEY, PUBLIC_LIKES_KEY]);
   state.styles = Array.isArray(data[KEY]) ? data[KEY] : [];
+  state.publicLikes = Array.isArray(data[PUBLIC_LIKES_KEY]) ? data[PUBLIC_LIKES_KEY] : [];
   state.settings = { font: 'default', ...(data[SETTINGS_KEY] && typeof data[SETTINGS_KEY] === 'object' ? data[SETTINGS_KEY] : {}) };
   if (!FONTS.some(([id]) => id === state.settings.font)) state.settings.font = 'default';
   $('#styleCount').textContent = `${state.styles.length} estilo${state.styles.length === 1 ? '' : 's'}`;
@@ -681,6 +788,7 @@ async function init() {
   setView(view, params);
   renderStyles();
   renderStore();
+  renderPublic();
   renderFont();
   const addUrl = params.get('add');
   if (addUrl) {

@@ -43,10 +43,11 @@ const wallpaperUrl = (rel) => new URL('../Backgrounds/' + rel.split('/').map(enc
    ===================================================================== */
 
 // Temas sem banner: cada um usa um swatch de cores que combina com o asset local.
-// Os 15 Temas de Themes-websites/ (convertidos para UserCSS global em
-// catalog/themes/*.user.css) têm siteThemeId e valem para todos os sites.
+// Os 16 Temas públicos de catalog/themes/*.user.css (UserCSS global, como no
+// Stylus) têm siteThemeId e valem para todos os sites. O padrão "Sailing
+// Dreams" aponta para o CSS do Discord do xibata.
 const THEME_PRESETS = [
-  { id: 'sailing-dreams', name: 'Sailing Dreams (Padrão)', asset: 'Videos/Sailing Through Starlit Dreams.webp', swatch: ['#071a2f', '#2f7fd1', '#f3d58c'] },
+  { id: 'sailing-dreams', name: 'Sailing Dreams (Padrão)', siteThemeId: 'site-theme:discord-xibata', asset: 'Videos/Sailing Through Starlit Dreams.webp', swatch: ['#071a2f', '#2f7fd1', '#f3d58c'] },
   { id: 'chatgpt', name: 'ChatGPT', siteThemeId: 'site-theme:chatgpt', asset: 'Videos/Love You.webp', swatch: ['#07231c', '#10a37f', '#8be9c4'] },
   { id: 'deepseek', name: 'DeepSeek', siteThemeId: 'site-theme:deepseek', asset: 'Videos/Finding Warmth in Silence.webp', swatch: ['#091a3a', '#2563eb', '#93c5fd'] },
   { id: 'discord', name: 'Discord', siteThemeId: 'site-theme:discord', asset: 'Videos/Jinx_and_Silco_Arcane.webp', swatch: ['#1e1f22', '#5865f2', '#a855f7'] },
@@ -117,8 +118,8 @@ const DEFAULT_THEME_CONFIG = {
   overlay: { enabled: true, color: '#000000', opacity: 45 },
   blur: 'none',
   brightness: 'enhanced',
-  popupColor: '#000000',
-  popupOpacity: 70,
+  popupColor: '#1e1e1e',
+  popupOpacity: 80,
   themeColor: '#487572',
   discordIcon: 'default',
   customIcon: 'https://i.imgur.com/example.jpg',
@@ -224,6 +225,7 @@ function probeCustomBackground(url) {
     bgProbe.pending = false;
     applyWallpaperLayer();
     updateBgHint();
+    if (typeof composePage === 'function') composePage();
   };
   img.onerror = () => {
     if (bgProbe.url !== url) return;
@@ -231,6 +233,7 @@ function probeCustomBackground(url) {
     bgProbe.pending = false;
     applyWallpaperLayer();
     updateBgHint();
+    if (typeof composePage === 'function') composePage();
   };
   img.src = url;
 }
@@ -340,12 +343,16 @@ function siteIconDomElement(host) {
 
 function themeHostFor(item) {
   if (!item || item.kind !== 'site-theme') return '';
-  for (const raw of item.domains || []) {
-    const d = String(raw || '').trim().toLowerCase()
+  const candidates = [...(item.domains || []), ...(item.originalScope || [])];
+  for (const raw of candidates) {
+    const src = String(raw || '');
+    const m = /(?:domain|url-prefix|url)\(\s*["']?([^"')]+)/i.exec(src) || /([a-z0-9-]+(?:\.[a-z0-9-]+)+)/i.exec(src);
+    const d = String(m ? m[1] : src).trim().toLowerCase()
       .replace(/^\*\./, '').replace(/^[a-z][a-z0-9+.-]*:\/\//, '')
       .replace(/^www\./, '').replace(/[/:?#].*$/, '');
-    if (/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(d)) return d;
+    if (/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(d) && !/github\.io$/.test(d)) return d;
   }
+  if (item.slug === 'discord-xibata') return 'discord.com';
   return '';
 }
 
@@ -426,6 +433,7 @@ const state = {
   customCursors: {},
   appearance: { accent: 'acid', reduceMotion: false, layout: 'deck' },
   favorites: { sites: [], themes: [] },
+  publicLikes: [],
   customSites: [],
   focus: null,
   panel: 'loja',
@@ -515,8 +523,9 @@ function saveState() {
 }
 
 function loadState() {
+  let raw = null;
   try {
-    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY) || 'null');
+    raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY) || 'null');
     if (raw) Object.assign(state, raw, { catalog: state.catalog });
   } catch {}
   state.appearance = { accent: 'acid', reduceMotion: false, layout: 'deck', ...(state.appearance || {}) };
@@ -525,6 +534,7 @@ function loadState() {
   state.favorites = { sites: [], themes: [], ...(state.favorites || {}) };
   if (!Array.isArray(state.favorites.sites)) state.favorites.sites = [];
   if (!Array.isArray(state.favorites.themes)) state.favorites.themes = [];
+  if (!Array.isArray(state.publicLikes)) state.publicLikes = [];
   state.customSites = (Array.isArray(state.customSites) ? state.customSites : [])
     .filter((s) => s && typeof s.host === 'string' && s.host.includes('.'))
     .map((s, i) => {
@@ -546,6 +556,16 @@ function loadState() {
     const oldBlur = String(Number(oldWallpaper.blur) || 0);
     if (BLUR_OPTIONS.some(([id]) => id === oldBlur)) migrated.blur = oldBlur;
     state.themeConfig = migrated;
+  }
+  // Padrão antigo (pop-up #000000 a 70%) migra para o padrão do Discord do xibata (#1e1e1e a 80%).
+  if (state.themeConfig && typeof state.themeConfig === 'object') {
+    const legacyPopup = String(state.themeConfig.popupColor || '').toLowerCase() === '#000000'
+      && Number(state.themeConfig.popupOpacity) === 70;
+    const customPopup = raw?.themeConfig?.popupColor !== undefined && raw.themeConfig.popupColor !== '#000000';
+    if (legacyPopup || (!customPopup && !raw?.themeConfig)) {
+      state.themeConfig.popupColor = '#1e1e1e';
+      state.themeConfig.popupOpacity = 80;
+    }
   }
   state.themeConfig = normalizeThemeConfig(state.themeConfig);
   state.wallpaper = {
@@ -1314,6 +1334,85 @@ function parseInputUrl(raw) {
    Aplicação de tema no iframe
    ===================================================================== */
 
+/* ---------- Discord do xibata: CSS padrão mapeado pelos Ajustes ---------- */
+
+const XIBATA_THEME_ID = 'site-theme:discord-xibata';
+const XIBATA_DEFAULT_BG = 'https://raw.githubusercontent.com/leeszo/Stylus-Themes-Websites/main/Backgrounds/Videos/Sailing%20Through%20Starlit%20Dreams.webp';
+const XIBATA_DEFAULT_ICON = 'https://i.imgur.com/Xyd0svE.png';
+const XIBATA_ICON_URLS = {
+  default: XIBATA_DEFAULT_ICON,
+  sakura: 'https://i.imgur.com/FcgzZ4Z.png',
+  wham: 'https://i.imgur.com/C0r1hTL.png',
+  fuming: 'https://i.imgur.com/OmiWDzy.png',
+  holo: 'https://i.imgur.com/PcnaSTQ.png',
+  sunset: 'https://i.imgur.com/2PVWG77.png',
+  galactic: 'https://i.imgur.com/OATcKyt.png',
+  pastel: 'https://i.imgur.com/uNyNp0v.png',
+  uwu: 'https://i.imgur.com/TAZX1mo.png',
+  prismatic: 'https://i.imgur.com/V65Erca.png',
+  d64: 'https://i.imgur.com/6zjlbQu.png',
+  wonderhoy: 'https://i.imgur.com/SuNQymM.png',
+};
+const XIBATA_FONT_NAMES = {
+  default: 'gg sans',
+  arialblack: 'Arial Black',
+  consolas: 'Consolas',
+  candara: 'Candara',
+  cambria: 'Cambria',
+  rockwell: 'Rockwell',
+  century: 'Century Gothic',
+  couriernew: 'Courier New',
+  arial: 'Arial',
+  comicsansms: 'Comic Sans MS',
+};
+const XIBATA_TOP_BAR_CSS = [
+  ':root { --custom-app-top-bar-height: 0 !important; }',
+  'div[class^="base_"] > div[class^="bar_"] { display: none !important; }',
+  'nav[aria-label="Servers sidebar"] { top: 5px !important; }',
+  '.yt-head, .gh-head, .pin-head, .wa-top, .wa-head, .tt-head, .tg-head, .d-header { display: none !important; }',
+].join('\n');
+
+function xibataBrightnessFilter(id) {
+  switch (id) {
+    case 'normal': return 'filter: brightness(100%);';
+    case 'vivid': return 'filter: brightness(116%) saturate(1.28) contrast(1.08);';
+    case 'soft': return 'filter: brightness(86%) saturate(.9);';
+    case 'enhanced':
+    default: return 'filter: brightness(110%) saturate(1.06) contrast(1.04);';
+  }
+}
+
+function hexWithAlpha(hex, opacityPct) {
+  const h = normalizeHex(hex, '#000000').slice(1);
+  const a = Math.round(Math.max(0, Math.min(100, Number(opacityPct) || 0)) * 2.55).toString(16).padStart(2, '0');
+  return '#' + h + a;
+}
+
+function xibataThemeValues(cfg = state.themeConfig) {
+  const customBg = cfg.useCustomBackground && safeImageUrl(cfg.customBackground) && bgProbe.ok ? cfg.customBackground : '';
+  // No app, o background padrão usa o asset local do palco (funciona offline e no .exe).
+  const defaultBg = themePreset('sailing-dreams').asset ? wallpaperUrl(themePreset('sailing-dreams').asset) : XIBATA_DEFAULT_BG;
+  const customIcon = safeImageUrl(cfg.customIcon);
+  const iconUrl = cfg.discordIcon === 'custom'
+    ? (customIcon || XIBATA_DEFAULT_ICON)
+    : (XIBATA_ICON_URLS[cfg.discordIcon] || XIBATA_DEFAULT_ICON);
+  const blur = blurPx(cfg.blur);
+  const accent = normalizeHex(cfg.themeColor, '#487572');
+  return {
+    bg: customBg || defaultBg,
+    'bg-custom': customBg || cfg.customBackground,
+    'bg-overlay': cfg.overlay.enabled ? hexWithAlpha(cfg.overlay.color, cfg.overlay.opacity) : '#00000000',
+    'bg-blur': blur > 0 ? `backdrop-filter: blur(${blur}px); -webkit-backdrop-filter: blur(${blur}px);` : '',
+    'bg-bright': xibataBrightnessFilter(cfg.brightness),
+    popupcolor: popupColorRgba(cfg),
+    themecolor: accent,
+    icon: iconUrl,
+    'icon-custom': customIcon || cfg.customIcon,
+    'top-bar': cfg.hideTopBar ? XIBATA_TOP_BAR_CSS : '',
+    font: XIBATA_FONT_NAMES[cfg.font] || 'gg sans',
+  };
+}
+
 function currentThemeForUrl(href) {
   const preset = themePreset(state.themeConfig.theme);
   const id = preset?.siteThemeId;
@@ -1321,9 +1420,10 @@ function currentThemeForUrl(href) {
   const item = (state.catalog.items || []).find((i) => i.id === id && i.kind === 'site-theme');
   if (!item || !item.code || typeof compileForUrl !== 'function') return null;
   const url = href || (state.url && state.url !== NEWTAB ? state.url : 'https://exemplo.com/');
-  const res = compileForUrl(item.code, url, {});
+  const values = item.id === XIBATA_THEME_ID ? xibataThemeValues(state.themeConfig) : {};
+  const res = compileForUrl(item.code, url, values);
   if (!res.matched || !String(res.css || '').trim()) return null;
-  // Os Temas foram convertidos para UserCSS global (sem @-moz-document): valem para todos os sites.
+  // Os Temas públicos são UserCSS global (como o Stylus): valem para todos os sites.
   return { item, css: res.css };
 }
 
@@ -1467,7 +1567,7 @@ function applyWallpaperLayer() {
 
 const KIND_CHIPS = [
   ['all', 'Tudo'],
-  ['site-theme', 'Temas'],
+  ['site-theme', 'Temas públicos'],
   ['wallpaper', 'Wallpapers'],
   ['live-wallpaper', 'Rotativos'],
   ['discord-skin', 'Skins Discord'],
@@ -1476,7 +1576,7 @@ const KIND_CHIPS = [
 
 const SECTION_CHIPS = [
   ['all', 'Todas as seções'],
-  ['temas', 'Temas'],
+  ['temas', 'Temas públicos'],
   ['principais', 'Principais'],
   ['loja', 'Loja'],
   ['rotativos', 'Rotativos'],
@@ -1535,7 +1635,7 @@ function clearFocus() {
 
 const STORE_KIND_ORDER = ['site-theme', 'wallpaper', 'live-wallpaper', 'discord-skin', 'cursor'];
 const STORE_KIND_LABEL = {
-  'site-theme': 'Temas',
+  'site-theme': 'Temas públicos',
   'wallpaper': 'Wallpapers',
   'live-wallpaper': 'Rotativos',
   'discord-skin': 'Skins Discord',
@@ -1671,6 +1771,126 @@ function renderStorePanel() {
     }
   }
   list.append(frag);
+}
+
+/* ---------- aba Temas públicos (feed de posts da comunidade) ---------- */
+
+function formatPostDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso + 'T12:00:00');
+  if (Number.isNaN(d.getTime())) return iso;
+  try {
+    return d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }).replace('.', '');
+  } catch { return iso; }
+}
+
+function publicLiked(id) {
+  return (state.publicLikes || []).includes(id);
+}
+
+function togglePublicLike(id) {
+  state.publicLikes = Array.isArray(state.publicLikes) ? state.publicLikes : [];
+  const i = state.publicLikes.indexOf(id);
+  if (i >= 0) state.publicLikes.splice(i, 1);
+  else state.publicLikes.push(id);
+  saveState();
+  renderPublicPanel();
+}
+
+function publicPostCard(item) {
+  const [c1, c2] = item.accents || ['#487572', '#d4ff3f'];
+  const liked = publicLiked(item.id);
+  const card = document.createElement('article');
+  card.className = 'post-card';
+  card.dataset.postId = item.postId || item.id;
+  card.style.setProperty('--c1', c1);
+  card.style.setProperty('--c2', c2);
+
+  const head = document.createElement('header');
+  head.className = 'post-head';
+  const avatar = document.createElement('span');
+  avatar.className = 'post-avatar';
+  avatar.innerHTML = `<svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="pg-${esc(item.slug)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${esc(c1)}"/><stop offset="1" stop-color="${esc(c2)}"/></linearGradient></defs><circle cx="20" cy="20" r="20" fill="url(#pg-${esc(item.slug)})"/></svg><b>${esc((item.postedBy || item.author || 'L').trim().slice(0, 1).toUpperCase())}</b>`;
+  const who = document.createElement('div');
+  who.className = 'post-who';
+  const author = document.createElement('b');
+  author.textContent = item.postedBy || item.author || 'Lunys Themes';
+  const sub = document.createElement('span');
+  sub.textContent = [item.handle, formatPostDate(item.postedAt)].filter(Boolean).join(' · ') || 'comunidade';
+  who.append(author, sub);
+  head.append(avatar, who);
+  if (item.badge) {
+    const badge = document.createElement('span');
+    badge.className = 'post-badge' + (item.badge === 'Padrão' ? ' is-default' : item.badge === 'Verificado' ? ' is-verified' : '');
+    badge.textContent = item.badge;
+    head.append(badge);
+  }
+
+  const cover = document.createElement('button');
+  cover.type = 'button';
+  cover.className = 'post-cover';
+  cover.title = 'Ver detalhes do tema';
+  cover.innerHTML = `<span class="post-cover-kicker">// tema público · user.css</span><strong>${esc(item.name)}</strong><em>${esc(item.description || '')}</em>`;
+  cover.addEventListener('click', () => openDetail(item));
+
+  const tags = document.createElement('div');
+  tags.className = 'post-tags';
+  for (const t of (item.tags || []).slice(0, 5)) {
+    const s = document.createElement('span');
+    s.textContent = '#' + String(t).replace(/\s+/g, '');
+    tags.append(s);
+  }
+
+  const desc = document.createElement('p');
+  desc.className = 'post-desc';
+  desc.textContent = item.description || '';
+
+  const foot = document.createElement('footer');
+  foot.className = 'post-foot';
+  const stats = document.createElement('span');
+  stats.className = 'post-stats';
+  const likeCount = (Number(item.likes) || 0) + (liked ? 1 : 0);
+  stats.textContent = `♥ ${likeCount} · ↓ ${Number(item.installs) || 0} instalações`;
+
+  const actions = document.createElement('div');
+  actions.className = 'post-actions';
+  const apply = document.createElement('button');
+  apply.type = 'button';
+  apply.className = 'btn small primary';
+  apply.textContent = 'Aplicar em todos os sites';
+  apply.title = 'Usar este tema no simulador (vale em todos os sites)';
+  apply.addEventListener('click', () => applyCatalogItem(item));
+  const dl = document.createElement('button');
+  dl.type = 'button';
+  dl.className = 'btn small ghost';
+  dl.textContent = 'Baixar .user.css';
+  dl.title = 'Baixar o arquivo UserCSS';
+  dl.addEventListener('click', () => downloadFile(`${item.slug || 'tema'}.user.css`, item.code || ''));
+  const like = document.createElement('button');
+  like.type = 'button';
+  like.className = 'btn small post-like' + (liked ? ' on' : '');
+  like.setAttribute('aria-pressed', liked ? 'true' : 'false');
+  like.textContent = liked ? '♥ Curtido' : '♡ Curtir';
+  like.title = liked ? 'Remover curtida' : 'Curtir este tema';
+  like.addEventListener('click', () => togglePublicLike(item.id));
+  actions.append(apply, dl, like);
+  foot.append(stats, actions);
+  card.append(head, cover, tags, foot);
+  return card;
+}
+
+function renderPublicPanel() {
+  const feed = $('#publicFeed');
+  if (!feed || !state.catalog) return;
+  const items = (state.catalog.items || [])
+    .filter((i) => i.kind === 'site-theme')
+    .sort((a, b) => String(b.postedAt || '').localeCompare(String(a.postedAt || '')) || (Number(b.likes) || 0) - (Number(a.likes) || 0));
+  feed.innerHTML = '';
+  if (!items.length) {
+    feed.innerHTML = '<div class="fav-empty">Nenhum tema público no catálogo.</div>';
+    return;
+  }
+  for (const item of items) feed.append(publicPostCard(item));
 }
 
 function setCfgTab(tab) {
@@ -1996,9 +2216,9 @@ function populateSettings() {
     if (ovVal) ovVal.textContent = cfg.overlay.opacity + '%';
     if (!ovColor.dataset.bound) {
       ovColor.dataset.bound = '1';
-      ovColor.addEventListener('input', () => { state.themeConfig.overlay.color = normalizeHex(ovColor.value, state.themeConfig.overlay.color); saveState(); applyWallpaperLayer(); });
-      ovRange.addEventListener('input', () => { state.themeConfig.overlay.opacity = Number(ovRange.value); const v = $('#cfgOverlayVal'); if (v) v.textContent = ovRange.value + '%'; saveState(); applyWallpaperLayer(); });
-      ovOn.addEventListener('change', () => { state.themeConfig.overlay.enabled = ovOn.checked; saveState(); applyWallpaperLayer(); });
+      ovColor.addEventListener('input', () => { state.themeConfig.overlay.color = normalizeHex(ovColor.value, state.themeConfig.overlay.color); saveState(); applyWallpaperLayer(); composePage(); });
+      ovRange.addEventListener('input', () => { state.themeConfig.overlay.opacity = Number(ovRange.value); const v = $('#cfgOverlayVal'); if (v) v.textContent = ovRange.value + '%'; saveState(); applyWallpaperLayer(); composePage(); });
+      ovOn.addEventListener('change', () => { state.themeConfig.overlay.enabled = ovOn.checked; saveState(); applyWallpaperLayer(); composePage(); });
     }
   }
 
@@ -2007,7 +2227,7 @@ function populateSettings() {
     blurSel.value = cfg.blur;
     if (!blurSel.dataset.bound) {
       blurSel.dataset.bound = '1';
-      blurSel.addEventListener('change', () => { state.themeConfig.blur = blurSel.value; saveState(); applyWallpaperLayer(); updateSummary(currentThemeForUrl(state.url), parseInputUrl(state.url), ''); });
+      blurSel.addEventListener('change', () => { state.themeConfig.blur = blurSel.value; saveState(); applyWallpaperLayer(); composePage(); updateSummary(currentThemeForUrl(state.url), parseInputUrl(state.url), ''); });
     }
   }
 
@@ -2016,7 +2236,7 @@ function populateSettings() {
     brightSel.value = cfg.brightness;
     if (!brightSel.dataset.bound) {
       brightSel.dataset.bound = '1';
-      brightSel.addEventListener('change', () => { state.themeConfig.brightness = brightSel.value; saveState(); applyWallpaperLayer(); updateSummary(currentThemeForUrl(state.url), parseInputUrl(state.url), ''); });
+      brightSel.addEventListener('change', () => { state.themeConfig.brightness = brightSel.value; saveState(); applyWallpaperLayer(); composePage(); updateSummary(currentThemeForUrl(state.url), parseInputUrl(state.url), ''); });
     }
   }
 
@@ -2221,6 +2441,7 @@ function renderAll() {
   renderTabs();
   populateSettings();
   renderStorePanel();
+  renderPublicPanel();
   renderFavPanel();
   setPanel(state.panel || 'loja', { save: false });
 }
@@ -2228,7 +2449,7 @@ function renderAll() {
 /* ---------- modal de detalhe do tema ---------- */
 
 const KIND_DESC = {
-  'site-theme': 'Tema convertido dos arquivos de Themes-websites/ para UserCSS global (como o Stylus): sem @-moz-document, aplica em todos os sites.',
+  'site-theme': 'Tema público: UserCSS global (como o Stylus), sem restrição de domínio — aplica em todos os sites. Baixe o .user.css ou aplique no simulador.',
   'wallpaper': 'Wallpaper do catálogo VThemes. A prévia no simulador é abstrata (gradiente + asset local do repo); o arquivo original fica na página do VThemes.',
   'live-wallpaper': 'Wallpaper rotativo com interação do VThemes. O simulador ativa o modo parallax/zoom como prévia abstrata; o original fica na página do VThemes.',
   'discord-skin': 'Skin de Discord do catálogo VThemes. O simulador aplica uma prévia abstrata com as cores do pack na página do Discord; o original fica na página do VThemes.',
@@ -2273,6 +2494,21 @@ function openDetail(item) {
     const s = document.createElement('span'); s.textContent = t; tags.append(s);
   }
 
+  let postMeta = null;
+  if (item.kind === 'site-theme') {
+    postMeta = document.createElement('div');
+    postMeta.className = 'post-detail-meta';
+    const liked = publicLiked(item.id);
+    const bits = [
+      `Postado por ${item.postedBy || item.author || 'Lunys Themes'}`,
+      item.handle || '',
+      item.postedAt ? formatPostDate(item.postedAt) : '',
+      `♥ ${(Number(item.likes) || 0) + (liked ? 1 : 0)}`,
+      `↓ ${Number(item.installs) || 0} instalações`,
+    ].filter(Boolean);
+    postMeta.textContent = bits.join(' · ');
+  }
+
   const desc = document.createElement('p');
   desc.className = 'modal-desc';
   desc.textContent = item.description ? `${item.description} — ${KIND_DESC[item.kind] || ''}` : (KIND_DESC[item.kind] || '');
@@ -2296,6 +2532,15 @@ function openDetail(item) {
   });
   actions.append(saveBtn);
 
+  if (item.kind === 'site-theme' && item.code) {
+    const dl = document.createElement('button');
+    dl.className = 'btn ghost';
+    dl.textContent = 'Baixar .user.css';
+    dl.title = 'Baixar o arquivo UserCSS deste tema público';
+    dl.addEventListener('click', () => downloadFile(`${item.slug || 'tema'}.user.css`, item.code));
+    actions.append(dl);
+  }
+
   if (item.source !== 'repo') {
     const link = document.createElement('a');
     link.className = 'btn ghost';
@@ -2305,7 +2550,9 @@ function openDetail(item) {
     actions.append(link);
   }
 
-  body.append(hero, title, tags, desc, actions);
+  body.append(hero, title, tags);
+  if (postMeta) body.append(postMeta);
+  body.append(desc, actions);
 
   $('#detailModal').classList.remove('hidden');
 }
@@ -2321,14 +2568,15 @@ function closeDetail() {
 function setPanel(name, opts = {}) {
   state.panel = name;
   document.querySelectorAll('.panel-tabs button').forEach((x) => x.classList.toggle('active', x.dataset.panel === name));
-  for (const p of ['loja', 'ajustes', 'favoritos']) {
+  for (const p of ['loja', 'publicos', 'ajustes', 'favoritos']) {
     const el = $('#panel-' + p);
     if (el) el.classList.toggle('hidden', p !== name);
   }
   const meta = {
     loja: ['01', 'Loja', '// deck volt noir'],
-    favoritos: ['02', 'Favoritos', '// atalhos salvos'],
-    ajustes: ['03', 'Ajustes', '// aparência e simulação'],
+    publicos: ['02', 'Temas públicos', '// posts da comunidade'],
+    favoritos: ['03', 'Favoritos', '// atalhos salvos'],
+    ajustes: ['04', 'Ajustes', '// aparência e simulação'],
   }[name] || ['01', 'Loja', '// deck volt noir'];
   const idxEl = $('#panelIndex');
   if (idxEl) idxEl.textContent = meta[0];
@@ -2344,6 +2592,10 @@ function setPanel(name, opts = {}) {
 
 function panelMeta(name) {
   if (name === 'loja') return `${state.catalog?.items.length || 0} itens`;
+  if (name === 'publicos') {
+    const n = (state.catalog?.items || []).filter((i) => i.kind === 'site-theme').length;
+    return `${n} temas públicos`;
+  }
   if (name === 'favoritos') return `${state.favorites.sites.length + state.favorites.themes.length} salvos`;
   return 'local';
 }
@@ -2421,7 +2673,7 @@ function buildSuggestions(q) {
       const host = themeHostFor(i);
       out.push({
         kind: 'theme', label: i.name,
-        sub: `${i.kindLabel} · VThemes`,
+        sub: i.source === 'repo' ? `${i.kindLabel} · por ${i.postedBy || i.author || 'Lunys'}` : `${i.kindLabel} · VThemes`,
         icon: (i.name.trim()[0] || '?').toUpperCase(),
         host,
         c1: i.accents?.[0] || '#6366f1', c2: i.accents?.[1] || '#a855f7',
@@ -2661,7 +2913,7 @@ function renderFavPanel() {
     const ico = themeIconEl(item, 'fav-ico');
     const main = document.createElement('button'); main.className = 'fav-main'; main.type = 'button';
     const b = document.createElement('b'); b.textContent = item.name;
-    const sp = document.createElement('span'); sp.textContent = `${item.kindLabel} · VThemes`;
+    const sp = document.createElement('span'); sp.textContent = item.source === 'repo' ? `${item.kindLabel} · por ${item.postedBy || item.author || 'Lunys'}` : `${item.kindLabel} · VThemes`;
     main.append(b, sp);
     main.addEventListener('click', () => openDetail(item));
     const apply = document.createElement('button'); apply.className = 'icon-btn'; apply.textContent = '▶'; apply.title = 'Aplicar / simular';

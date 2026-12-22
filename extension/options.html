@@ -18,6 +18,7 @@
     <nav id="nav">
       <button data-view="styles" class="active">Estilos</button>
       <button data-view="store">Loja</button>
+      <button data-view="publicos">Temas públicos</button>
       <button data-view="editor">Editor</button>
       <button data-view="font">Fonte</button>
       <button data-view="backup">Backup &amp; dados</button>
@@ -55,7 +56,7 @@
       <div class="store-hero">
         <div>
           <h2>Tudo gratuito. Sem login, sem assinatura.</h2>
-          <p>Catálogo VThemes com Temas para todos os sites, wallpapers, skins e 24 cursores com prévia própria — os cursores podem ser aplicados direto em todos os sites.</p>
+          <p>Catálogo com os Temas públicos (CSS global do repositório), wallpapers, skins e 24 cursores VThemes com prévia própria. Os Temas públicos também aparecem como posts na aba Temas públicos.</p>
         </div>
         <a id="appLink" class="btn primary" href="https://leeszo.github.io/Stylus-Themes-Websites/app/" target="_blank" rel="noopener">Abrir app visual</a>
       </div>
@@ -64,6 +65,16 @@
         <input id="storeSearch" type="search" placeholder="Buscar tema, tag, seção…">
       </div>
       <div id="storeGrid" class="grid"></div>
+    </section>
+
+    <section id="view-publicos" class="view hidden">
+      <div class="store-hero">
+        <div>
+          <h2>Temas públicos da comunidade</h2>
+          <p>Os Temas do repositório como posts: autor, data, descrição, tags e curtidas. Instale no Discord do xibata (escopado para discord.com) ou aplique os CSS globais em todos os sites; baixe o <code>.user.css</code> ou curta para guardar.</p>
+        </div>
+      </div>
+      <div id="publicGrid" class="public-grid"></div>
     </section>
 
     <section id="view-editor" class="view hidden">
@@ -102,7 +113,7 @@
       <div class="font-layout">
         <div class="panel font-panel">
           <h2>Font</h2>
-          <p class="hint">Escolha a fonte aplicada pela extensão em todos os sites com estilos ativos. Default* mantém a fonte original de cada site.</p>
+          <p class="hint">Escolha a fonte aplicada pela extensão em todos os sites com estilos ativos. Default* mantém a fonte original de cada site (e o Discord do xibata usa gg sans como padrão).</p>
           <div id="fontGrid" class="font-grid" role="radiogroup" aria-label="Font"></div>
           <div id="fontSample" class="font-sample">Lunys Themes — o tema é seu.</div>
         </div>

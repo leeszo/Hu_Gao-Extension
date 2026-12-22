@@ -100,7 +100,7 @@ test('cursorCss gera regra com hotspot', () => {
   assert.match(css, /cursor: url\("data:image\/svg\+xml,abc"\) 4 6, auto !important;/);
 });
 
-test('catálogo contém os 58 itens VThemes + os 15 Temas globais de catalog/themes', async () => {
+test('catálogo contém os 58 itens VThemes + os 16 Temas públicos de catalog/themes', async () => {
   const catalog = JSON.parse(await readFile(path.join(root, 'catalog/store.json'), 'utf8'));
   const lines = (await readFile(path.join(root, 'catalog/sources/vsthemes.txt'), 'utf8'))
     .split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
@@ -108,7 +108,7 @@ test('catálogo contém os 58 itens VThemes + os 15 Temas globais de catalog/the
   assert.equal(urls.size, 58);
 
   const manifest = JSON.parse(await readFile(path.join(root, 'catalog/themes/manifest.json'), 'utf8'));
-  assert.equal(manifest.themes.length, 15);
+  assert.equal(manifest.themes.length, 16);
 
   const vsthemes = catalog.items.filter((i) => i.source === 'vsthemes');
   const siteThemes = catalog.items.filter((i) => i.kind === 'site-theme');
@@ -123,6 +123,10 @@ test('catálogo contém os 58 itens VThemes + os 15 Temas globais de catalog/the
     assert.equal(item.source, 'repo');
     assert.equal(item.installable, true);
     assert.equal(item.global, true);
+    assert.equal(item.kindLabel, 'Temas públicos');
+    assert.ok(item.postedBy && item.handle && /^\d{4}-\d{2}-\d{2}$/.test(item.postedAt), `metadados públicos ausentes: ${item.id}`);
+    assert.ok(Number.isFinite(item.likes) && Number.isFinite(item.installs), `métricas públicas ausentes: ${item.id}`);
+    assert.ok(item.postId.startsWith('post-') && item.badge && item.tags.length > 0, `post público incompleto: ${item.id}`);
     assert.deepEqual(item.domains, []);
     assert.doesNotMatch(item.code, /@-moz-document/i);
     const code = await readFile(path.join(root, 'catalog/themes', path.basename(item.sourceUrl)), 'utf8');
@@ -134,6 +138,55 @@ test('catálogo contém os 58 itens VThemes + os 15 Temas globais de catalog/the
     assert.equal(matchesUrl(item.code, 'https://outro-site.example/'), true);
   }
   assert.equal(catalog.counts.total, catalog.items.length);
-  assert.equal(catalog.counts.siteThemes, 15);
+  assert.equal(catalog.counts.siteThemes, 16);
   assert.equal(catalog.counts.vsthemes, 58);
+});
+
+test('Discord do xibata é o CSS padrão: 11 variáveis @advanced e tokens resolvidos', async () => {
+  const catalog = JSON.parse(await readFile(path.join(root, 'catalog/store.json'), 'utf8'));
+  const item = catalog.items.find((i) => i.id === 'site-theme:discord-xibata');
+  assert.ok(item, 'tema padrão ausente');
+  const { meta, vars } = parseMetadata(item.code);
+  assert.equal(meta.name, 'Discord do xibata');
+  assert.equal(meta.author, 'xibata do ander');
+  const names = vars.map((v) => `${v.name}:${v.type}`);
+  for (const want of ['bg:select', 'bg-custom:text', 'bg-overlay:color', 'bg-blur:select', 'bg-bright:select', 'popupcolor:text', 'themecolor:color', 'icon:select', 'icon-custom:text', 'top-bar:select', 'font:select']) {
+    assert.ok(names.includes(want), `variável ausente: ${want}`);
+  }
+  const def = compileForUrl(item.code, 'https://exemplo.com/', {});
+  assert.equal(def.matched, true);
+  assert.doesNotMatch(def.css, /\/\*\[\[/);
+  assert.match(def.css, /Sailing%20Through%20Starlit%20Dreams\.webp/);
+  assert.match(def.css, /Xyd0svE\.png/);
+  assert.match(def.css, /rgba\(30, 30, 30, \.8\)/);
+  assert.match(def.css, /#487572/);
+  const custom = compileForUrl(item.code, 'https://exemplo.com/', {
+    bg: 'https://meu.site/fundo.png', 'bg-custom': 'https://meu.site/fundo.png', 'bg-overlay': '#11223380',
+    'bg-blur': 'backdrop-filter: blur(5px);', 'bg-bright': 'filter: brightness(100%);',
+    popupcolor: 'rgba(1, 2, 3, 0.5)', themecolor: '#ff00ff', icon: 'https://meu.site/icon.png',
+    'icon-custom': 'https://meu.site/icon.png', 'top-bar': '.d-header{display:none!important}', font: 'Consolas',
+  });
+  assert.doesNotMatch(custom.css, /\/\*\[\[/);
+  assert.match(custom.css, /https:\/\/meu\.site\/fundo\.png/);
+  assert.match(custom.css, /rgba\(1, 2, 3, 0\.5\)/);
+  assert.match(custom.css, /#ff00ff/);
+  assert.match(custom.css, /Consolas/);
+  assert.match(custom.css, /\.d-header\{display:none!important\}/);
+});
+
+test('parser aceita token escapado /*[[nome]]*\\/ e @advanced com hífen', () => {
+  const code = `/* ==UserStyle==
+@name X
+@version 1.0
+@advanced text bg-custom "BG" "https://a.example/1.png"
+@advanced color bg-overlay "Overlay" #00000073
+==/UserStyle== */
+body { background: url("/*[[bg-custom]]*\\/") !important; box-shadow: 0 0 0 /*[[bg-overlay]]*\\/; }`;
+  const { vars } = parseMetadata(code);
+  assert.equal(vars.find((v) => v.name === 'bg-custom').value, 'https://a.example/1.png');
+  assert.equal(vars.find((v) => v.name === 'bg-overlay').value, '#00000073');
+  const r = compileForUrl(code, 'https://x.example/', { 'bg-custom': 'https://b.example/2.png', 'bg-overlay': '#ff000080' });
+  assert.doesNotMatch(r.css, /\/\*\[\[/);
+  assert.match(r.css, /https:\/\/b\.example\/2\.png/);
+  assert.match(r.css, /#ff000080/);
 });

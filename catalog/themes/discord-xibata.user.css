@@ -1,0 +1,265 @@
+/* ==UserStyle==
+@name         Discord do xibata
+@namespace    lunys-themes
+@author       xibata do ander
+@version      3.0.0
+@description  Tema padrão do Lunys Themes: Discord com wallpaper, painéis transparentes, pop-ups, cor de tema, ícone, top bar e fonte configuráveis — melhorado com fallbacks e cobertura das variáveis do Discord.
+@license      Uso livre no repositório
+@preprocessor uso
+
+@advanced dropdown bg "Background" {
+	bg-default		"Sailing Dreams (Padrão)*"	<<<EOT https://raw.githubusercontent.com/leeszo/Stylus-Themes-Websites/main/Backgrounds/Videos/Sailing%20Through%20Starlit%20Dreams.webp EOT;
+	bg-custom-opt	"Custom 🖼️"					<<<EOT /*[[bg-custom]]*\/ EOT;
+}
+@advanced text bg-custom "Custom Background" "https://i.imgur.com/example.jpg"
+@advanced color bg-overlay "Background Overlay (Filtro)" #00000073
+@advanced dropdown bg-blur "Background Blur" {
+	blur-none	"Sem Blur*"		<<<EOT EOT;
+	blur-2		"Leve (2px)"	<<<EOT backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); EOT;
+	blur-4		"Médio (4px)"	<<<EOT backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); EOT;
+	blur-8		"Forte (8px)"	<<<EOT backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); EOT;
+}
+@advanced dropdown bg-bright "Brilho da Imagem" {
+	bright-enhanced	"Melhorado*"	<<<EOT filter: brightness(110%) saturate(1.06) contrast(1.04); EOT;
+	bright-normal	"Normal"		<<<EOT filter: brightness(100%); EOT;
+	bright-dark		"Escuro"		<<<EOT filter: brightness(80%); EOT;
+	bright-darker	"Mais Escuro"	<<<EOT filter: brightness(60%); EOT;
+	bright-light	"Mais Claro"	<<<EOT filter: brightness(130%); EOT;
+}
+@advanced text popupcolor "Pop-up Color" "rgba(30, 30, 30, .8)"
+@advanced color themecolor "Theme Color" #487572
+@advanced dropdown icon "Discord Icon" {
+	i-default 	"Default*"		<<<EOT https://i.imgur.com/Xyd0svE.png EOT;
+	i-sakura	"Sakura" 		<<<EOT https://i.imgur.com/FcgzZ4Z.png EOT;
+	i-wham 		"Wham" 			<<<EOT https://i.imgur.com/C0r1hTL.png EOT;
+	i-fuming 	"Fuming" 		<<<EOT https://i.imgur.com/OmiWDzy.png EOT;
+	i-holo 		"Holo" 			<<<EOT https://i.imgur.com/PcnaSTQ.png EOT;
+	i-sunset 	"Sunset Ave" 	<<<EOT https://i.imgur.com/2PVWG77.png EOT;
+	i-galactic 	"Galactic Chrome" <<<EOT https://i.imgur.com/OATcKyt.png EOT;
+	i-pastel 	"Pastel" 		<<<EOT https://i.imgur.com/uNyNp0v.png EOT;
+	i-uwu 		"UwU" 			<<<EOT https://i.imgur.com/TAZX1mo.png EOT;
+	i-prismatic "Prismatic Waves" <<<EOT https://i.imgur.com/V65Erca.png EOT;
+	i-d64 		"D64" 			<<<EOT https://i.imgur.com/6zjlbQu.png EOT;
+	i-wonderhoy "wonderhoy" 	<<<EOT https://i.imgur.com/SuNQymM.png EOT;
+	i-custom 	"Custom 🖼️" 	<<<EOT /*[[icon-custom]]*\/ EOT;
+}
+@advanced text icon-custom "Custom Icon" "https://i.imgur.com/example.jpg"
+@advanced dropdown top-bar "Hide Top Bar" {
+	hide-top-bar "No*" <<<EOT EOT;
+	show-top-bar "Yes" <<<EOT
+		:root { --custom-app-top-bar-height: 0 !important; }
+		div[class^="base_"] > div[class^="bar_"] { display: none !important; }
+		nav[aria-label="Servers sidebar"] { top: 5px !important; }
+		.d-header { display: none !important; }
+	EOT;
+}
+@advanced dropdown font "Font" {
+	ggsans 		"Default*"		<<<EOT gg sans EOT;
+	arialblack	"Arial Black"	<<<EOT Arial Black EOT;
+	consolas	"Consolas"		<<<EOT Consolas EOT;
+	candara		"Candara"		<<<EOT Candara EOT;
+	cambria		"Cambria"		<<<EOT Cambria EOT;
+	rockwell	"Rockwell"		<<<EOT Rockwell EOT;
+	century		"Century Gothic" <<<EOT Century Gothic EOT;
+	couriernew	"Courier New"	<<<EOT Courier New EOT;
+	arial		"Arial"			<<<EOT Arial EOT;
+	comicsansms	"Comic Sans MS" <<<EOT Comic Sans MS EOT;
+}
+==/UserStyle== */
+
+/* =====================================================================
+   Lunys Themes // Discord do xibata
+   Base: UserCSS "Discord do xibata" (xibata do ander), melhorado para o
+   Lunys Themes com fundo em camadas, fallbacks de cor, mais variáveis do
+   Discord e suporte ao simulador do app.
+   UserCSS global (sem restrição de domínio): vale em todos os sites; no Discord
+   estiliza painéis, pop-ups, botões, ícone do home, top bar e fonte.
+   ===================================================================== */
+
+:root {
+	color-scheme: dark;
+	--surface-color: rgba(0, 0, 0, .5);
+	--popup-color: /*[[popupcolor]]*/;
+	--theme-color: /*[[themecolor]]*/;
+	--theme-color-text: var(--theme-color);
+	--style-font: "/*[[font]]*/";
+	--theme-overlay: /*[[bg-overlay]]*/;
+	--theme-bg: url("/*[[bg]]*/");
+}
+@supports (color: color-mix(in srgb, red, blue)) {
+	:root {
+		--theme-color-text: color-mix(in hsl, var(--theme-color), white 55%);
+	}
+}
+
+/* ////////////// BACKGROUND (imagem + overlay/blur em camadas) ////////////// */
+html {
+	background: #050506 !important;
+	min-height: 100%;
+}
+html::before {
+	content: "";
+	position: fixed;
+	inset: -16px;
+	z-index: -2;
+	pointer-events: none;
+	background: #050506 var(--theme-bg) center center / cover no-repeat !important;
+	/*[[bg-bright]]*/
+}
+html::after {
+	content: "";
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	background: var(--theme-overlay) !important;
+	/*[[bg-blur]]*/
+}
+body {
+	margin: 0;
+	min-height: 100vh;
+	background: transparent !important;
+	--font-primary: var(--style-font), "gg sans", "Noto Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+	--font-display: var(--style-font), "gg sans", "Noto Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+	font-family: var(--style-font), "gg sans", "Noto Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+/* ////////////// DISCORD: painéis transparentes, pop-ups e cor de tema ////////////// */
+.visual-refresh.theme-dark,
+.visual-refresh .theme-dark,
+.visual-refresh.theme-darker,
+.visual-refresh .theme-darker,
+.visual-refresh.theme-darkest,
+.visual-refresh .theme-darkest,
+.theme-dark,
+.theme-darker,
+.theme-darkest {
+	/* background colors */
+	--background-primary: transparent !important;
+	--background-secondary: transparent !important;
+	--background-tertiary: transparent !important;
+	--bg-base-secondary: transparent !important;
+	--bg-base-tertiary: transparent !important;
+	--background-base-low: transparent !important;
+	--background-base-lower: transparent !important;
+	--background-base-lowest: transparent !important;
+	--chat-background-default: transparent !important;
+	--bg-overlay-app-frame: var(--theme-overlay) !important;
+
+	/* channels & settings */
+	--background-modifier-hover: var(--surface-color);
+	--background-modifier-selected: var(--surface-color);
+	--background-modifier-active: var(--surface-color);
+	--button-secondary-background-hover: var(--surface-color);
+
+	/* pop-ups */
+	--modal-background: var(--popup-color) !important;
+	--bg-surface-overlay: var(--popup-color) !important;
+	--background-surface-high: var(--popup-color) !important;
+	--background-surface-higher: var(--popup-color) !important;
+	--background-surface-highest: var(--popup-color) !important;
+	--background-floating: var(--popup-color) !important;
+	--autocomplete-bg: var(--popup-color) !important;
+
+	/* theme color: botões, radios, checkboxes, spoilers, links e menções */
+	--button-filled-brand-background: var(--theme-color) !important;
+	--button-filled-brand-background-hover: var(--theme-color) !important;
+	--button-filled-brand-background-active: var(--theme-color) !important;
+	--button-secondary-background: var(--theme-color) !important;
+	--spoiler-hidden-background: var(--theme-color) !important;
+	--spoiler-hidden-background-hover: var(--theme-color) !important;
+	--checkbox-background-checked: var(--theme-color) !important;
+	--checkbox-border-checked: var(--theme-color) !important;
+	--redesign-input-control-selected: var(--theme-color) !important;
+	--bg-mod-subtle: var(--theme-color) !important;
+	--bg-brand: var(--theme-color) !important;
+	--status-danger: var(--theme-color) !important;
+	--brand-500: var(--theme-color) !important;
+	--brand-360: var(--theme-color-text) !important;
+	--text-link: var(--theme-color-text) !important;
+	--text-brand: var(--theme-color-text) !important;
+}
+@supports (color: color-mix(in srgb, red, blue)) {
+	.visual-refresh.theme-dark,
+	.visual-refresh .theme-dark,
+	.visual-refresh.theme-darker,
+	.visual-refresh .theme-darker,
+	.visual-refresh.theme-darkest,
+	.visual-refresh .theme-darkest,
+	.theme-dark,
+	.theme-darker,
+	.theme-darkest {
+		--button-filled-brand-background-hover: color-mix(in hsl, var(--theme-color), black 25%) !important;
+		--button-filled-brand-background-active: color-mix(in hsl, var(--theme-color), black 35%) !important;
+		--spoiler-hidden-background-hover: color-mix(in hsl, var(--theme-color), black 30%) !important;
+		--brand-560: color-mix(in hsl, var(--theme-color), black 18%) !important;
+		--brand-600: color-mix(in hsl, var(--theme-color), black 30%) !important;
+		--mention-background: color-mix(in hsl, var(--theme-color), transparent 75%) !important;
+		--mention-foreground: var(--theme-color-text) !important;
+		--focus-primary: var(--theme-color-text) !important;
+	}
+}
+
+/* ////////////// TEXT ////////////// */
+.visual-refresh,
+.visual-refresh button,
+.visual-refresh input,
+.visual-refresh textarea,
+.visual-refresh select {
+	--font-primary: var(--style-font), "gg sans", "Noto Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+	--font-display: var(--style-font), "gg sans", "Noto Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+body,
+button,
+input,
+textarea,
+select {
+	font-family: var(--style-font), "gg sans", "Noto Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+/* ////////////// DISCORD DM LOGO / ÍCONE DO HOME ////////////// */
+div[data-list-item-id="guildsnav___home"] svg {
+	opacity: 0 !important;
+}
+div[data-list-item-id="guildsnav___home"] div {
+	background-size: cover !important;
+	background-position: center !important;
+	background-repeat: no-repeat !important;
+	background-image: url("/*[[icon]]*/") !important;
+}
+/* simulador do app (página Orbit) */
+.d-home {
+	background-image: url("/*[[icon]]*/") !important;
+	background-size: cover !important;
+	background-position: center !important;
+	background-repeat: no-repeat !important;
+}
+.d-home div {
+	background-image: url("/*[[icon]]*/") !important;
+	background-size: cover !important;
+	background-position: center !important;
+	background-repeat: no-repeat !important;
+}
+
+/* ////////////// SHOW/HIDE TOP BAR ////////////// */
+/*[[top-bar]]*/
+
+/* ////////////// MISC ////////////// */
+::selection {
+	background: var(--theme-color) !important;
+	color: #fff !important;
+	text-shadow: 2px 2px 3px rgba(0, 0, 0, .3);
+}
+/* pop-ups */
+div[data-mana-component="layer-modal"],
+section[aria-label="Application Launcher"],
+div[class^="topicsDropdown"],
+div[class^="chatTarget"] {
+	background: var(--popup-color) !important;
+	backdrop-filter: blur(14px) saturate(1.1);
+	-webkit-backdrop-filter: blur(14px) saturate(1.1);
+}
+/* push summary divider above label */
+div[class^="summary"] {
+	padding-top: 1rem !important;
+}

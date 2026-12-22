@@ -4,7 +4,10 @@ import { compileForUrl } from './lib/usercss.js';
 const KEY = 'styles';
 const SETTINGS_KEY = 'settings';
 const SEED_VERSION_KEY = 'seedVersion';
-const SEED_VERSION = 3;
+const SEED_FLAGS_KEY = 'seedFlags';
+const SEED_VERSION = 4;
+const XIBATA_THEME_ID = 'site-theme:discord-xibata';
+const XIBATA_SEED_SOURCE = 'tema:' + XIBATA_THEME_ID;
 const applied = new Map(); // tabId -> { key, css }
 const pending = new Map();
 
@@ -84,28 +87,74 @@ function fontChunk(settings) {
   return `html, body, button, input, select, textarea, a { font-family: ${stack} !important; }`;
 }
 
-// Não instala temas automaticamente: a extensão começa vazia e o catálogo
-// tem somente os itens VThemes listados (links externos).
-// A migração remove os seeds antigos de temas do repositório que versões
-// anteriores gravavam no storage, preservando estilos criados pelo usuário.
+// A extensão instala uma única vez o CSS padrão "Discord do xibata" (seed v4),
+// escopado para discord.com para não pintar wallpaper nos demais sites. Os
+// estilos padrão antigos gravados por versões anteriores são removidos,
+// preservando os estilos criados pelo usuário.
 function isLegacySeed(style) {
   if (!style) return false;
+  if (style.sourceId === XIBATA_SEED_SOURCE) return false;
   if (typeof style.sourceId === 'string' && style.sourceId.startsWith('site-theme:')) return true;
   if (typeof style.sourceUrl === 'string' && /Themes-websites|leeszo\/Stylus-Themes-Websites/i.test(style.sourceUrl)) return true;
   if (style.category === 'cursor' && style.name === 'Cursor — Neon Pointer') return true;
   return false;
 }
 
+// Envolve o UserCSS global em @-moz-document domain("discord.com") para a
+// extensão injetar o tema apenas no Discord (o arquivo do catálogo segue global).
+function scopeUsercssToDiscord(code) {
+  const src = String(code || '');
+  const m = /^([\s\S]*?==\/UserStyle==\s*\*\/)/.exec(src);
+  const meta = m ? m[1] : '';
+  const body = m ? src.slice(m[0].length) : src;
+  if (/@-moz-document/i.test(body)) return src;
+  return `${meta}\n\n@-moz-document domain("discord.com") {\n${body}\n}\n`;
+}
+
+async function discordXibataSeed() {
+  try {
+    const res = await fetch(chrome.runtime.getURL('data/catalog.json'));
+    const catalog = await res.json();
+    const item = (catalog.items || []).find((i) => i.id === XIBATA_THEME_ID && i.kind === 'site-theme');
+    if (!item?.code) return null;
+    return {
+      id: crypto.randomUUID ? crypto.randomUUID() : 'seed-' + Date.now(),
+      name: item.name,
+      category: 'site',
+      code: scopeUsercssToDiscord(item.code),
+      sourceId: XIBATA_SEED_SOURCE,
+      sourceUrl: 'catalog/themes/discord-xibata.user.css',
+      host: '',
+      values: {},
+      enabled: true,
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+    };
+  } catch (e) {
+    console.warn('seed Discord do xibata falhou', e);
+    return null;
+  }
+}
+
 async function seedIfEmpty() {
-  const data = await chrome.storage.local.get([KEY, SEED_VERSION_KEY]);
+  const data = await chrome.storage.local.get([KEY, SEED_VERSION_KEY, SEED_FLAGS_KEY]);
   const existing = Array.isArray(data[KEY]) ? data[KEY] : null;
   const version = Number(data[SEED_VERSION_KEY] || 0);
   if (existing && version >= SEED_VERSION) return;
   const next = (existing || []).filter((s) => !isLegacySeed(s));
-  const changed = !existing || next.length !== existing.length;
-  const patch = { [SEED_VERSION_KEY]: SEED_VERSION };
-  if (changed) patch[KEY] = next;
-  await chrome.storage.local.set(patch);
+  const flags = { ...(data[SEED_FLAGS_KEY] && typeof data[SEED_FLAGS_KEY] === 'object' ? data[SEED_FLAGS_KEY] : {}) };
+  if (!flags.discordXibata) {
+    if (next.some((s) => s.sourceId === XIBATA_SEED_SOURCE)) {
+      flags.discordXibata = true;
+    } else {
+      const seed = await discordXibataSeed();
+      if (seed) {
+        next.unshift(seed);
+        flags.discordXibata = true;
+      }
+    }
+  }
+  await chrome.storage.local.set({ [SEED_VERSION_KEY]: SEED_VERSION, [SEED_FLAGS_KEY]: flags, [KEY]: next });
 }
 
 function buildChunks(styles, url) {

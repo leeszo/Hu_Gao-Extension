@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { compileForUrl, matchesUrl } from '../extension/lib/usercss.js';
+import { compileForUrl, matchesUrl, parseMetadata } from '../extension/lib/usercss.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const errors = [];
@@ -62,9 +62,19 @@ ok(catalog.counts.siteThemes + catalog.counts.vsthemes === catalog.items.length,
 // 3b. Temas (Themes-websites convertidos para UserCSS global em catalog/themes/)
 const themesManifest = await readJson('catalog/themes/manifest.json');
 const manifestThemes = Array.isArray(themesManifest.themes) ? themesManifest.themes : [];
-ok(manifestThemes.length === 15, `catalog/themes/manifest.json deve listar 15 Temas (achou ${manifestThemes.length})`);
+ok(manifestThemes.length === 16, `catalog/themes/manifest.json deve listar 16 Temas públicos (achou ${manifestThemes.length})`);
 const manifestFiles = new Set(manifestThemes.map((t) => t.file));
-for (const t of manifestThemes) ok(existsSync(path.join(root, 'catalog/themes', t.file)), `arquivo de Tema ausente: ${t.file}`);
+for (const t of manifestThemes) {
+  ok(existsSync(path.join(root, 'catalog/themes', t.file)), `arquivo de Tema ausente: ${t.file}`);
+  ok(typeof t.postedBy === 'string' && t.postedBy.length > 0, `Tema público sem postedBy no manifest: ${t.slug}`);
+  ok(typeof t.author === 'string' && t.author.length > 0, `Tema público sem author no manifest: ${t.slug}`);
+  ok(typeof t.postedAt === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(t.postedAt), `Tema público sem postedAt no manifest: ${t.slug}`);
+  ok(Number.isFinite(Number(t.likes)) && Number(t.likes) >= 0, `Tema público com likes inválido no manifest: ${t.slug}`);
+  ok(Number.isFinite(Number(t.installs)) && Number(t.installs) >= 0, `Tema público com installs inválido no manifest: ${t.slug}`);
+  ok(typeof t.postId === 'string' && t.postId.length > 0, `Tema público sem postId no manifest: ${t.slug}`);
+  ok(typeof t.badge === 'string' && t.badge.length > 0, `Tema público sem badge no manifest: ${t.slug}`);
+  ok(Array.isArray(t.tags) && t.tags.length > 0, `Tema público sem tags no manifest: ${t.slug}`);
+}
 const siteThemeItems = catalog.items.filter((i) => i.kind === 'site-theme');
 ok(siteThemeItems.length === manifestThemes.length, `catálogo deve ter ${manifestThemes.length} Temas (achou ${siteThemeItems.length})`);
 ok(catalog.items.every((i) => i.source === 'vsthemes' || i.source === 'repo'), 'item com fonte desconhecida no catálogo');
@@ -76,10 +86,39 @@ for (const item of siteThemeItems) {
   ok(typeof item.sourceUrl === 'string' && item.sourceUrl.startsWith('catalog/themes/'), `Tema com sourceUrl inválida: ${item.id}`);
   ok(manifestFiles.has(String(item.sourceUrl).replace(/^catalog\/themes\//, '')), `Tema fora do manifest: ${item.id}`);
   ok(item.global === true && Array.isArray(item.domains) && item.domains.length === 0, `Tema deve ter escopo global: ${item.id}`);
+  ok(typeof item.postedBy === 'string' && item.postedBy.length > 0, `Tema público sem postedBy: ${item.id}`);
+  ok(typeof item.handle === 'string' && item.handle.length > 0, `Tema público sem handle: ${item.id}`);
+  ok(typeof item.postedAt === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item.postedAt), `Tema público sem postedAt: ${item.id}`);
+  ok(Number.isFinite(Number(item.likes)) && Number(item.likes) >= 0, `Tema público com likes inválido: ${item.id}`);
+  ok(Number.isFinite(Number(item.installs)) && Number(item.installs) >= 0, `Tema público com installs inválido: ${item.id}`);
+  ok(typeof item.postId === 'string' && item.postId.startsWith('post-'), `Tema público sem postId: ${item.id}`);
+  ok(typeof item.badge === 'string' && item.badge.length > 0, `Tema público sem badge: ${item.id}`);
+  ok(Array.isArray(item.tags) && item.tags.length > 0 && item.tags.every((t) => typeof t === 'string' && t.length > 0), `Tema público sem tags: ${item.id}`);
+  ok(item.kindLabel === 'Temas públicos', `Tema público com kindLabel errado: ${item.id}`);
   const res = compileForUrl(item.code || '', 'https://exemplo.com/qualquer-pagina', {});
   ok(res.matched === true && String(res.css || '').trim().length > 0, `Tema não compila para qualquer site: ${item.id}`);
+  ok(!/\/\*\[\[/.test(String(res.css || '')), `Tema deixou token de variável sem resolver: ${item.id}`);
   ok(matchesUrl(item.code || '', 'https://outro.site.test/x') === true, `Tema não vale para todos os sites: ${item.id}`);
+  const { vars, meta } = parseMetadata(item.code || '');
+  ok(meta.name.length > 0, `Tema público sem @name: ${item.id}`);
+  if (item.slug === 'discord-xibata') {
+    ok(meta.name === 'Discord do xibata', 'Discord do xibata deve manter @name');
+    for (const v of ['bg', 'bg-custom', 'bg-overlay', 'bg-blur', 'bg-bright', 'popupcolor', 'themecolor', 'icon', 'icon-custom', 'top-bar', 'font']) {
+      ok(vars.some((x) => x.name === v), `Discord do xibata sem variável @advanced: ${v}`);
+    }
+    const custom = compileForUrl(item.code, 'https://exemplo.com/', {
+      bg: 'https://meu.site/fundo.png', 'bg-custom': 'https://meu.site/fundo.png', 'bg-overlay': '#11223380',
+      'bg-blur': 'backdrop-filter: blur(5px);', 'bg-bright': 'filter: brightness(100%);',
+      popupcolor: 'rgba(1, 2, 3, 0.5)', themecolor: '#ff00ff', icon: 'https://meu.site/icon.png',
+      'icon-custom': 'https://meu.site/icon.png', 'top-bar': '.d-header{display:none!important}', font: 'Consolas',
+    });
+    ok(!/\/\*\[\[/.test(custom.css), 'Discord do xibata deixou token sem resolver com valores custom');
+    ok(custom.css.includes('https://meu.site/fundo.png'), 'Discord do xibata não usa bg custom');
+    ok(custom.css.includes('Consolas'), 'Discord do xibata não usa a fonte escolhida');
+    ok(custom.css.includes('rgba(1, 2, 3, 0.5)'), 'Discord do xibata não usa popupcolor');
+  }
 }
+ok(siteThemeItems.some((i) => i.id === 'site-theme:discord-xibata'), 'catálogo sem o tema padrão Discord do xibata');
 ok(catalog.items.filter((i) => i.source === 'repo').every((i) => i.kind === 'site-theme'), 'itens do repositório devem ser Temas (site-theme)');
 
 // 3c. pack de cursores: 24 links VThemes (7 principais + 17 loja), cada um com SVG próprio
@@ -152,6 +191,29 @@ for (const rel of ['extension/popup.html', 'extension/options.html', 'app/index.
     ok(existsSync(target), `${rel} referencia arquivo inexistente: ${m[1]}`);
   }
 }
+
+// 7b. Temas públicos no app e na extensão (aba/view, seed do Discord do xibata, curtidas)
+const appJs = await readFile(path.join(root, 'app/app.js'), 'utf8');
+const appHtml = await readFile(path.join(root, 'app/index.html'), 'utf8');
+const appCss = await readFile(path.join(root, 'app/app.css'), 'utf8');
+ok(appHtml.includes('id="panel-publicos"') && appHtml.includes('class="panel-tabs"'), 'app sem aba Temas públicos');
+ok(appHtml.includes('data-panel="publicos"'), 'app sem botão da aba Temas públicos');
+ok(appJs.includes('function renderPublicPanel') && appJs.includes('function publicPostCard'), 'app sem render dos posts públicos');
+ok(appJs.includes("siteThemeId: 'site-theme:discord-xibata'"), 'preset Sailing Dreams deve apontar para o Discord do xibata');
+ok(appJs.includes('function xibataThemeValues') && appJs.includes('XIBATA_ICON_URLS'), 'app sem mapeamento do CSS do xibata');
+ok(appJs.includes('publicLikes') && appJs.includes('function togglePublicLike'), 'app sem curtidas persistentes dos Temas públicos');
+ok(appCss.includes('.post-card') && appCss.includes('repeat(4, minmax(0, 1fr))'), 'app.css sem estilos dos Temas públicos/4 abas');
+
+const extBg = await readFile(path.join(root, 'extension/background.js'), 'utf8');
+const extJs = await readFile(path.join(root, 'extension/options.js'), 'utf8');
+const extHtml = await readFile(path.join(root, 'extension/options.html'), 'utf8');
+ok(/SEED_VERSION\s*=\s*4/.test(extBg), 'extension/background.js deve usar SEED_VERSION 4');
+ok(extBg.includes("XIBATA_THEME_ID = 'site-theme:discord-xibata'") && extBg.includes('function scopeUsercssToDiscord') && extBg.includes('function discordXibataSeed'), 'seed do Discord do xibata ausente no background');
+ok(extBg.includes('domain("discord.com")'), 'seed do Discord do xibata deve ser escopado para discord.com');
+ok(extHtml.includes('id="view-publicos"') && extHtml.includes('data-view="publicos"'), 'extensão sem view Temas públicos');
+ok(extJs.includes('function renderPublic') && extJs.includes('PUBLIC_LIKES_KEY') && extJs.includes('function scopeThemeCode'), 'extensão sem render/curtidas/escopo dos Temas públicos');
+ok(extJs.includes("'Temas públicos'"), 'extensão sem rótulo Temas públicos');
+ok(manifest.version === '2.3.0', `manifest da extensão deve estar em 2.3.0 (achou ${manifest.version})`);
 
 // 8. README e serve
 ok(existsSync(path.join(root, 'README.md')), 'README ausente');

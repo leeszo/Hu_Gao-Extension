@@ -1,14 +1,18 @@
 /* ==UserStyle==
-@name         WhatsApp
-@namespace    USO Archive
+@name         WhatsApp — Geist Dark
+@namespace    lunys-themes
 @author       xibata do ander
-@description  banner gotico com link do banner customizavel + fonte personalizada | escopo global: aplica em todos os sites
-@version      20250227.17.00
-@license      NONE
+@version      3.0.0
+@description  WhatsApp Web em preto fosco com verde-menta, fonte Geist e painéis transparentes sobre wallpaper animado. Variáveis do WhatsApp unificadas em um só lugar.
+@license      Uso livre no repositório
 ==/UserStyle== */
 
-/* Convertido do tema original "Whatsapp.txt" para o formato Stylus/UserCSS
-   com escopo global (sem restrição de domínio): aplica em TODOS os sites. */
+/* =====================================================================
+   Lunys Themes // Temas públicos — WhatsApp
+   Base convertida de Themes-websites/Whatsapp.txt para UserCSS global
+   (sem restrição de domínio: aplica em TODOS os sites) e melhorada: fonte Geist
+   aplicada de verdade, variáveis unificadas em :root/.dark e foco visível.
+   ===================================================================== */
 @import url('https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap');
 
 :root {
@@ -30,9 +34,7 @@
     --vspr-bg-subtle-transparent: #28282852;
 }
 
-* {
-    font-family: "Comic Sans MS", sans-serif !important;
-
+:root, .dark, body {
     --WDS-surface-emphasized: var(--vspr-bg-base) !important;
     --WDS-systems-chat-surface-composer: #161616;
     --WDS-systems-chat-background-wallpaper: var(--vspr-bg-base) !important;
@@ -54,6 +56,21 @@
     --button-primary-background: var(--vspr-accent) !important;
     --button-primary-background-hover: var(--vspr-accent-hover) !important;
     --media-viewer-background: var(--vspr-bg-base-t) !important;
+}
+
+body, button, input, textarea, select,
+[data-testid="chat-list"], [data-testid="conversation-panel-wrapper"] {
+    font-family: "Geist", "Segoe UI", system-ui, sans-serif !important;
+}
+
+:focus-visible {
+    outline: 2px solid var(--vspr-accent) !important;
+    outline-offset: 2px;
+}
+
+::selection {
+    background: var(--vspr-accent) !important;
+    color: #050506 !important;
 }
 
 body.dark {

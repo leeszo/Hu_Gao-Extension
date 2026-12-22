@@ -99,7 +99,7 @@ const KIND_LABEL = {
   'live-wallpaper': 'Wallpaper rotativo',
   'discord-skin': 'Skin Discord',
   cursor: 'Cursor',
-  'site-theme': 'Tema de site',
+  'site-theme': 'Temas públicos',
 };
 
 function slugToTitle(slug) {
@@ -116,6 +116,7 @@ const THEME_ACCENTS = {
   'chatgpt': ['#10a37f', '#8be9c4'],
   'deepseek': ['#2563eb', '#93c5fd'],
   'discord': ['#5865f2', '#a855f7'],
+  'discord-xibata': ['#487572', '#d4ff3f'],
   'github': ['#30363d', '#8b949e'],
   'instagram-dark': ['#1f1f1f', '#f59e0b'],
   'instagram': ['#f59e0b', '#ec4899'],
@@ -181,8 +182,9 @@ async function buildVsthemes() {
 }
 
 // Temas enviados (Themes-websites/) já convertidos para UserCSS global em
-// catalog/themes/*.user.css (manifest.json lista os 15). Somente esses temas
-// entram como "Temas" — todos valem para qualquer site (sem @-moz-document).
+// catalog/themes/*.user.css (manifest.json lista os 16). Somente esses temas
+// entram como "Temas públicos" — todos valem para qualquer site (sem @-moz-document)
+// e carregam metadados de post (autor, data, curtidas, instalações, selo).
 async function buildSiteThemes() {
   if (!existsSync(themesManifest)) throw new Error('catalog/themes/manifest.json ausente');
   const manifest = JSON.parse(await readFile(themesManifest, 'utf8'));
@@ -190,6 +192,9 @@ async function buildSiteThemes() {
   for (const t of manifest.themes || []) {
     const code = await readFile(path.join(themesDir, t.file), 'utf8');
     if (/@-moz-document/i.test(code)) throw new Error(`tema ainda restrito por @-moz-document: ${t.file}`);
+    const tags = Array.isArray(t.tags) && t.tags.length
+      ? t.tags
+      : ['css', 'usercss', 'tema', 'global', 'todos os sites'];
     items.push({
       id: `site-theme:${t.slug}`,
       kind: 'site-theme',
@@ -197,12 +202,19 @@ async function buildSiteThemes() {
       name: t.name,
       slug: t.slug,
       tag: 'tema',
-      tags: ['css', 'usercss', 'tema', 'global', 'todos os sites'],
+      tags,
       section: 'temas',
       accents: THEME_ACCENTS[t.slug] || TAG_ACCENTS.default,
       source: 'repo',
       description: t.description,
-      author: t.author || '',
+      author: t.postedBy || t.author || '',
+      postedBy: t.postedBy || t.author || 'Lunys Themes',
+      handle: t.handle || '',
+      postedAt: t.postedAt || '',
+      likes: Number.isFinite(Number(t.likes)) ? Number(t.likes) : 0,
+      installs: Number.isFinite(Number(t.installs)) ? Number(t.installs) : 0,
+      postId: t.postId || `post-${t.slug}`,
+      badge: t.badge || '',
       version: t.version || '',
       domains: [],
       scope: 'global',
@@ -222,7 +234,7 @@ const vsthemes = await buildVsthemes();
 const siteThemes = await buildSiteThemes();
 const catalog = {
   name: 'Lunys Themes Store',
-  version: 3,
+  version: 4,
   generatedAt: new Date().toISOString(),
   counts: {
     total: vsthemes.length + siteThemes.length,
@@ -230,7 +242,7 @@ const catalog = {
     siteThemes: siteThemes.length,
   },
   sections: {
-    temas: 'Temas',
+    temas: 'Temas públicos',
     principais: 'Principais',
     loja: 'Loja',
     rotativos: 'Rotativos com interação',

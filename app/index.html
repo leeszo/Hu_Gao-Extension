@@ -68,13 +68,14 @@
             <span class="panel-kicker" id="panelKicker">// deck volt noir</span>
             <h2 class="panel-title" id="panelTitle">Loja</h2>
           </div>
-          <div class="panel-head-meta" id="panelMeta">58 itens</div>
+          <div class="panel-head-meta" id="panelMeta">74 itens</div>
         </div>
 
         <div class="panel-tabs">
           <button data-panel="loja" class="active"><span>01</span>Loja</button>
-          <button data-panel="favoritos"><span>02</span>Favoritos</button>
-          <button data-panel="ajustes"><span>03</span>Ajustes</button>
+          <button data-panel="publicos"><span>02</span>Temas públicos</button>
+          <button data-panel="favoritos"><span>03</span>Favoritos</button>
+          <button data-panel="ajustes"><span>04</span>Ajustes</button>
         </div>
 
         <div id="panel-loja" class="panel-view">
@@ -88,6 +89,14 @@
           <div class="filter-label">// seção</div>
           <div class="chips" id="sectionChips"></div>
           <div id="storeList" class="store-list"></div>
+        </div>
+
+        <div id="panel-publicos" class="panel-view hidden">
+          <div class="public-hero">
+            <span class="post-cover-kicker">// comunidade lunys · temas públicos</span>
+            <p>Os Temas do repositório como posts de comunidade: veja o autor, a descrição e as tags, aplique em todos os sites no simulador, baixe o <code>.user.css</code> ou curta. O <b>Discord do xibata</b> é o tema padrão.</p>
+          </div>
+          <div id="publicFeed" class="public-feed"></div>
         </div>
 
         <div id="panel-favoritos" class="panel-view hidden">
@@ -127,7 +136,7 @@
           <div class="cfg-panel" data-cfg-panel="tema">
             <div class="cfg-current" id="cfgThemeNow">Tema: Sailing Dreams (Padrão)</div>
             <div class="theme-grid" id="themeGrid"></div>
-            <p class="hint">Sem banners: cada tema usa o swatch de cores que combina com ele. Os 15 Temas convertidos de Themes-websites/ (UserCSS global, como o Stylus) definem o wallpaper do palco e aplicam o CSS em todos os sites simulados.</p>
+            <p class="hint">Sem banners: cada tema usa o swatch de cores que combina com ele. Os 16 Temas públicos (catalog/themes, UserCSS global no estilo Stylus) definem o wallpaper do palco e aplicam o CSS em todos os sites simulados. O padrão <b>Discord do xibata</b> também alimenta o wallpaper, o overlay, as cores, o ícone e a fonte pelos Ajustes.</p>
           </div>
 
           <!-- 02 · BACKGROUND: URL, overlay, blur e brilho -->
@@ -195,12 +204,12 @@
               <div class="color-card">
                 <span class="cfg-label">Pop-up Color</span>
                 <div class="color-pick">
-                  <input id="cfgPopupColor" type="color" value="#000000" aria-label="Pop-up Color">
-                  <input id="cfgPopupHex" type="text" value="#000000" maxlength="7" spellcheck="false" aria-label="Pop-up Color hex">
+                  <input id="cfgPopupColor" type="color" value="#1e1e1e" aria-label="Pop-up Color">
+                  <input id="cfgPopupHex" type="text" value="#1e1e1e" maxlength="7" spellcheck="false" aria-label="Pop-up Color hex">
                 </div>
                 <label class="color-opacity">Opacidade
-                  <input id="cfgPopupOpacity" type="range" min="0" max="100" value="70">
-                  <span id="cfgPopupOpacityVal">70%</span>
+                  <input id="cfgPopupOpacity" type="range" min="0" max="100" value="80">
+                  <span id="cfgPopupOpacityVal">80%</span>
                 </label>
                 <div class="color-preview popup" id="cfgPopupPreview"><b>Pop-up</b><span>menus, cartões e mensagens</span></div>
               </div>

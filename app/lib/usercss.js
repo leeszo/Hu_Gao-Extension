@@ -3,7 +3,8 @@
 // Funciona no service worker da extensão, no popup/options e nos testes em Node.
 
 const META_RE = /\/\*\s*==UserStyle==([\s\S]*?)==\/UserStyle==\s*\*\//;
-const TOKEN_RE = /\/\*\[\[\s*([\w-]+)\s*\]\]\*\//g;
+// aceita também o token escapado `/*[[nome]]*\/` (convenção do Stylus dentro do bloco de metadados)
+const TOKEN_RE = /\/\*\[\[\s*([\w-]+)\s*\]\]\*\\?\//g;
 
 function unquote(s) {
   const t = s.trim();
@@ -25,7 +26,7 @@ export function parseMetadata(code) {
     const line = lines[i].trim();
     if (!line.startsWith('@')) continue;
 
-    const varLine = line.match(/^@(var|advanced)\s+(\w+)\s+(\w+)\s+(?:"([^"]*)"|'([^']*)')\s*(.*)$/);
+    const varLine = line.match(/^@(var|advanced)\s+(\w+)\s+([\w-]+)\s+(?:"([^"]*)"|'([^']*)')\s*(.*)$/);
     if (varLine) {
       const type = varLine[2].toLowerCase();
       const name = varLine[3];
