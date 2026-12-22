@@ -20,7 +20,7 @@ internal static class Program
         }
         catch (Exception ex)
         {
-            MessageBox.Show(ex.Message, "Hu Gao Extension", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(ex.Message, "Hu Gao", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 }
@@ -55,7 +55,7 @@ internal sealed class MainForm : Form
 
     public MainForm()
     {
-        Text = "Hu Gao Extension // HU TAO";
+        Text = "Hu Gao // HU TAO";
         try { Icon = Icon.ExtractAssociatedIcon(Environment.ProcessPath ?? Application.ExecutablePath); } catch { }
         FormBorderStyle = FormBorderStyle.None;
         Width = 1440;
@@ -277,7 +277,7 @@ internal sealed class MainForm : Form
         core.NavigationCompleted += (_, e) =>
         {
             if (!e.IsSuccess)
-                MessageBox.Show(this, "Falha ao carregar a interface (" + e.WebErrorStatus + ").", "Hu Gao Extension",
+                MessageBox.Show(this, "Falha ao carregar a interface (" + e.WebErrorStatus + ").", "Hu Gao",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
         };
 

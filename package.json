@@ -2,8 +2,9 @@
   "name": "hugao-extension",
   "version": "2.0.0",
   "private": true,
+  "author": "leeszo",
   "type": "module",
-  "description": "Hu Gao Extension — extensão de temas CSS com o app visual completo embutido e loja VThemes.",
+  "description": "Hu Gao — extensão de temas CSS com o app visual completo embutido e loja VThemes.",
   "scripts": {
     "catalog": "node scripts/build-catalog.mjs",
     "import:vsthemes": "node scripts/vsthemes-import.mjs",

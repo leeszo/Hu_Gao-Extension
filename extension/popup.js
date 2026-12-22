@@ -43,7 +43,7 @@ function render() {
     const text = document.createElement('span');
     text.textContent = isWeb
       ? 'Nenhum estilo combina com esta página. Crie um abaixo ou abra a loja.'
-      : 'O navegador não deixa extensões estilizarem chrome://, edge:// e páginas parecidas. Abra um site comum para aplicar seus temas.';
+      : 'O navegador não deixa extensões estilizarem chrome://, edge:// e páginas parecidas. Sua nova aba, porém, é a página Hu Gao.';
     box.append(img, title, text);
     list.append(box);
     return;

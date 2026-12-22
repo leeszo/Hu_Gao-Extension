@@ -19,8 +19,8 @@
     <DebugSymbols>false</DebugSymbols>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <Version>3.0.0</Version>
-    <Product>Hu Gao Extension</Product>
-    <Description>Hu Gao Extension — Visual Deck autônomo HU TAO</Description>
+    <Product>Hu Gao</Product>
+    <Description>Hu Gao — Visual Deck autônomo HU TAO</Description>
   </PropertyGroup>
 
   <ItemGroup>

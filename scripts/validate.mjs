@@ -23,7 +23,7 @@ const required = [
   'extension/lib/usercss.js', 'extension/data/catalog.json',
   'extension/icons/icon16.png', 'extension/icons/icon48.png', 'extension/icons/icon128.png',
   'extension/app/index.html', 'extension/app/app.js', 'extension/app/app.css', 'extension/app/manifest.webmanifest', 'extension/app/sw.js',
-  'extension/app/store.json', 'extension/app/lib/usercss.js', '.github/workflows/pages.yml',
+  'extension/app/store.json', 'extension/app/lib/usercss.js', 'extension/newtab.html', 'extension/newtab.css', '.github/workflows/pages.yml',
   'extension/Backgrounds/Videos/hu-tao.jpg', 'extension/assets/hu-gao-face.png',
   'extension/app/icons/icon192.png', 'extension/app/icons/icon512.png',
   'catalog/store.json', 'catalog/sources/curated.txt', 'catalog/themes/manifest.json',
@@ -38,6 +38,8 @@ ok(manifest.manifest_version === 3, 'manifest_version deve ser 3');
 for (const key of ['background', 'action', 'options_page', 'icons']) ok(!!manifest[key], `manifest sem campo ${key}`);
 const bgPath = manifest.background?.service_worker;
 ok(bgPath && existsSync(path.join(root, 'extension', bgPath)), 'service worker do manifest não existe');
+ok(manifest.chrome_url_overrides?.newtab === 'newtab.html', 'manifest sem a página Hu Gao na nova aba');
+ok(existsSync(path.join(root, 'extension/newtab.html')) && existsSync(path.join(root, 'extension/newtab.css')), 'nova aba Hu Gao ausente');
 const extIcon = manifest.icons?.['128'];
 ok(extIcon && existsSync(path.join(root, 'extension', extIcon)), 'ícone 128 do manifest não existe');
 
@@ -241,12 +243,12 @@ ok(publicItems.filter((i) => typeof i.previewImage === 'string' && i.previewImag
 ok(publicItems.every((i) => Object.prototype.hasOwnProperty.call(i, 'previewImage')), 'previewImage ausente no catálogo');
 ok(publicItems.filter((i) => i.publicPost).length === 1, 'a área Temas públicos deve ter só o post do Discord do xibata');
 ok(publicItems.find((i) => i.publicPost)?.publicName === 'xibata do ander', 'post público do Discord deve se chamar xibata do ander');
-ok(manifest.name === 'Hu Gao Extension' && manifest.short_name === 'Hu Gao', 'manifest deve usar o nome Hu Gao Extension/Hu Gao');
+ok(manifest.name === 'Hu Gao' && manifest.short_name === 'Hu Gao', 'manifest deve usar o nome Hu Gao/Hu Gao');
 ok(existsSync(path.join(root, 'extension/app/index.html')), 'app migrado ausente em extension/app');
 ok(existsSync(path.join(root, 'extension/Backgrounds')), 'Backgrounds migrado ausente em extension/Backgrounds');
 ok(extHtml.includes('data-view="app"'), 'nav da extensão sem o App');
 ok(manifest.version === '2.5.0', `manifest da extensão deve estar em 2.5.0 (achou ${manifest.version})`);
-ok(extHtml.includes('Hu Gao Extension') && extHtml.includes('id="view-css"'), 'extensão sem o nome Hu Gao Extension ou a view CSS');
+ok(extHtml.includes('Hu Gao') && extHtml.includes('id="view-css"'), 'extensão sem o nome Hu Gao ou a view CSS');
 ok(extHtml.includes('id="cssStyleSelect"') && extHtml.includes('id="cssVars"') && extHtml.includes('id="cssExtra"'), 'view CSS sem seletor de estilo, variáveis ou CSS extra');
 ok(extHtml.includes('id="migrateCode"') && extHtml.includes('id="migrateSite"') && extHtml.includes('id="migrateBase"'), 'view CSS sem a área de migração do VThemes');
 ok(!extHtml.includes('lookToggle'), 'a alternância AMOLED deveria ter sido removida');

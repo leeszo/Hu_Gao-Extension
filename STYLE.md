@@ -1,4 +1,4 @@
-# VOLT NOIR — sistema visual do Hu Gao Extension
+# VOLT NOIR — sistema visual do Hu Gao
 
 Estilo próprio do produto. Não é um "tema escuro genérico": é um sistema com
 regras fixas, aplicado no app visual, na extensão e no shell desktop.

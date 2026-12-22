@@ -1,11 +1,12 @@
 {
   "manifest_version": 3,
-  "name": "Hu Gao Extension",
+  "name": "Hu Gao",
   "short_name": "Hu Gao",
   "version": "2.5.0",
-  "description": "Hu Gao Extension: estilos CSS por site, variáveis visuais, Font, cursor packs com escopo global ou por site, loja VThemes, Temas públicos, app completo embutido e editor ao vivo. Visual Hu Tao em vermelho e dourado, tema Hu Tao × Discord como CSS padrão e loja Discord/Telegram/cursores.",
+  "description": "Hu Gao: estilos CSS por site, variáveis visuais, Font, cursor packs com escopo global ou por site, loja VThemes, Temas públicos, app completo embutido e editor ao vivo. Visual Hu Tao em vermelho e dourado, tema Hu Tao × Discord como CSS padrão e loja Discord/Telegram/cursores.",
   "permissions": ["storage", "tabs", "scripting"],
-  "host_permissions": ["<all_urls>"],
+  "host_permissions": ["<all_urls>", "file:///*"],
+  "chrome_url_overrides": { "newtab": "newtab.html" },
   "web_accessible_resources": [
     { "resources": ["Backgrounds/Videos/hu-tao.jpg", "assets/hu-gao-face.png"], "matches": ["<all_urls>"] }
   ],

@@ -218,7 +218,7 @@ function buildChunks(styles, url, settings = {}) {
 }
 
 async function refreshTab(tabId, url) {
-  if (!/^https?:\/\//i.test(url || '')) {
+  if (!/^(https?|file):\/\//i.test(url || '')) {
     const prev = applied.get(tabId);
     applied.delete(tabId);
     if (prev?.css) chrome.scripting.removeCSS({ target: { tabId, allFrames: true }, css: prev.css, origin: 'USER' }).catch(() => {});

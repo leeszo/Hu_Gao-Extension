@@ -870,7 +870,7 @@ function pageGithub(host) {
   </header>
   <main class="gh-main">
     <div class="row" style="margin-bottom:14px;flex-wrap:wrap">
-      <strong style="font-size:16px">leeszo / Stylus-Themes-Websites</strong>
+      <strong style="font-size:16px">leeszo / Hu_Gao-Extension</strong>
       <span class="pill">Public</span>
       <span class="grow"></span>
       <span class="btn-demo">Star · 61</span>
@@ -996,8 +996,8 @@ function pageTikTok(host) {
 function pageTelegram(host) {
   return `
 <div class="tg">
-  <aside class="tg-side"><div class="brand"><i></i> Tele</div><div class="input-demo">Pesquisar</div><div class="nav on">Hu Gao Extension</div><div class="nav">Canal de novidades</div><div class="nav">Arte & CSS</div><div class="nav">Off-topic</div></aside>
-  <main class="tg-chat"><header class="tg-head"><b>Hu Gao Extension</b><span class="muted">1 234 inscritos</span></header><div class="tg-msgs">
+  <aside class="tg-side"><div class="brand"><i></i> Tele</div><div class="input-demo">Pesquisar</div><div class="nav on">Hu Gao</div><div class="nav">Canal de novidades</div><div class="nav">Arte & CSS</div><div class="nav">Off-topic</div></aside>
+  <main class="tg-chat"><header class="tg-head"><b>Hu Gao</b><span class="muted">1 234 inscritos</span></header><div class="tg-msgs">
     <div class="card">Novo tema instalado em ${host}: painéis com fundo personalizado e fonte customizada.</div>
     <div class="card">A loja está toda gratuita — wallpapers, rotativos, skins e cursores do VThemes.</div>
     <div class="card">Teste o simulador do app visual para ver o tema antes de instalar.</div>
@@ -1846,7 +1846,7 @@ function publicPostCard(item) {
   const who = document.createElement('div');
   who.className = 'post-who';
   const author = document.createElement('b');
-  author.textContent = item.postedBy || item.author || 'Hu Gao Extension';
+  author.textContent = item.postedBy || item.author || 'Hu Gao';
   const sub = document.createElement('span');
   sub.textContent = [item.handle, formatPostDate(item.postedAt)].filter(Boolean).join(' · ') || 'comunidade';
   who.append(author, sub);
@@ -2547,7 +2547,7 @@ function openDetail(item) {
     postMeta.className = 'post-detail-meta';
     const liked = publicLiked(item.id);
     const bits = [
-      `Postado por ${item.postedBy || item.author || 'Hu Gao Extension'}`,
+      `Postado por ${item.postedBy || item.author || 'Hu Gao'}`,
       item.handle || '',
       item.postedAt ? formatPostDate(item.postedAt) : '',
       `♥ ${(Number(item.likes) || 0) + (liked ? 1 : 0)}`,

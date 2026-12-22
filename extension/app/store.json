@@ -1,7 +1,7 @@
 {
-  "name": "Hu Gao Extension Store",
+  "name": "Hu Gao Store",
   "version": 5,
-  "generatedAt": "2026-12-22T23:25:36.798Z",
+  "generatedAt": "2026-12-22T23:41:58.280Z",
   "counts": {
     "total": 69,
     "vsthemes": 53,
@@ -192,7 +192,7 @@
       ],
       "previewImage": "Backgrounds/Videos/hu-tao.jpg",
       "source": "repo",
-      "description": "Tema padrão da Hu Gao Extension: Discord com a arte Hu Tao do VThemes, janela flutuante arredondada, painéis de vidro tintado, pop-ups, cor de tema, ícone do home, top bar e fonte configuráveis. O CSS original (maykotto) fica preservado; a versão migrada melhora fallbacks, variáveis e o simulador do app.",
+      "description": "Tema padrão da Hu Gao: Discord com a arte Hu Tao do VThemes, janela flutuante arredondada, painéis de vidro tintado, pop-ups, cor de tema, ícone do home, top bar e fonte configuráveis. O CSS original (maykotto) fica preservado; a versão migrada melhora fallbacks, variáveis e o simulador do app.",
       "author": "xibata do ander",
       "postedBy": "xibata do ander",
       "handle": "@xibata",

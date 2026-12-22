@@ -929,7 +929,7 @@ function renderPublic() {
     const head = h('header', { class: 'post-head' },
       avatar,
       h('div', { class: 'post-who' },
-        h('b', {}, item.postedBy || item.author || 'Hu Gao Extension'),
+        h('b', {}, item.postedBy || item.author || 'Hu Gao'),
         h('span', {}, [item.handle, formatPostDate(item.postedAt)].filter(Boolean).join(' · ') || 'comunidade')),
       badge);
     const cover = h('div', {

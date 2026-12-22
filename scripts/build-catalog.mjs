@@ -283,7 +283,7 @@ async function buildSiteThemes() {
       source: 'repo',
       description: t.description,
       author: t.postedBy || t.author || '',
-      postedBy: t.postedBy || t.author || 'Hu Gao Extension',
+      postedBy: t.postedBy || t.author || 'Hu Gao',
       handle: t.handle || '',
       postedAt: t.postedAt || '',
       likes: Number.isFinite(Number(t.likes)) ? Number(t.likes) : 0,
@@ -317,7 +317,7 @@ const groups = [...new Set(imported.map((i) => i.group))].map((label) => ({
 const needsFinish = imported.filter((i) => i.needsFinish).length;
 const cursors = imported.filter((i) => i.kind === 'cursor').length;
 const catalog = {
-  name: 'Hu Gao Extension Store',
+  name: 'Hu Gao Store',
   version: 5,
   generatedAt: new Date().toISOString(),
   counts: {
