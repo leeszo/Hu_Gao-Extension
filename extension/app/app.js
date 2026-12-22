@@ -1120,7 +1120,7 @@ function pageStart() {
     </button>`).join('');
 
   const items = state.catalog?.items || [];
-  const featured = items.filter((i) => i.source === 'vsthemes' && i.section === 'principais');
+  const featured = items.filter((i) => i.kind === 'site-theme').slice(0, 5);
   const feat = featured.map((i, n) => `
     <button class="feat" type="button" data-theme="${esc(i.id)}" title="Ver detalhes de ${esc(i.name)}">
       <span class="feat-num">${String(n + 1).padStart(2, '0')}</span>
@@ -1132,7 +1132,7 @@ function pageStart() {
       <span class="feat-arrow">→</span>
     </button>`).join('');
 
-  const principais = items.filter((i) => i.section === 'principais').length;
+  const cursorPacks = items.filter((i) => i.kind === 'cursor').length;
 
   return `
 <div class="start${reduce}" style="--acid:${acid};--acid2:${acid2}">
@@ -1165,7 +1165,7 @@ function pageStart() {
         </div>
         <div class="stats">
           <div><b>${items.length}</b><span>itens na loja</span></div>
-          <div><b>${principais}</b><span>principais VThemes</span></div>
+          <div><b>${cursorPacks}</b><span>cursor packs</span></div>
           <div><b>${all.length}</b><span>nós simulados</span></div>
           <div><b>100%</b><span>gratuito</span></div>
         </div>
@@ -1186,7 +1186,9 @@ function pageStart() {
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;background:#000;color:#eaeae2;font-family:ui-monospace,"Cascadia Code","JetBrains Mono",Consolas,monospace}
-.start{position:relative;min-height:100vh;overflow:hidden;background:linear-gradient(180deg,rgba(0,0,0,.8),rgba(0,0,0,.92))}
+.start{position:relative;min-height:100vh;overflow:hidden;background:linear-gradient(180deg,rgba(8,2,4,.78),rgba(8,2,4,.9))}
+.start::before{content:"";position:absolute;left:-70px;bottom:-80px;width:380px;height:370px;background:url('../assets/hugao/widget.jpg') center/contain no-repeat;opacity:.14;pointer-events:none;mix-blend-mode:screen}
+.start::after{content:"";position:absolute;right:-90px;top:-90px;width:420px;height:420px;background:url('../assets/hugao/watermark.jpg') center/contain no-repeat;opacity:.12;pointer-events:none;mix-blend-mode:screen}
 .bg-grid{position:absolute;inset:-44px;z-index:0;pointer-events:none;opacity:.55;
   background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
   background-size:44px 44px;

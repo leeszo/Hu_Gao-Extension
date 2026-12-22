@@ -551,3 +551,136 @@ app.__noop { display: none; }
   color: transparent;
   font-size: 0;
 }
+
+/* =====================================================================
+   Hu Gao // Hu Tao no Studio: banner do app, fantasma como marca,
+   vidro quente, dourado e ornamentos de flor/borboleta.
+   ===================================================================== */
+body,
+html[data-look="amoled"] body {
+  background:
+    linear-gradient(180deg, rgba(12, 3, 6, .58) 0%, rgba(12, 3, 6, .34) 42%, rgba(9, 2, 4, .7) 100%),
+    radial-gradient(80% 60% at 85% 0%, rgba(238, 183, 64, .10), transparent 60%),
+    url("assets/hugao/banner-1920.jpg") center / cover fixed no-repeat,
+    #0a0305;
+}
+.side,
+html[data-look="amoled"] .side {
+  background: linear-gradient(180deg, rgba(38, 10, 16, .74), rgba(9, 2, 5, .88));
+  border-color: rgba(238, 183, 64, .22);
+  box-shadow: 0 30px 80px -40px #000, inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+.brand { padding: 6px 6px 10px; gap: 12px; }
+.brand .logo {
+  width: 38px; height: 38px;
+  border-radius: 12px;
+  background: url("assets/hu-gao-face.png") center / cover no-repeat !important;
+  border: 1px solid rgba(238, 183, 64, .55);
+  box-shadow: 0 10px 26px -12px rgba(181, 25, 48, .9), inset 0 0 0 1px rgba(255, 255, 255, .06);
+  image-rendering: auto;
+  font-size: 0;
+  color: transparent;
+}
+.brand strong {
+  font-family: var(--font-display);
+  font-size: 16px;
+  letter-spacing: .3px;
+  background: linear-gradient(92deg, #ffe9bd, #f6a13a 55%, #e2533f);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.brand small { color: #d9a8a4; letter-spacing: .6px; text-transform: uppercase; font-size: 10px; }
+#nav button {
+  border-radius: 11px;
+  border: 1px solid transparent;
+  transition: background .14s var(--ease), border-color .14s var(--ease), color .14s var(--ease);
+}
+#nav button:hover { background: rgba(181, 25, 48, .16); color: #ffd9a8; }
+#nav button.active,
+html[data-look="amoled"] #nav button.active {
+  background: linear-gradient(100deg, rgba(181, 25, 48, .42), rgba(238, 183, 64, .16));
+  border-color: rgba(238, 183, 64, .5);
+  color: #ffe7b0;
+  box-shadow: inset 2px 0 0 #eeb740, 0 0 26px -14px #eeb740;
+}
+.side-foot { border-top: 1px solid rgba(238, 183, 64, .16); gap: 8px; }
+.side-foot::before {
+  content: "";
+  display: block;
+  height: 74px;
+  border-radius: 12px;
+  border: 1px solid rgba(238, 183, 64, .28);
+  background: url("assets/hugao/heart.jpg") center / cover no-repeat;
+  box-shadow: 0 14px 30px -18px #b51930;
+}
+main {
+  position: relative;
+  background: linear-gradient(180deg, rgba(12, 3, 6, .5), rgba(12, 3, 6, .3) 55%, rgba(12, 3, 6, .5));
+  border: 1px solid rgba(238, 183, 64, .16);
+  box-shadow: 0 30px 90px -50px #000, inset 0 1px 0 rgba(255, 255, 255, .04);
+}
+main::after {
+  content: "";
+  position: fixed;
+  right: 22px; bottom: 16px;
+  width: 150px; height: 150px;
+  background: url("assets/hugao/flowers.jpg") center / cover no-repeat;
+  opacity: .15;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+.topbar h1 {
+  font-family: var(--font-display);
+  color: #ffe9c4;
+  text-shadow: 0 2px 20px rgba(181, 25, 48, .6);
+}
+.topbar h1::after {
+  content: "";
+  display: inline-block;
+  width: 14px; height: 14px;
+  margin-left: 10px;
+  vertical-align: -1px;
+  background: url("assets/hugao/flowers.jpg") center / cover no-repeat;
+  opacity: .95;
+}
+.sub { color: #d8b6b0; }
+.btn { border-radius: 10px; }
+.btn:hover { border-color: rgba(238, 183, 64, .45); background: rgba(50, 12, 18, .8); }
+.btn.primary,
+html[data-look="amoled"] .btn.primary {
+  background: linear-gradient(135deg, #b51930, #e2533f 55%, #eeb740);
+  border-color: rgba(255, 214, 140, .6);
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .45);
+  box-shadow: 0 12px 28px -16px #e2533f;
+}
+.btn.primary:hover { filter: brightness(1.08); background: linear-gradient(135deg, #c61f38, #ee6148 55%, #f7c455); }
+.chip { border-radius: 99px; }
+.chip.active,
+html[data-look="amoled"] .chip.active {
+  background: linear-gradient(135deg, #b51930, #eeb740);
+  border-color: rgba(255, 214, 140, .7);
+  color: #fff;
+}
+.store-hero {
+  background:
+    linear-gradient(100deg, rgba(181, 25, 48, .42), rgba(16, 4, 7, .78) 58%),
+    url("assets/hugao/heart.jpg") right center / 290px auto no-repeat;
+  border-color: rgba(238, 183, 64, .35);
+}
+.style-card, .panel, .post-card, .theme-card, .editor-side, .font-side, .css-side, .cursor-side {
+  background: linear-gradient(160deg, rgba(48, 12, 19, .6), rgba(11, 3, 6, .74));
+  border-color: rgba(238, 183, 64, .2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 18px 42px -32px #000;
+}
+.style-card:hover, .theme-card:hover, .post-card:hover { border-color: rgba(238, 183, 64, .5); }
+.style-card .title { color: #ffe9c4; }
+.style-card .desc, .theme-meta, .post-desc { color: #c9a9a4; }
+.pill { border-color: rgba(238, 183, 64, .3); color: #e8c58e; background: rgba(30, 8, 12, .7); }
+a { color: #f6a13a; }
+::selection { background: #b51930; color: #fff; }
+::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #b51930, #eeb740); border: 2px solid #0a0305; }
+input[type="search"], input[type="text"], select, textarea { background: rgba(14, 4, 7, .82); border-color: rgba(238, 183, 64, .22); }
+input:focus, select:focus, textarea:focus { border-color: rgba(238, 183, 64, .7); box-shadow: 0 0 0 1px rgba(238, 183, 64, .2); }
+

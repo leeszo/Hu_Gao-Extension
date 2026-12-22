@@ -37,7 +37,7 @@ const state = {
 
 const VIEW_META = {
   styles: ['Estilos', 'Ative, edite e gerencie seus temas por site.'],
-  store: ['Loja', 'Catálogo gratuito: Temas públicos (CSS global), wallpapers, skins e 24 cursores VThemes com prévia própria.'],
+  store: ['Loja', 'Catálogo gratuito: Temas do repositório, skins Discord/Telegram e 16 cursor packs VThemes com banner real.'],
   publicos: ['Temas públicos', 'Temas do repositório como posts da comunidade: autor, descrição, tags, curtidas e download do .user.css.'],
   app: ['App', 'O app visual completo (simulador, loja, favoritos, Ajustes e cursores) agora vive dentro da extensão.'],
   css: ['CSS', 'Ajuste todas as variáveis do CSS instalado e adicione CSS extra global.'],

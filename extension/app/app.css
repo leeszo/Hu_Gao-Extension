@@ -2394,3 +2394,52 @@ body {
 .panel-tabs { gap: 6px; }
 .panel-tabs button { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .panel-tabs button { margin: 0; }
+
+/* =====================================================================
+   Hu Gao Media: banner, fantasma, flor e widget por todo o app
+   ===================================================================== */
+body {
+  background:
+    linear-gradient(185deg, rgba(12, 3, 6, .55), rgba(90, 14, 28, .22) 55%, rgba(7, 2, 4, .82)),
+    radial-gradient(80% 60% at 85% 0%, rgba(238, 183, 64, .12), transparent 60%),
+    url("../assets/hugao/banner-1920.jpg") center / cover fixed no-repeat,
+    #0a0305;
+}
+.chrome {
+  background: linear-gradient(180deg, rgba(34, 9, 15, .92), rgba(10, 3, 6, .8));
+  border-bottom: 1px solid rgba(238, 183, 64, .2);
+}
+.panel {
+  background-image: linear-gradient(180deg, rgba(38, 10, 16, .72), rgba(10, 3, 6, .86));
+  border-color: rgba(238, 183, 64, .18);
+}
+.rail { background: rgba(18, 5, 9, .66); border-color: rgba(238, 183, 64, .16); }
+.rail-vertical { color: #7a4a4a; }
+.rail-eq i { background: #eeb740; }
+.stage {
+  border-color: rgba(238, 183, 64, .28);
+  box-shadow: 0 30px 90px -45px #000, inset 0 0 0 1px rgba(255, 255, 255, .03);
+}
+.group, .store-card, .site-spotlight {
+  background-color: rgba(30, 8, 13, .62);
+  border-color: rgba(238, 183, 64, .18);
+}
+.store-card:hover { border-color: rgba(238, 183, 64, .45); }
+.store-name { color: #ffe9c4; }
+.panel-kicker { color: #eeb740; }
+.chip.active {
+  background: linear-gradient(135deg, #b51930, #eeb740);
+  border-color: rgba(255, 214, 140, .7);
+  color: #fff;
+}
+.btn.primary {
+  background: linear-gradient(135deg, #b51930, #e2533f 55%, #eeb740);
+  border-color: rgba(255, 214, 140, .5);
+  color: #fff;
+}
+.btn.primary:hover { filter: brightness(1.08); }
+.mock-tab.active { box-shadow: inset 0 2px 0 #eeb740; }
+.urlbar:focus-within { border-color: #eeb740; box-shadow: 0 0 26px -14px #eeb740; }
+::selection { background: #b51930; color: #fff; }
+::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #b51930, #eeb740); }
+
