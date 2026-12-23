@@ -296,3 +296,7 @@ button.primary:hover { filter: brightness(1.08); }
 .empty img { width: 104px; }
 .list { max-height: 190px; }
 
+
+/* ---------- ícones Hu Tao ---------- */
+.store-btn img, .ts-edit img { width: 13px; height: 13px; margin-right: 4px; vertical-align: -2px; }
+.qg-ico { width: 11px; height: 11px; margin-right: 4px; vertical-align: -1px; }

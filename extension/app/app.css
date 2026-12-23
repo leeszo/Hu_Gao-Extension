@@ -2443,3 +2443,15 @@ body {
 ::selection { background: #b51930; color: #fff; }
 ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #b51930, #eeb740); }
 
+
+/* ---------- ícones Hu Tao nas abas do painel ---------- */
+.panel-tabs button .tab-ico {
+  width: 11px; height: 11px;
+  margin-right: 3px;
+  vertical-align: -1px;
+  opacity: .85;
+}
+.panel-tabs button.active .tab-ico { opacity: 1; }
+
+.panel-tabs button span { display: none; }
+
