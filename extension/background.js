@@ -222,8 +222,7 @@ async function refreshTab(tabId, url) {
     const prev = applied.get(tabId);
     applied.delete(tabId);
     if (prev?.css) chrome.scripting.removeCSS({ target: { tabId, allFrames: true }, css: prev.css, origin: 'USER' }).catch(() => {});
-    chrome.action.setBadgeText({ tabId, text: '' }).catch(() => {});
-    return;
+      return;
   }
   const [styles, settings] = await Promise.all([getStyles(), getSettings()]);
   const built = buildChunks(styles, url, settings);
@@ -245,8 +244,6 @@ async function refreshTab(tabId, url) {
       return;
     }
   } else applied.delete(tabId);
-  chrome.action.setBadgeText({ tabId, text: matchedNames.length ? String(matchedNames.length) : '' }).catch(() => {});
-  chrome.action.setBadgeBackgroundColor({ tabId, color: '#d4ff3f' }).catch(() => {});
 }
 
 function scheduleRefresh(tabId, url) {
