@@ -473,6 +473,13 @@ function renderCssView() {
     state.cssDraftFor = style.id;
   }
   const { vars } = parseMetadata(style.code || '');
+  const count = $('#cssVarsCount');
+  if (count) count.textContent = `${vars.length} variáveis`;
+  const summary = $('#cssSummary');
+  if (summary) {
+    const blocks = parseBlocks(style.code || '');
+    summary.textContent = `${style.name} · ${vars.length} variáveis · ${blocks.length ? 'escopo por site' : 'global'}`;
+  }
   const box = $('#cssVars');
   box.innerHTML = '';
   if (!vars.length) box.append(h('p', { class: 'hint' }, 'Este CSS não tem variáveis @var/@advanced. Use o CSS extra abaixo ou o Editor.'));
@@ -485,6 +492,8 @@ function renderCssView() {
     box.append(row);
   }
   $('#cssExtra').value = state.settings.extraCss || '';
+  fillMediaFields(style);
+  renderMediaPresets();
   updateCssPreview(style);
 }
 
@@ -552,6 +561,122 @@ async function clearExtraCss() {
   state.settings.extraCss = '';
   await persistSettings();
   toast('CSS extra removido.');
+}
+
+/* ---------- editor de CSS avançado: abas, mídia, snippets ---------- */
+
+let cssTab = 'vars';
+
+function setCssTab(name) {
+  cssTab = ['vars', 'media', 'extra', 'migrate'].includes(name) ? name : 'vars';
+  for (const b of document.querySelectorAll('#cssTabs [data-css-tab]')) b.classList.toggle('active', b.dataset.cssTab === cssTab);
+  for (const p of document.querySelectorAll('[data-css-panel]')) p.classList.toggle('hidden', p.dataset.cssPanel !== cssTab);
+}
+
+function hexAlpha(hex, pct) {
+  const h = normalizeHex(hex, '#000000').slice(1);
+  const a = Math.round(Math.max(0, Math.min(100, Number(pct) || 0)) * 2.55).toString(16).padStart(2, '0');
+  return '#' + h + a;
+}
+
+function splitHexAlpha(value, fallbackColor = '#000000', fallbackOpacity = 0) {
+  const m = String(value || '').trim().match(/^#([0-9a-f]{6})([0-9a-f]{2})?$/i);
+  if (!m) return [fallbackColor, fallbackOpacity];
+  return ['#' + m[1].toLowerCase(), m[2] ? Math.round(parseInt(m[2], 16) / 2.55) : 100];
+}
+
+const MEDIA_PRESETS = [
+  ['Hu Tao', 'Backgrounds/Videos/hu-tao.jpg'],
+  ['Banner', 'assets/hugao/banner.jpg'],
+  ['Coração', 'assets/hugao/heart.jpg'],
+  ['Widget', 'assets/hugao/widget.jpg'],
+  ['Fantasma', 'assets/hu-gao-face.png'],
+];
+
+function renderMediaPresets() {
+  const box = $('#mediaPresets');
+  if (!box) return;
+  box.innerHTML = '';
+  for (const [label, rel] of MEDIA_PRESETS) {
+    const url = chrome.runtime.getURL(rel);
+    box.append(h('button', {
+      type: 'button',
+      class: 'media-preset',
+      title: label,
+      onclick: () => { $('#mediaUrl').value = url; },
+    }, h('i', { style: `background-image:url("${url}")` }), h('span', {}, label)));
+  }
+}
+
+function fillMediaFields(style) {
+  if (!style) return;
+  const v = { ...(style.values || {}), ...state.cssValues };
+  const url = v.bg || v.background || v['bg-custom'] || '';
+  const [color, op] = splitHexAlpha(v['bg-overlay'] || v.overlay || '#1a070b59', '#1a070b', 35);
+  const blur = (String(v['bg-blur'] || '').match(/blur\((\d+)px\)/) || [])[1] || '';
+  if ($('#mediaUrl')) $('#mediaUrl').value = url;
+  if ($('#mediaColor')) $('#mediaColor').value = color;
+  if ($('#mediaColorHex')) $('#mediaColorHex').value = color;
+  if ($('#mediaOpacity')) $('#mediaOpacity').value = op;
+  if ($('#mediaOpacityVal')) $('#mediaOpacityVal').textContent = op + '%';
+  if ($('#mediaBlur')) $('#mediaBlur').value = blur ? blur + 'px' : '';
+}
+
+async function applyMedia() {
+  const style = state.styles.find((s) => s.id === state.cssStyleId);
+  if (!style) return;
+  const { vars } = parseMetadata(style.code || '');
+  const names = new Set(vars.map((v) => v.name));
+  const url = $('#mediaUrl')?.value.trim() || '';
+  const color = $('#mediaColorHex')?.value || $('#mediaColor')?.value || '#1a070b';
+  const op = Number($('#mediaOpacity')?.value) || 0;
+  const blur = $('#mediaBlur')?.value || '';
+  let changed = 0;
+  const set = (name, val) => { if (names.has(name)) { state.cssValues[name] = val; changed++; } };
+  if (url) {
+    for (const n of ['bg', 'bg-custom', 'background']) set(n, url);
+  }
+  for (const n of ['bg-overlay', 'overlay']) set(n, hexAlpha(color, op));
+  set('bg-blur', blur ? `backdrop-filter: blur(${blur}); -webkit-backdrop-filter: blur(${blur});` : '');
+  if (!changed) { toast('Este estilo não tem variáveis de mídia/overlay para preencher.'); return; }
+  style.values = { ...state.cssValues };
+  style.updatedAt = Date.now();
+  await persist();
+  renderCssView();
+  toast(`Mídia aplicada em ${style.name}.`);
+}
+
+const SNIPPETS = {
+  fundo: '/* fundo global */\nhtml { background: #0a0305 url("") center / cover no-repeat fixed !important; }',
+  overlay: '/* camada de overlay */\nhtml::after { content: ""; position: fixed; inset: 0; pointer-events: none; background: rgba(26, 7, 11, .35) !important; }',
+  vidro: '/* painéis de vidro */\n.theme-dark, .theme-light { --background-primary: transparent !important; --background-secondary: rgba(0, 0, 0, .3) !important; }',
+  borda: '/* bordas douradas */\n* { border-color: rgba(238, 183, 64, .22) !important; }',
+  cursor: '/* cursor customizado */\n* { cursor: url(""), auto !important; }',
+  scroll: '/* scrollbar Hu Tao */\n* { scrollbar-color: #eeb740 #0a0305; scrollbar-width: thin; }',
+};
+
+function insertSnippet(key) {
+  const box = $('#cssExtra');
+  const text = SNIPPETS[key];
+  if (!box || !text) return;
+  const start = box.selectionStart ?? box.value.length;
+  const end = box.selectionEnd ?? box.value.length;
+  const pad = box.value && start > 0 && box.value[start - 1] !== '\n' ? '\n' : '';
+  box.value = box.value.slice(0, start) + pad + text + '\n' + box.value.slice(end);
+  box.focus();
+  box.selectionStart = box.selectionEnd = start + pad.length + text.length + 1;
+}
+
+async function copyCompiledCss() {
+  const style = state.styles.find((s) => s.id === state.cssStyleId);
+  if (!style) return;
+  const res = compileForUrl(style.code || '', 'https://exemplo.com/', state.cssValues);
+  try {
+    await navigator.clipboard.writeText(res.css);
+    toast('CSS compilado copiado.');
+  } catch {
+    download('css-compilado.css', res.css, 'text/css;charset=utf-8');
+  }
 }
 
 // Migra um CSS colado (ex.: VThemes) sem alterar o original: o texto fica em
@@ -1101,7 +1226,20 @@ async function init() {
   $('#cssExtraClear')?.addEventListener('click', clearExtraCss);
   $('#migrateRun')?.addEventListener('click', migrateCss);
   $('#migrateDownload')?.addEventListener('click', downloadMigratedCss);
-  $('#lookToggle')?.addEventListener('click', () => {});
+  for (const b of document.querySelectorAll('#cssTabs [data-css-tab]')) b.addEventListener('click', () => setCssTab(b.dataset.cssTab));
+  $('#cssVarsCopy')?.addEventListener('click', copyCompiledCss);
+  $('#cssPreviewReload')?.addEventListener('click', () => updateCssPreview(state.styles.find((s) => s.id === state.cssStyleId)));
+  $('#mediaApply')?.addEventListener('click', applyMedia);
+  $('#mediaReset')?.addEventListener('click', () => {
+    const s = state.styles.find((x) => x.id === state.cssStyleId);
+    if (s) { state.cssValues = { ...(s.values || {}) }; fillMediaFields(s); }
+  });
+  $('#mediaClear')?.addEventListener('click', () => { const u = $('#mediaUrl'); if (u) u.value = ''; });
+  $('#mediaColor')?.addEventListener('input', (e) => { const t = $('#mediaColorHex'); if (t) t.value = e.target.value; });
+  $('#mediaColorHex')?.addEventListener('input', (e) => { if (/^#[0-9a-f]{6}$/i.test(e.target.value)) { const c = $('#mediaColor'); if (c) c.value = e.target.value; } });
+  $('#mediaOpacity')?.addEventListener('input', (e) => { const v = $('#mediaOpacityVal'); if (v) v.textContent = e.target.value + '%'; });
+  for (const b of document.querySelectorAll('#cssSnippets [data-snippet]')) b.addEventListener('click', () => insertSnippet(b.dataset.snippet));
+  setCssTab(cssTab);
 
   $('#storeSearch').addEventListener('input', (e) => { state.storeQuery = e.target.value.trim(); renderStore(); });
 

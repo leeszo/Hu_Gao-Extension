@@ -1189,7 +1189,7 @@ function pageStart() {
 html,body{margin:0;background:#000;color:#eaeae2;font-family:ui-monospace,"Cascadia Code","JetBrains Mono",Consolas,monospace}
 .start{position:relative;min-height:100vh;overflow:hidden;background:linear-gradient(180deg,rgba(8,2,4,.78),rgba(8,2,4,.9))}
 .start::before{content:"";position:absolute;left:-70px;bottom:-80px;width:380px;height:370px;background:url('../assets/hugao/widget.jpg') center/contain no-repeat;opacity:.14;pointer-events:none;mix-blend-mode:screen}
-.start::after{content:"";position:absolute;right:-90px;top:-90px;width:420px;height:420px;background:url('../assets/hugao/watermark.jpg') center/contain no-repeat;opacity:.12;pointer-events:none;mix-blend-mode:screen}
+.start::after{content:"";position:absolute;right:-90px;top:-90px;width:420px;height:420px;background:url('../assets/hugao/watermark.png') center/contain no-repeat;opacity:.12;pointer-events:none;mix-blend-mode:screen}
 .bg-grid{position:absolute;inset:-44px;z-index:0;pointer-events:none;opacity:.55;
   background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
   background-size:44px 44px;

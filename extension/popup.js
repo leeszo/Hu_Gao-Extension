@@ -29,6 +29,11 @@ function render() {
   const relevant = styles.filter(styleMatches);
   const active = relevant.filter((s) => s.enabled);
   $('#matchCount').textContent = `${active.length} ativo${active.length === 1 ? '' : 's'}`;
+  const themeNow = $('#themeNow');
+  if (themeNow) {
+    const current = active.find((s) => s.category !== 'cursor') || styles.find((s) => s.enabled && s.category !== 'cursor');
+    themeNow.textContent = current?.name || 'Hu Tao × Discord (padrão)';
+  }
 
   const list = $('#list');
   list.innerHTML = '';
@@ -118,6 +123,12 @@ async function init() {
     window.close();
   });
   $('#openOptions').addEventListener('click', () => { chrome.runtime.openOptionsPage(); window.close(); });
+  const openView = (view) => { chrome.tabs.create({ url: chrome.runtime.getURL('options.html#' + view) }); window.close(); };
+  $('#editTheme')?.addEventListener('click', () => openView('css'));
+  $('#openCss')?.addEventListener('click', () => openView('css'));
+  $('#openCursor')?.addEventListener('click', () => openView('cursor'));
+  $('#openPublic')?.addEventListener('click', () => openView('publicos'));
+  $('#openApp')?.addEventListener('click', () => openView('app'));
   $('#storeBtn').addEventListener('click', () => {
     chrome.tabs.create({ url: chrome.runtime.getURL(`options.html#store`) });
     window.close();

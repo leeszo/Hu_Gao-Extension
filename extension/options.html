@@ -90,56 +90,121 @@
     <section id="view-css" class="view hidden">
       <div class="css-layout">
         <div class="panel css-panel">
-          <h2>Ajustes de CSS</h2>
-          <p class="hint">Edite as variáveis do CSS instalado (background, overlay, blur, brilho, pop-up, tema, ícone, top bar, fonte…) e aplique CSS extra em todos os sites.</p>
+          <div class="css-head">
+            <div>
+              <h2>Ajustes de CSS</h2>
+              <p class="hint">Editor avançado do estilo instalado: variáveis, mídia/background, camadas e CSS extra.</p>
+            </div>
+            <span class="pill" id="cssVarsCount">0 variáveis</span>
+          </div>
           <label class="css-style-pick">Estilo instalado
             <select id="cssStyleSelect"></select>
           </label>
-          <div id="cssVars" class="vars"></div>
-          <div class="editor-actions">
-            <button id="cssVarsSave" class="btn primary">Salvar e aplicar variáveis</button>
-            <button id="cssVarsReset" class="btn ghost">Restaurar padrão do CSS</button>
+
+          <div class="css-tabs" id="cssTabs" role="tablist">
+            <button type="button" data-css-tab="vars" class="active">Variáveis</button>
+            <button type="button" data-css-tab="media">Mídia &amp; fundo</button>
+            <button type="button" data-css-tab="extra">CSS extra</button>
+            <button type="button" data-css-tab="migrate">Migrar</button>
           </div>
 
-          <h3 class="css-extra-title">CSS extra (global)</h3>
-          <p class="hint">Injetado depois dos estilos ativos em todas as páginas http(s). Aceita qualquer CSS válido.</p>
-          <textarea id="cssExtra" class="css-extra" spellcheck="false" placeholder="/* ex.: * { scrollbar-color: #d4ff3f #050506; } */"></textarea>
-          <div class="editor-actions">
-            <button id="cssExtraSave" class="btn primary">Salvar CSS extra</button>
-            <button id="cssExtraClear" class="btn ghost">Limpar</button>
-          </div>
+          <section class="css-tab" data-css-panel="vars">
+            <div id="cssVars" class="vars"></div>
+            <div class="editor-actions">
+              <button id="cssVarsSave" class="btn primary">Salvar e aplicar variáveis</button>
+              <button id="cssVarsReset" class="btn ghost">Restaurar padrão do CSS</button>
+              <button id="cssVarsCopy" class="btn ghost">Copiar CSS compilado</button>
+            </div>
+          </section>
 
-          <h3 class="css-extra-title">Migrar CSS do VThemes</h3>
-          <p class="hint">Cole o CSS original do VThemes. Ele fica guardado intacto em <code>originalCode</code>; a migração cria um estilo novo para o site escolhido, opcionalmente junto da base do Discord.</p>
-          <textarea id="migrateCode" class="css-extra" spellcheck="false" placeholder="/* cole aqui o CSS original do VThemes */"></textarea>
-          <div class="migrate-row">
-            <label>Site
-              <input id="migrateSite" type="text" list="migrateSites" placeholder="discord.com · vazio = todos os sites" spellcheck="false">
-            </label>
-            <label class="cfg-mini-check"><input type="checkbox" id="migrateBase" checked> incluir base Discord</label>
-          </div>
-          <datalist id="migrateSites">
-            <option value="discord.com"></option>
-            <option value="chatgpt.com"></option>
-            <option value="github.com"></option>
-            <option value="instagram.com"></option>
-            <option value="pinterest.com"></option>
-            <option value="telegram.org"></option>
-            <option value="tiktok.com"></option>
-            <option value="whatsapp.com"></option>
-            <option value="youtube.com"></option>
-            <option value="saladofuturo.educacao.sp.gov.br"></option>
-          </datalist>
-          <div class="editor-actions">
-            <button id="migrateRun" class="btn primary">Migrar e criar estilo</button>
-            <button id="migrateDownload" class="btn ghost">Baixar .user.css migrado</button>
-          </div>
+          <section class="css-tab hidden" data-css-panel="media">
+            <div class="media-grid">
+              <label class="media-wide">Mídia / background (URL)
+                <span class="media-input">
+                  <input id="mediaUrl" type="text" placeholder="https://… ou vazio" spellcheck="false">
+                  <button id="mediaClear" class="btn small ghost" type="button">Limpar</button>
+                </span>
+              </label>
+              <label>Cor do overlay
+                <span class="var-color">
+                  <input id="mediaColor" type="color" value="#1a070b">
+                  <input id="mediaColorHex" type="text" value="#1a070b" maxlength="7" spellcheck="false">
+                </span>
+              </label>
+              <label>Opacidade do overlay
+                <span class="media-range"><input id="mediaOpacity" type="range" min="0" max="100" value="35"><b id="mediaOpacityVal">35%</b></span>
+              </label>
+              <label>Blur do fundo
+                <select id="mediaBlur">
+                  <option value="">Sem blur</option>
+                  <option value="4px">4px</option>
+                  <option value="10px">10px</option>
+                  <option value="20px">20px</option>
+                </select>
+              </label>
+            </div>
+            <div class="media-presets" id="mediaPresets"></div>
+            <div class="editor-actions">
+              <button id="mediaApply" class="btn primary">Aplicar no estilo</button>
+              <button id="mediaReset" class="btn ghost">Restaurar mídia padrão</button>
+            </div>
+            <p class="hint">Os campos escrevem nas variáveis <code>bg</code>/<code>bg-custom</code>, <code>bg-overlay</code> e <code>bg-blur</code> do estilo selecionado, quando existirem.</p>
+          </section>
+
+          <section class="css-tab hidden" data-css-panel="extra">
+            <p class="hint">Injetado depois dos estilos ativos em todas as páginas http(s). Aceita qualquer CSS válido.</p>
+            <textarea id="cssExtra" class="css-extra" spellcheck="false" placeholder="/* ex.: * { scrollbar-color: #eeb740 #0a0305; } */"></textarea>
+            <div class="snippet-row" id="cssSnippets">
+              <button type="button" data-snippet="fundo">Fundo</button>
+              <button type="button" data-snippet="overlay">Overlay</button>
+              <button type="button" data-snippet="vidro">Vidro</button>
+              <button type="button" data-snippet="borda">Borda</button>
+              <button type="button" data-snippet="cursor">Cursor</button>
+              <button type="button" data-snippet="scroll">Scrollbar</button>
+            </div>
+            <div class="editor-actions">
+              <button id="cssExtraSave" class="btn primary">Salvar CSS extra</button>
+              <button id="cssExtraClear" class="btn ghost">Limpar</button>
+            </div>
+          </section>
+
+          <section class="css-tab hidden" data-css-panel="migrate">
+            <p class="hint">Cole o CSS original do VThemes. Ele fica guardado intacto em <code>originalCode</code>; a migração cria um estilo novo para o site escolhido, opcionalmente junto da base do Discord.</p>
+            <textarea id="migrateCode" class="css-extra" spellcheck="false" placeholder="/* cole aqui o CSS original do VThemes */"></textarea>
+            <div class="migrate-row">
+              <label>Site
+                <input id="migrateSite" type="text" list="migrateSites" placeholder="discord.com · vazio = todos os sites" spellcheck="false">
+              </label>
+              <label class="cfg-mini-check"><input type="checkbox" id="migrateBase" checked> incluir base Discord</label>
+            </div>
+            <datalist id="migrateSites">
+              <option value="discord.com"></option>
+              <option value="chatgpt.com"></option>
+              <option value="github.com"></option>
+              <option value="instagram.com"></option>
+              <option value="pinterest.com"></option>
+              <option value="telegram.org"></option>
+              <option value="tiktok.com"></option>
+              <option value="whatsapp.com"></option>
+              <option value="youtube.com"></option>
+              <option value="saladofuturo.educacao.sp.gov.br"></option>
+            </datalist>
+            <div class="editor-actions">
+              <button id="migrateRun" class="btn primary">Migrar e criar estilo</button>
+              <button id="migrateDownload" class="btn ghost">Baixar .user.css migrado</button>
+            </div>
+          </section>
         </div>
         <aside class="panel css-side">
-          <h3>Prévia do CSS</h3>
+          <div class="css-side-head">
+            <h3>Prévia do CSS</h3>
+            <button id="cssPreviewReload" class="btn small ghost" type="button">Recarregar</button>
+          </div>
           <div id="cssPreview" class="css-preview"></div>
           <h3>Escopo detectado</h3>
           <div id="cssScope" class="scope"></div>
+          <h3>Resumo</h3>
+          <div id="cssSummary" class="font-now">Selecione um estilo.</div>
         </aside>
       </div>
     </section>

@@ -12,7 +12,7 @@
 
 <p align="center">
   <img alt="Chrome MV3" src="https://img.shields.io/badge/Chrome-Manifest%20V3-b51930?style=for-the-badge&logo=googlechrome&logoColor=white">
-  <img alt="Versão" src="https://img.shields.io/badge/vers%C3%A3o-2.5.0-eeb740?style=for-the-badge">
+  <img alt="Versão" src="https://img.shields.io/badge/vers%C3%A3o-2.6.0-eeb740?style=for-the-badge">
   <img alt="Sem telemetria" src="https://img.shields.io/badge/telemetria-zero-2a1b22?style=for-the-badge">
   <img alt="Por leeszo" src="https://img.shields.io/badge/por-leeszo-e2533f?style=for-the-badge&logo=github&logoColor=white">
 </p>

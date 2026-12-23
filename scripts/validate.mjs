@@ -247,7 +247,7 @@ ok(manifest.name === 'Hu Gao' && manifest.short_name === 'Hu Gao', 'manifest dev
 ok(existsSync(path.join(root, 'extension/app/index.html')), 'app migrado ausente em extension/app');
 ok(existsSync(path.join(root, 'extension/Backgrounds')), 'Backgrounds migrado ausente em extension/Backgrounds');
 ok(extHtml.includes('data-view="app"'), 'nav da extensão sem o App');
-ok(manifest.version === '2.5.0', `manifest da extensão deve estar em 2.5.0 (achou ${manifest.version})`);
+ok(manifest.version === '2.6.0', `manifest da extensão deve estar em 2.6.0 (achou ${manifest.version})`);
 ok(extHtml.includes('Hu Gao') && extHtml.includes('id="view-css"'), 'extensão sem o nome Hu Gao ou a view CSS');
 ok(extHtml.includes('id="cssStyleSelect"') && extHtml.includes('id="cssVars"') && extHtml.includes('id="cssExtra"'), 'view CSS sem seletor de estilo, variáveis ou CSS extra');
 ok(extHtml.includes('id="migrateCode"') && extHtml.includes('id="migrateSite"') && extHtml.includes('id="migrateBase"'), 'view CSS sem a área de migração do VThemes');
