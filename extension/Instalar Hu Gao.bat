@@ -5,11 +5,36 @@ set "SRC=%~dp0"
 set "DST=%LOCALAPPDATA%\Hu Gao\extension"
 
 echo.
-echo  Hu Gao - instalacao permanente
-echo  de:   %SRC%
-echo  para: %DST%
+echo  ============================================================
+echo   AVISO - Instalador da Hu Gao
+echo  ============================================================
 echo.
+echo   Este script vai:
+echo     1. copiar a extensao para:
+echo        %DST%
+echo     2. APAGAR a versao anterior dessa pasta, se ela existir
+echo     3. abrir a pasta e o Brave em brave://extensions
+echo.
+echo   A pasta em AppData passa a ser a INSTALACAO: nao apague.
+echo   A pasta de onde o script roda (Area de Trabalho, Downloads)
+echo   pode ser apagada depois.
+echo.
+echo   No Brave, depois de copiar, clique em "Recarregar" na
+echo   extensao Hu Gao. Na primeira vez: modo desenvolvedor,
+echo   "Carregar sem compactacao" e escolha a pasta acima.
+echo.
+if /I "%~1"=="nolaunch" goto :run
+if /I "%~1"=="yes" goto :run
+choice /C SN /N /M " Continuar? [S] Sim  [N] Nao: "
+if errorlevel 2 (
+  echo.
+  echo  Cancelado. Nada foi alterado.
+  pause
+  exit /b 0
+)
 
+:run
+echo.
 if not exist "%SRC%manifest.json" (
   echo  manifest.json nao encontrado nesta pasta.
   pause
@@ -26,7 +51,6 @@ if errorlevel 1 (
 )
 
 echo  Copiado para: %DST%
-echo  Essa pasta e a instalacao: nao apague.
 echo.
 
 if /I "%~1"=="nolaunch" exit /b 0
@@ -40,6 +64,5 @@ if exist "%ProgramFiles%\BraveSoftware\Brave-Browser\Application\brave.exe" (
   echo  Abra brave://extensions manualmente.
 )
 
-echo  No Brave: modo desenvolvedor -^> Carregar sem compactacao -^> escolha a pasta acima.
 echo.
 pause
