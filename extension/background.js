@@ -273,6 +273,16 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
 });
 
 chrome.tabs.onActivated.addListener(async ({ tabId }) => { refreshTabById(tabId); });
+chrome.tabs.onCreated.addListener(async (tab) => {
+  try {
+    const settings = await getSettings();
+    if (!settings.newtabHuGao || tab.id === undefined) return;
+    const u = tab.pendingUrl || tab.url || '';
+    if (!/^(chrome|edge|brave|about):\/\/(newtab|startpage)/i.test(u)) return;
+    await chrome.tabs.update(tab.id, { url: chrome.runtime.getURL('newtab.html') });
+  } catch {}
+});
+
 chrome.tabs.onRemoved.addListener((tabId) => { applied.delete(tabId); clearTimeout(pending.get(tabId)); pending.delete(tabId); });
 
 chrome.storage.onChanged.addListener((changes, area) => {

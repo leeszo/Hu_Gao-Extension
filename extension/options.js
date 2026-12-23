@@ -26,7 +26,7 @@ const state = {
   view: 'styles',
   editingId: null,
   editorValues: {},
-  settings: { font: 'default', cursorScope: 'all', cursorHost: '', extraCss: '', look: 'amoled' },
+  settings: { font: 'default', cursorScope: 'all', cursorHost: '', extraCss: '', look: 'amoled', newtabHuGao: false },
   storeKind: 'all',
   storeQuery: '',
   publicLikes: [],
@@ -1182,7 +1182,7 @@ async function init() {
   const data = await chrome.storage.local.get([KEY, SETTINGS_KEY, PUBLIC_LIKES_KEY]);
   state.styles = Array.isArray(data[KEY]) ? data[KEY] : [];
   state.publicLikes = Array.isArray(data[PUBLIC_LIKES_KEY]) ? data[PUBLIC_LIKES_KEY] : [];
-  state.settings = { font: 'default', cursorScope: 'all', cursorHost: '', extraCss: '', look: 'amoled', ...(data[SETTINGS_KEY] && typeof data[SETTINGS_KEY] === 'object' ? data[SETTINGS_KEY] : {}) };
+  state.settings = { font: 'default', cursorScope: 'all', cursorHost: '', extraCss: '', look: 'amoled', newtabHuGao: false, ...(data[SETTINGS_KEY] && typeof data[SETTINGS_KEY] === 'object' ? data[SETTINGS_KEY] : {}) };
   if (!FONTS.some(([id]) => id === state.settings.font)) state.settings.font = 'default';
   $('#styleCount').textContent = `${state.styles.length} estilo${state.styles.length === 1 ? '' : 's'}`;
 
@@ -1273,6 +1273,15 @@ async function init() {
     renderStore();
     toast('Estilos apagados.');
   });
+  const nt = $('#newtabToggle');
+  if (nt) {
+    nt.checked = !!state.settings.newtabHuGao;
+    nt.addEventListener('change', async () => {
+      state.settings.newtabHuGao = nt.checked;
+      await persistSettings();
+      toast(nt.checked ? 'Nova aba Hu Gao ativada.' : 'Nova aba do navegador restaurada.');
+    });
+  }
 
   window.addEventListener('hashchange', () => {
     const { view, params } = parseHash();

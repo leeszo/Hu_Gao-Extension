@@ -68,7 +68,7 @@ O visual é inspirado na Hu Tao: vermelho, dourado, vidro quente e o fantasma Bo
 | **Editor ao lado** | Escolha as variáveis no painel e veja a prévia compilada em tempo real, com CSS extra global. |
 | **Cursor packs** | 13 estados por pack (normal, link, texto, ocupado, precisão, mover, redimensionar, proibido, ajuda), aplicados juntos. Escopo global ou por site. |
 | **App completo** | Simulador com 12 sites, abas de verdade, histórico, loja lateral, favoritos e Ajustes, aberto em `options.html#app`. |
-| **Nova aba** | A página inicial do navegador vira o Hu Gao (busca + atalhos para app, loja, CSS e temas). |
+| **Nova aba (opcional)** | A página inicial Hu Gao (busca + atalhos) pode substituir a nova aba quando você ativa em Backup & dados. |
 | **Backup** | Exportação/importação em JSON e `.user.css`. |
 | **Privacidade** | Sem conta, sem servidor, sem telemetria. Tudo fica em `chrome.storage.local`. |
 

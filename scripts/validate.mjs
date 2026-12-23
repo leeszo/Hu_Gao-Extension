@@ -38,8 +38,8 @@ ok(manifest.manifest_version === 3, 'manifest_version deve ser 3');
 for (const key of ['background', 'action', 'options_page', 'icons']) ok(!!manifest[key], `manifest sem campo ${key}`);
 const bgPath = manifest.background?.service_worker;
 ok(bgPath && existsSync(path.join(root, 'extension', bgPath)), 'service worker do manifest não existe');
-ok(manifest.chrome_url_overrides?.newtab === 'newtab.html', 'manifest sem a página Hu Gao na nova aba');
 ok(existsSync(path.join(root, 'extension/newtab.html')) && existsSync(path.join(root, 'extension/newtab.css')), 'nova aba Hu Gao ausente');
+ok(!manifest.chrome_url_overrides?.newtab, 'a nova aba Hu Gao deve ser opcional, sem chrome_url_overrides');
 const extIcon = manifest.icons?.['128'];
 ok(extIcon && existsSync(path.join(root, 'extension', extIcon)), 'ícone 128 do manifest não existe');
 
@@ -256,6 +256,7 @@ ok(extJs.includes('function renderCssView') && extJs.includes('function saveCssV
 ok(extJs.includes('function migrateCss') && extJs.includes('function downloadMigratedCss') && extJs.includes('originalCode'), 'extensão sem a migração de CSS preservando o original');
 ok(extJs.includes('function applyLook') && extJs.includes("removeAttribute('data-look')"), 'extensão deve ter uma única aparência Hu Tao');
 ok(extBg.includes('settings.extraCss'), 'background não injeta o CSS extra global');
+ok(extBg.includes('newtabHuGao'), 'background sem a opção de nova aba Hu Gao');
 ok(extBg.includes('xibataSeedValues') && extBg.includes('#eeb740') && extBg.includes('hu-tao.jpg'), 'seed do Discord sem os valores Hu Tao padrão');
 ok(Array.isArray(manifest.web_accessible_resources) && JSON.stringify(manifest.web_accessible_resources).includes('hu-tao.jpg'), 'manifest sem web_accessible_resources do wallpaper Hu Tao');
 ok(!extJs.includes('function toggleLook'), 'alternância de aparência antiga ainda presente');

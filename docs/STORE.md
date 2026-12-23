@@ -26,7 +26,7 @@ original pode ser apagada. No Windows, Chrome/Brave não aceitam `.crx` fora da 
   - Loja embutida com temas do repositório e packs do VThemes (Discord, Telegram e cursores), cada um com banner.
   - Editor de variáveis ao lado da prévia, com aba de mídia/background, CSS extra e migração.
   - Cursor packs completos com 13 estados, aplicáveis em todos os sites ou em um domínio.
-  - Nova aba Hu Gao.
+  - Nova aba Hu Gao (opcional, ativada em Backup & dados).
   - App visual completo dentro da extensão (simulador, loja, favoritos e Ajustes).
 
   Gratuita, sem login, sem conta e sem telemetria.
