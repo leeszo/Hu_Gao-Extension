@@ -1,6 +1,6 @@
 <p align="center">
   <img src="docs/banner.png" alt="Hu Gao" width="100%">
-</p>
+</h1>
 
 <h1 align="center">Hu Gao</h1>
 
@@ -11,6 +11,9 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/leeszo/Hu_Gao-Extension/releases/tag/v2.6.0">
+    <img alt="Release v2.6.0" src="https://img.shields.io/github/v/release/leeszo/Hu_Gao-Extension?label=release&color=eeb740">
+  </a>
   <img alt="Chrome MV3" src="https://img.shields.io/badge/Chrome-Manifest%20V3-b51930?style=for-the-badge&logo=googlechrome&logoColor=white">
   <img alt="Versão" src="https://img.shields.io/badge/vers%C3%A3o-2.6.0-eeb740?style=for-the-badge">
   <img alt="Sem telemetria" src="https://img.shields.io/badge/telemetria-zero-2a1b22?style=for-the-badge">
@@ -24,6 +27,22 @@
   <a href="#loja">Loja</a> ·
   <a href="#desenvolver">Desenvolver</a>
 </p>
+
+---
+
+
+## 📦 Release v2.6.0
+
+Disponível em: <https://github.com/leeszo/Hu_Gao-Extension/releases/tag/v2.6.0>
+
+**Novidades:**
+- Aviso antes de instalar (script `Instalar Hu Gao.bat` pede confirmação)
+- Instalador `.bat` para pasta `%LOCALAPPDATA%\Hu Gao\extension`
+- Nova aba opcional (desligada por padrão)
+- Ícone fantasma limpo (sem fundo laranja, sem contador)
+- Removido selo/contador de badge
+
+Checksum SHA256: `7178BE1BCF20B73551DF63CF7CCB4B25228365AAE6656D92A7036AC53E538680`
 
 ---
 
