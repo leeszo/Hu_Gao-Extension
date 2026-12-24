@@ -24,20 +24,35 @@
 
 ---
 
-## � Instalar
+## 📋 Prints / Imagens
 
-1. Abra `chrome://extensions` (ou `edge://extensions`) com **Modo desenvolvedor** ativado.
-2. Clique em **Carregar sem compactação** e selecione a pasta `extension/`.
-3. Pronto: Hu Tao × Discord está instalado.
+<img src="docs/banner.png" alt="Banner Hu Gao" width="100%">
 
-## � O que é
+<div align="center">
+
+<img src="docs/store.png" alt="Loja Hu Gao" height="300">
+<img src="docs/app.png" alt="App Hu Gao" height="300">
+
+</div>
+
+<small>
+- **banner.png** — Banner visual Hu Tao × Discord<br>
+- **store.png** — Print da loja de temas (69 itens)<br>
+- **app.png** — Print do app visual (simulador + loja + ajustes)
+</small>
+
+---
+
+## 📋 O que é
 
 Temas visuais para navegador e Discord. Com Studio, loja embutida, editor de variáveis, cursor packs e nova aba opcional. Visual inspirado em Hu Tao: vermelho, dourado, vidro quente.
+
+---
 
 ## 📁 Estrutura essencial
 
 ```
 extension/           → código da extensão
-docs/                → prints e guide
+docs/                → 3 prints essenciais (banner, store, app)
 release-assets/      → Hu-Gao-Extension-2.6.0.zip
 ```
