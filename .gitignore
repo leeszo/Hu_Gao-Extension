@@ -2,3 +2,6 @@
 desktop/bin/
 desktop/obj/
 dist/
+
+# Release assets (zip disponível apenas no Release do GitHub, não no tree de arquivos)
+release-assets/
